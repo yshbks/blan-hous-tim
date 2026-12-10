@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام المالك | بلان هاوس Blan House</title>
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FFFFFF;
+      --primary: #244734;
+      --primary-dark: #183123;
+      --accent: #5C7A68;
+      --text: #1E2420;
+      --muted: #636E66;
+      --border: #DED8CC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
+      color: var(--bg); display: grid; place-items: center; font-weight: bold; font-size: 19px;
+    }
+    .container { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h3 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .stat-num { font-size: 24px; font-weight: bold; color: var(--primary); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; background: #E6EFE9; color: var(--primary); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 13px; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: #FCFBF8; font-size: 14px; }
+    .list-item { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .list-item:last-child { border-bottom: none; }
+    .progress-wrap { background: #E7E3D8; border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0; }
+    .progress-bar { height: 100%; background: var(--primary); transition: width 0.3s; }
+    a.link-btn { text-decoration: none; padding: 7px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--primary); font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-box">B</div>
+      <div>
+        <div style="font-weight:bold; color:var(--primary);">بلان هاوس — نظام المالك</div>
+        <div class="muted">إدارة البيع والشراء، الإكساء، ملفات الفريق، والمراقبة</div>
+      </div>
+    </div>
+    <a class="link-btn" href="staff.html">الانتقال إلى نظام الموظف</a>
+  </header>
+
+  <div class="container">
+    <div class="card" id="ownerAuthBox">
+      <h3>دخول لوحة المالك (إبراهيم)</h3>
+      <label>كلمة سر المالك (التجريبية: OWNER2026)</label>
+      <div style="display:flex; gap:8px; max-width:380px;">
+        <input type="password" id="ownerPass" placeholder="أدخل كلمة السر" />
+        <button class="btn-primary" onclick="unlockOwner()">دخول</button>
+      </div>
+    </div>
+
+    <div id="ownerPanel" style="display:none;">
+      <div class="tabs">
+        <button class="btn-primary" onclick="showTab('secSales', this)">البيع والشراء</button>
+        <button onclick="showTab('secFitout', this)">الإكساء (منفصل)</button>
+        <button onclick="showTab('secEmployees', this)">ملفات الموظفين والطلبات</button>
+        <button onclick="showTab('secMonitor', this)">المحادثات، الأونلاين، والنصائح</button>
+      </div>
+
+      <!-- 1. البيع والشراء -->
+      <section id="secSales" class="card">
+        <h3>إدارة البيع والشراء والصفقات</h3>
+        <div class="grid-3">
+          <div class="card">
+            <div class="muted">الإنجاز الشهري / السنوي</div>
+            <div class="stat-num">1/شهر • 12/50</div>
+            <div class="muted">عرض منجز: تم بيع العرض #100 (الوصف والفيديو محفوظان)</div>
+          </div>
+          <div class="card">
+            <div class="muted">توزيع العمولات (100% صافي)</div>
+            <div class="stat-num">50% لك</div>
+            <div class="muted">مجد 17.5% • علي 15% • سعد 15% • يانال 7.5%</div>
+          </div>
+          <div class="card">
+            <div class="muted">المنصات وواتساب الأعمال</div>
+            <div class="stat-num">+24% / 38</div>
+            <div class="muted">نمو الوصول والمشاهدات + استفسارات وأسئلة متكررة</div>
+          </div>
+        </div>
+        <div class="muted">القواعد المفعّلة: إنذار تقصير بقيمة $100، ورسوم تطوير للصفقات فوق $1,000.</div>
+      </section>
+
+      <!-- 2. الإكساء -->
+      <section id="secFitout" class="card" style="display:none;">
+        <h3>إدارة الإكساء (منفصل — حتى 1000 يوم)</h3>
+        <div class="grid-2">
+          <div>
+            <label>اسم / رقم الشقة</label>
+            <input type="text" id="fTitle" value="شقة رقم 2 — الإكساء الكامل" />
+          </div>
+          <div>
+            <label>مدة الإنجاز بالأيام (الحد الأقصى 1000 يوم)</label>
+            <input type="number" id="fDays" min="1" max="1000" value="90" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>التكلفة المطلوبة من صاحب الشقة (تظهر في رابط المشاهد)</label>
+            <input type="text" id="fClientCost" value="$50,000" />
+          </div>
+          <div>
+            <label>نسبة الإنجاز الدقيقة (%) مع مراعاة الطيان والمساحة والوضع الراهن</label>
+            <input type="number" id="fProgress" min="0" max="100" value="60" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>أسعار الورشات والمعماري (داخلية لبلان هاوس — لا تظهر للمشاهد)</label>
+            <input type="text" id="fInternalPrices" value="المعماري: $1,200 | الطيان: $2,400 | البلاط: $1,900" />
+          </div>
+          <div>
+            <label>ملاحظات داخلية / تأخر مدير الإكساء (لا تظهر للمشاهد)</label>
+            <input type="text" id="fInternalNotes" value="متابعة سرعة إنجاز الطيان وتوريد المواد." />
+          </div>
+        </div>
+        <label>صور وملاحظات التقدم الأسبوعي (تظهر في رابط المشاهد)</label>
+        <input type="text" id="fWeeklyUpdate" value="إتمام معظم أعمال الطيان وتجهيز صور الأسبوع." />
+
+        <div style="margin-top:12px;">
+          <button class="btn-primary" onclick="saveFitoutData()">حفظ بيانات الشقة وتحديث المشاهد</button>
+        </div>
+
+        <div class="card" style="margin-top:14px; background:#FCFBF8;">
+          <h4>معاينة بيانات رابط المشاهد (الآمنة لصاحب الشقة فقط)</h4>
+          <p class="muted">الشقة: <strong id="mTitle">شقة رقم 2 — الإكساء الكامل</strong> | المدة: <strong id="mDays">90</strong> يوم | المطلوب من المالك: <strong id="mCost">$50,000</strong></p>
+          <div class="progress-wrap"><div class="progress-bar" id="mBar" style="width:60%;"></div></div>
+          <div class="muted" id="mPercent">نسبة الإنجاز: 60% — إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.</div>
+        </div>
+      </section>
+
+      <!-- 3. ملفات الموظفين وطلبات التسجيل -->
+      <section id="secEmployees" class="card" style="display:none;">
+        <h3>ملفات الموظفين وطلبات التسجيل والانضمام للإكساء</h3>
+        <div id="employeesList"></div>
+      </section>
+
+      <!-- 4. المحادثات، الأونلاين، والنصائح الأسبوعية -->
+      <section id="secMonitor" class="card" style="display:none;">
+        <h3>المتصلون الآن (Online)، النصائح الأسبوعية، وسجل المحادثات المخفي</h3>
+        <div id="onlineUsersBox" style="margin-bottom:12px;"></div>
+
+        <label>إرسال نصيحة أسبوعية مبرمجة أو رابط فيديو تطويري لموظف</label>
+        <div class="grid-2">
+          <input type="text" id="tipTo" placeholder="اسم الموظف أو (الجميع)" />
+          <input type="text" id="tipText" placeholder="النصيحة أو رابط الفيديو..." />
+        </div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="pushTip()">إرسال النصيحة / الرابط</button>
+
+        <h4 style="margin-top:16px; color:var(--primary);">سجل المحادثات والرسائل الواصلة للمالك</h4>
+        <div id="ownerChatsBox"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'blan_house_system_v1';
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      return {
+        employees: [
+          { name: 'مجد', age: 27, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: true, details: 'فريق المبيعات' },
+          { name: 'علي', age: 26, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: true, details: 'فريق المبيعات' },
+          { name: 'سعد', age: 25, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: false, details: 'فريق المبيعات' },
+          { name: 'يانال', age: 24, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: false, details: 'فريق المبيعات' }
+        ],
+        chats: [],
+        tips: [],
+        fitout: {
+          title: 'شقة رقم 2 — الإكساء الكامل',
+          days: 90,
+          clientCost: '$50,000',
+          progress: 60,
+          weeklyUpdate: 'إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.'
+        }
+      };
+    }
+
+    function saveData(d) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    }
+
+    function unlockOwner() {
+      if (document.getElementById('ownerPass').value.trim() === 'OWNER2026') {
+        document.getElementById('ownerAuthBox').style.display = 'none';
+        document.getElementById('ownerPanel').style.display = 'block';
+        renderAll();
+      } else {
+        alert('كلمة سر المالك غير صحيحة.');
+      }
+    }
+
+    function showTab(id, btn) {
+      ['secSales', 'secFitout', 'secEmployees', 'secMonitor'].forEach(s => {
+        document.getElementById(s).style.display = s === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('btn-primary'));
+      if (btn) btn.classList.add('btn-primary');
+      renderAll();
+    }
+
+    function saveFitoutData() {
+      const d = loadData();
+      const days = Math.min(1000, Math.max(1, Number(document.getElementById('fDays').value) || 30));
+      const progress = Math.min(100, Math.max(0, Number(document.getElementById('fProgress').value) || 0));
+      d.fitout = {
+        title: document.getElementById('fTitle').value.trim() || 'شقة إكساء',
+        days,
+        clientCost: document.getElementById('fClientCost').value.trim() || '$0',
+        progress,
+        weeklyUpdate: document.getElementById('fWeeklyUpdate').value.trim()
+      };
+      saveData(d);
+      renderAll();
+      alert('تم حفظ بيانات الشقة وتحديث عرض المشاهد.');
+    }
+
+    function approveEmp(idx) {
+      const d = loadData();
+      d.employees[idx].status = 'معتمد';
+      saveData(d);
+      renderAll();
+    }
+
+    function pushTip() {
+      const to = document.getElementById('tipTo').value.trim() || 'الجميع';
+      const text = document.getElementById('tipText').value.trim();
+      if (!text) return alert('اكتب النصيحة أو الرابط أولاً.');
+      const d = loadData();
+      d.tips.unshift({ to, text, time: new Date().toLocaleTimeString('ar') });
+      saveData(d);
+      document.getElementById('tipText').value = '';
+      alert('تم إرسال النصيحة/الرابط إلى: ' + to);
+    }
+
+    function renderAll() {
+      const d = loadData();
+      document.getElementById('mTitle').innerText = d.fitout.title;
+      document.getElementById('mDays').innerText = d.fitout.days;
+      document.getElementById('mCost').innerText = d.fitout.clientCost;
+      document.getElementById('mBar').style.width = d.fitout.progress + '%';
+      document.getElementById('mPercent').innerText = `نسبة الإنجاز: ${d.fitout.progress}% — ${d.fitout.weeklyUpdate}`;
+
+      const empBox = document.getElementById('employeesList');
+      empBox.innerHTML = d.employees.map((e, i) => `
+        <div class="list-item">
+          <div>
+            <strong>${e.name}</strong> (${e.age || '-'} سنة) — <span class="badge">${e.status}</span>
+            ${e.fitoutJoined ? '<span class="badge">منضم للإكساء</span>' : ''}
+            <div class="muted">الجوال: ${e.phone} | التفاصيل: ${e.details || '-'}</div>
+          </div>
+          ${e.status !== 'معتمد' ? `<button class="btn-primary" onclick="approveEmp(${i})">اعتماد الموظف</button>` : ''}
+        </div>
+      `).join('');
+
+      const onlineBox = document.getElementById('onlineUsersBox');
+      onlineBox.innerHTML = '<span class="badge">إبراهيم (أونلاين)</span> ' +
+        d.employees.filter(e => e.online).map(e => `<span class="badge">${e.name} (أونلاين)</span>`).join(' ');
+
+      const chatBox = document.getElementById('ownerChatsBox');
+      chatBox.innerHTML = d.chats.length
+        ? d.chats.map(c => `<div class="list-item"><div><strong>${c.sender}:</strong> ${c.text}</div><span class="muted">${c.time}</span></div>`).join('')
+        : '<div class="muted">لا توجد محادثات مسجلة حتى الآن.</div>';
+    }
+  </script>
+</body>
+</html>
