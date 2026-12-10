@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الموظف | بلان هاوس Blan House</title>
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FFFFFF;
+      --primary: #244734;
+      --primary-dark: #183123;
+      --text: #1E2420;
+      --muted: #636E66;
+      --border: #DED8CC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
+      color: var(--bg); display: grid; place-items: center; font-weight: bold; font-size: 19px;
+    }
+    .container { max-width: 1060px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h3 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; background: #E6EFE9; color: var(--primary); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 13px; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
+    input, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: #FCFBF8; font-size: 14px; }
+    .list-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
+    .list-item:last-child { border-bottom: none; }
+    .progress-wrap { background: #E7E3D8; border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0; }
+    .progress-bar { height: 100%; background: var(--primary); transition: width 0.3s; }
+    a.link-btn { text-decoration: none; padding: 7px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--primary); font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-box">B</div>
+      <div>
+        <div style="font-weight:bold; color:var(--primary);">بلان هاوس — نظام الموظف</div>
+        <div class="muted">التسجيل، المهام، الانضمام للإكساء، المحادثات، وعرض المشاهد</div>
+      </div>
+    </div>
+    <a class="link-btn" href="owner.html">نظام المالك</a>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="btn-primary" onclick="switchTab('tabProfile', this)">الملف والتسجيل</button>
+      <button onclick="switchTab('tabSales', this)">البيع والشراء</button>
+      <button onclick="switchTab('tabFitout', this)">الانضمام للإكساء</button>
+      <button onclick="switchTab('tabChat', this)">المحادثة والنصائح</button>
+      <button onclick="switchTab('tabViewer', this)">رابط المشاهد (المالك)</button>
+    </div>
+
+    <!-- 1. التسجيل والبيانات الكاملة (تنتقل تلقائياً لملفه في لوحة المالك) -->
+    <section id="tabProfile" class="card">
+      <h3>تسجيل الدخول / إدخال البيانات الكاملة للموظف</h3>
+      <div class="grid-2">
+        <div>
+          <label>رقم الجوال</label>
+          <input type="tel" id="stPhone" placeholder="+963 9XX XXX XXX" />
+        </div>
+        <div>
+          <label>كود التحقق (التجريبي: 1234)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="stOtp" placeholder="أدخل الكود" />
+            <button type="button" class="btn-primary" onclick="alert('تم إرسال الكود التجريبي: 1234')">إرسال كود</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>الاسم الكامل</label>
+          <input type="text" id="stName" placeholder="الاسم الثلاثي" />
+        </div>
+        <div>
+          <label>العمر</label>
+          <input type="number" id="stAge" min="18" max="80" placeholder="مثال: 26" />
+        </div>
+      </div>
+      <label>بيانات وتفاصيل إضافية عن الموظف</label>
+      <textarea id="stDetails" rows="2" placeholder="الخبرة، السكن، الملاحظات..."></textarea>
+      <label>صورة الهوية الشخصية</label>
+      <input type="file" id="stIdPhoto" accept="image/*" />
+      <label style="font-weight:normal; margin-top:10px;">
+        <input type="checkbox" id="stAgree" style="width:auto;" />
+        أوافق على شروط بلان هاوس وأقر أن بياناتي تُحفظ في ملفي الخاص لدى المالك (إبراهيم).
+      </label>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn-primary" onclick="saveEmployeeProfile()">حفظ البيانات وإرسالها لملفي عند المالك</button>
+      </div>
+      <div id="stStatus" class="muted" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- 2. البيع والشراء -->
+    <section id="tabSales" class="card" style="display:none;">
+      <h3>قسم البيع والشراء</h3>
+      <p class="muted">توزيع العمولات المعتمد: إبراهيم 50% | مجد 17.5% | علي 15% | سعد 15% | يانال 7.5%.</p>
+      <div class="list-item"><strong>متابعة عروض العقارات والرد على استفسارات واتساب الأعمال</strong></div>
+      <div class="list-item"><strong>الالتزام بمعايير العمل وتجنب إنذار التقصير ($100)</strong></div>
+    </section>
+
+    <!-- 3. الانضمام للإكساء بكلمة سر -->
+    <section id="tabFitout" class="card" style="display:none;">
+      <h3>الانضمام إلى قسم الإكساء</h3>
+      <p class="muted">الانضمام أو الدخول للإكساء يتطلب كلمة سر خاصة بقسم الإكساء واعتماد المالك.</p>
+      <label>كلمة سر الإكساء (التجريبية: FITOUT2026)</label>
+      <div style="display:flex; gap:8px; max-width:400px;">
+        <input type="password" id="stFitoutPass" placeholder="أدخل كلمة سر الإكساء" />
+        <button type="button" class="btn-primary" onclick="joinFitout()">انضمام</button>
+      </div>
+      <div id="stFitoutMsg" class="muted" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- 4. المحادثة والنصائح -->
+    <section id="tabChat" class="card" style="display:none;">
+      <h3>المحادثة والنصائح الأسبوعية</h3>
+      <label>إرسال رسالة (تظهر في المحادثة وتُحفظ في سجل الإدارة)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="stChatInput" placeholder="اكتب رسالتك..." />
+        <button type="button" class="btn-primary" onclick="sendChat()">إرسال</button>
+      </div>
+      <div id="stChatList" style="margin-top:12px;"></div>
+      <h4 style="margin-top:14px; color:var(--primary);">النصائح والروابط المرسلة</h4>
+      <div id="stTipsList" class="muted">لا توجد نصائح بعد.</div>
+    </section>
+
+    <!-- 5. رابط المشاهد الخاص بصاحب الشقة -->
+    <section id="tabViewer" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 id="vTitle">شقة رقم 2 — الإكساء الكامل</h3>
+        <span class="badge">عرض المشاهد (صاحب الشقة فقط)</span>
+      </div>
+      <p class="muted">المدة المحددة: <strong id="vDays">90</strong> يوم | التكلفة المطلوبة من صاحب الشقة: <strong id="vCost">$50,000</strong></p>
+      <div class="progress-wrap"><div class="progress-bar" id="vBar" style="width:60%;"></div></div>
+      <div id="vUpdate" class="muted">نسبة الإنجاز: 60% — إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.</div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'blan_house_system_v1';
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      return {
+        employees: [],
+        chats: [],
+        tips: [],
+        fitout: { title: 'شقة رقم 2 — الإكساء الكامل', days: 90, clientCost: '$50,000', progress: 60, weeklyUpdate: 'إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.' }
+      };
+    }
+
+    function saveData(d) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    }
+
+    function switchTab(id, btn) {
+      ['tabProfile', 'tabSales', 'tabFitout', 'tabChat', 'tabViewer'].forEach(t => {
+        document.getElementById(t).style.display = t === id ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('btn-primary'));
+      if (btn) btn.classList.add('btn-primary');
+      syncView();
+    }
+
+    function saveEmployeeProfile() {
+      const phone = document.getElementById('stPhone').value.trim();
+      const otp = document.getElementById('stOtp').value.trim();
+      const name = document.getElementById('stName').value.trim();
+      const age = document.getElementById('stAge').value.trim();
+      const details = document.getElementById('stDetails').value.trim();
+      const agreed = document.getElementById('stAgree').checked;
+
+      if (!phone || !name || !age) return alert('يرجى إدخال رقم الجوال والاسم الكامل والعمر.');
+      if (otp !== '1234') return alert('كود التحقق التجريبي هو 1234.');
+      if (!agreed) return alert('يرجى الموافقة على الشروط أولاً.');
+
+      const d = loadData();
+      const idx = d.employees.findIndex(e => e.name === name);
+      const record = {
+        name, age, phone, details,
+        fitoutJoined: idx >= 0 ? d.employees[idx].fitoutJoined : false,
+        status: 'بانتظار موافقة إبراهيم',
+        online: true
+      };
+      if (idx >= 0) d.employees[idx] = record;
+      else d.employees.push(record);
+      saveData(d);
+      document.getElementById('stStatus').innerText = 'تم حفظ بياناتك وأصبحت ظاهرة في ملفك الخاص داخل لوحة المالك.';
+    }
+
+    function joinFitout() {
+      const pass = document.getElementById('stFitoutPass').value.trim();
+      if (pass !== 'FITOUT2026') return alert('كلمة سر الانضمام للإكساء غير صحيحة.');
+      const name = document.getElementById('stName').value.trim() || 'الموظف الحالي';
+      const d = loadData();
+      const idx = d.employees.findIndex(e => e.name === name);
+      if (idx >= 0) d.employees[idx].fitoutJoined = true;
+      else d.employees.push({ name, age: '-', phone: '-', details: 'انضم لقسم الإكساء', fitoutJoined: true, status: 'بانتظار موافقة إبراهيم', online: true });
+      saveData(d);
+      document.getElementById('stFitoutMsg').innerText = 'تم الانضمام لقسم الإكساء وتسجيل الحالة في ملفك عند المالك.';
+    }
+
+    function sendChat() {
+      const text = document.getElementById('stChatInput').value.trim();
+      if (!text) return;
+      const sender = document.getElementById('stName').value.trim() || 'موظف';
+      const d = loadData();
+      d.chats.push({ sender, text, time: new Date().toLocaleTimeString('ar') });
+      saveData(d);
+      document.getElementById('stChatInput').value = '';
+      syncView();
+    }
+
+    function syncView() {
+      const d = loadData();
+      document.getElementById('stChatList').innerHTML = d.chats.map(c => `<div class="list-item"><strong>${c.sender}:</strong> ${c.text}</div>`).join('');
+      document.getElementById('stTipsList').innerHTML = d.tips.length
+        ? d.tips.map(t => `<div class="list-item"><strong>إلى ${t.to}:</strong> ${t.text}</div>`).join('')
+        : 'لا توجد نصائح بعد.';
+      document.getElementById('vTitle').innerText = d.fitout.title;
+      document.getElementById('vDays').innerText = d.fitout.days;
+      document.getElementById('vCost').innerText = d.fitout.clientCost;
+      document.getElementById('vBar').style.width = d.fitout.progress + '%';
+      document.getElementById('vUpdate').innerText = `نسبة الإنجاز: ${d.fitout.progress}% — ${d.fitout.weeklyUpdate}`;
+    }
+
+    syncView();
+  </script>
+</body>
+</html>
