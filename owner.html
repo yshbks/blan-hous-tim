@@ -507,24 +507,71 @@
     </div>
   </nav>
 
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMthiAMpZnU8G0KI2-gjWDwAgfqk2q9O8",
+      authDomain: "blan-house-tim.firebaseapp.com",
+      databaseURL: "https://blan-house-tim-default-rtdb.firebaseio.com/",
+      projectId: "blan-house-tim",
+      storageBucket: "blan-house-tim.firebasestorage.app",
+      messagingSenderId: "1099199921873",
+      appId: "1:1099199921873:web:7bae853b4be86d1f96cff0",
+      measurementId: "G-LFJH8YH2P9"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.database();
     const STORAGE_KEY = 'blan_house_system_v2';
     const OWNER_PASS = 'OWNER2026';
+    const DB_PATH = STORAGE_KEY;
+
+    function normalizeState(rawData) {
+      return {
+        staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
+        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties : [],
+        workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
+        deals: Array.isArray(rawData && rawData.deals) ? rawData.deals : []
+      };
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : { staffUsers: [], properties: [], workshops: [], deals: [] };
+        return raw ? normalizeState(JSON.parse(raw)) : normalizeState(null);
       } catch (e) {
-        return { staffUsers: [], properties: [], workshops: [], deals: [] };
+        return normalizeState(null);
       }
     }
 
     function saveState(s) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      const clean = normalizeState(s);
+      state = clean;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      db.ref(DB_PATH).set(clean).catch(() => {
+        showToast('تم الحفظ محلياً؛ تعذر المزامنة السحابية الآن');
+      });
     }
 
     let state = loadState();
+
+    function initRealtimeSync() {
+      db.ref(DB_PATH).on('value', (snapshot) => {
+        if (snapshot.exists()) {
+          state = normalizeState(snapshot.val());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          db.ref(DB_PATH).set(normalizeState(state)).catch(() => {});
+        }
+        if (document.getElementById('ownerDashboardContent').style.display !== 'none') {
+          renderOwnerAll();
+        }
+      });
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -780,8 +827,10 @@
     }
 
     function resetDemoData() {
+      const emptyState = normalizeState(null);
       localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
+      state = emptyState;
+      db.ref(DB_PATH).set(emptyState).catch(() => {});
       renderOwnerAll();
       showToast('تمت إعادة الضبط');
     }
@@ -797,6 +846,8 @@
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, '&#39;');
     }
+
+    initRealtimeSync();
   </script>
 </body>
 </html>
