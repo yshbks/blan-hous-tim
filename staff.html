@@ -770,7 +770,7 @@
             </div>
           </div>
           <p style="font-size:14px; margin-bottom:14px; color:var(--text-muted);">
-            تتم مشاركة البيانات عبر التخزين المحلي في المتصفح خلال مرحلة البناء الحالية، ويمكنك الانتقال إلى لوحة المالك لتعديل أي عقار أو ورشة أو موظف أو صفقة.
+            تتم مشاركة البيانات عبر قاعدة البيانات السحابية الفورية والنسخة المحلية في المتصفح، ويمكنك الانتقال إلى لوحة المالك لتعديل أي عقار أو ورشة أو موظف أو صفقة.
           </p>
           <a class="btn btn-primary" href="owner.html">الانتقال إلى لوحة المالك (owner.html)</a>
         </div>
@@ -796,9 +796,28 @@
     </nav>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMthiAMpZnU8G0KI2-gjWDwAgfqk2q9O8",
+      authDomain: "blan-house-tim.firebaseapp.com",
+      databaseURL: "https://blan-house-tim-default-rtdb.firebaseio.com/",
+      projectId: "blan-house-tim",
+      storageBucket: "blan-house-tim.firebasestorage.app",
+      messagingSenderId: "1099199921873",
+      appId: "1:1099199921873:web:7bae853b4be86d1f96cff0",
+      measurementId: "G-LFJH8YH2P9"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    const db = firebase.database();
     const STORAGE_KEY = 'blan_house_system_v2';
     const FITOUT_PASS = 'FITOUT2026';
+    const DB_PATH = STORAGE_KEY;
 
     function defaultSystemState() {
       return {
@@ -852,28 +871,75 @@
       };
     }
 
+    function normalizeSystemState(rawData) {
+      const base = defaultSystemState();
+      if (!rawData || typeof rawData !== 'object') return base;
+      return {
+        staffUsers: Array.isArray(rawData.staffUsers) ? rawData.staffUsers : [],
+        properties: Array.isArray(rawData.properties) ? rawData.properties : base.properties,
+        workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
+        deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           const initial = defaultSystemState();
-          saveState(initial);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
           return initial;
         }
-        return { ...defaultSystemState(), ...JSON.parse(raw) };
+        return normalizeSystemState(JSON.parse(raw));
       } catch (e) {
         return defaultSystemState();
       }
     }
 
-    function saveState(state) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveState(nextState) {
+      const clean = normalizeSystemState(nextState);
+      state = clean;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      db.ref(DB_PATH).set(clean).catch(() => {
+        showToast('تم الحفظ محلياً؛ تعذر المزامنة السحابية الآن');
+      });
     }
 
     let state = loadState();
     let currentStaff = null;
     let fitoutUnlocked = false;
     let attachedIdBase64 = '';
+
+    function refreshActiveViews() {
+      if (checkIsolatedPropertyViewer()) return;
+
+      if (currentStaff) {
+        const updatedUser = state.staffUsers.find((u) => u.id === currentStaff.id);
+        if (updatedUser) {
+          currentStaff = updatedUser;
+          renderProfileCard();
+        }
+      }
+
+      if (fitoutUnlocked) {
+        renderAllFitoutViews();
+      } else {
+        populateWorkshopPropertySelect();
+        renderSummaries();
+      }
+    }
+
+    function initRealtimeSync() {
+      db.ref(DB_PATH).on('value', (snapshot) => {
+        if (snapshot.exists()) {
+          state = normalizeSystemState(snapshot.val());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          db.ref(DB_PATH).set(normalizeSystemState(state)).catch(() => {});
+        }
+        refreshActiveViews();
+      });
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -1395,6 +1461,7 @@
     if (!checkIsolatedPropertyViewer()) {
       renderAllFitoutViews();
     }
+    initRealtimeSync();
   </script>
 </body>
 </html>
