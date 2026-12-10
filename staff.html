@@ -3,246 +3,1398 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام الموظف | بلان هاوس Blan House</title>
+  <title>بلان هاوس | بوابة الموظف والإكساء والملف الشخصي</title>
   <style>
     :root {
-      --bg: #F4F1EA;
-      --surface: #FFFFFF;
-      --primary: #244734;
-      --primary-dark: #183123;
-      --text: #1E2420;
-      --muted: #636E66;
-      --border: #DED8CC;
+      --forest: #163828;
+      --forest-dark: #0f271c;
+      --forest-soft: #23533d;
+      --cream: #f7f3ea;
+      --cream-card: #fffdf9;
+      --cream-line: #e3dac8;
+      --text-main: #1b241f;
+      --text-muted: #5b6860;
+      --gold: #b88b3b;
+      --danger: #9e2a2b;
+      --ok: #1f6f4a;
+      --shadow: 0 10px 28px rgba(22, 56, 40, 0.08);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
-    header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 92px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-box {
-      width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
-      color: var(--bg); display: grid; place-items: center; font-weight: bold; font-size: 19px;
+
+    header.topbar {
+      background: linear-gradient(135deg, var(--forest-dark), var(--forest));
+      color: var(--cream);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 39, 28, 0.22);
     }
-    .container { max-width: 1060px; margin: 20px auto; padding: 0 16px; }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(247, 243, 234, 0.14);
+      border: 1px solid rgba(247, 243, 234, 0.28);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #f4dfb4;
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: #dce7e0; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 253, 249, 0.14);
+      color: var(--cream);
+      border: 1px solid rgba(255, 253, 249, 0.24);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    main.container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
-    .card h3 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .badge { display: inline-block; background: #E6EFE9; color: var(--primary); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 13px; }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-dark); }
-    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
-    input, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: #FCFBF8; font-size: 14px; }
-    .list-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
-    .list-item:last-child { border-bottom: none; }
-    .progress-wrap { background: #E7E3D8; border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0; }
-    .progress-bar { height: 100%; background: var(--primary); transition: width 0.3s; }
-    a.link-btn { text-decoration: none; padding: 7px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--primary); font-size: 13px; font-weight: bold; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cream-line);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid #cfc4ae;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(22, 56, 40, 0.25);
+      border-color: var(--forest);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--forest);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--forest-soft); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--forest);
+      border: 1px solid var(--forest);
+    }
+
+    .btn-danger {
+      background: #fbeaea;
+      color: var(--danger);
+      border: 1px solid #e7b8b8;
+    }
+
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--cream-line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--cream-line);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1ece0;
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #e3f4ec; color: var(--ok); }
+    .badge-warn { background: #fdf0d8; color: #8a5a00; }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e9e2d3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--forest), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .viewer-box {
+      background: #f3efe6;
+      border: 1px dashed var(--forest);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--forest-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 90;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 39, 28, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--cream-card);
+      border: 1px solid var(--cream-line);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--cream-card);
+      border-top: 1px solid var(--cream-line);
+      box-shadow: 0 -4px 18px rgba(22, 56, 40, 0.08);
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--forest);
+      background: rgba(22, 56, 40, 0.08);
+      border-top: 3px solid var(--forest);
+    }
+
+    .viewer-isolated-banner {
+      background: var(--forest-dark);
+      color: var(--cream);
+      padding: 14px 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .id-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--cream-line);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo-box">B</div>
-      <div>
-        <div style="font-weight:bold; color:var(--primary);">بلان هاوس — نظام الموظف</div>
-        <div class="muted">التسجيل، المهام، الانضمام للإكساء، المحادثات، وعرض المشاهد</div>
+  <div id="toast" class="toast"></div>
+
+  <!-- نافذة الشروط والأحكام -->
+  <div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">الشروط والأحكام المعتمدة — بلان هاوس</div>
+          <div class="card-sub">يرجى قراءة البنود قبل الموافقة على التسجيل أو العمل داخل النظام</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeTermsModal()">إغلاق</button>
+      </div>
+      <div style="font-size:14px; display:flex; flex-direction:column; gap:10px;">
+        <p><strong>1. دقة البيانات:</strong> يلتزم الموظف أو المتقدم بإدخال بياناته الصحيحة كاملة (الاسم الثلاثي، العمر، الجنس، رقم الجوال، وصورة الهوية) وتحديث بيانات العقارات والورشات بدقة.</p>
+        <p><strong>2. سرية العمل والبيانات الداخلية:</strong> تُعد تفاصيل التكاليف الداخلية والورشات والملاحظات الإدارية خاصة بالنظام، ولا يجوز نشرها أو تسريبها خارج نطاق العمل.</p>
+        <p><strong>3. حدود رابط المشاهد:</strong> رابط المشاهد مخصص حصراً لعرض تقدم العقار المحدد للعميل ولا يمنح أي صلاحية دخول إلى لوحة المالك أو بقية العقارات أو النظام.</p>
+        <p><strong>4. صلاحيات التعديل والاعتماد:</strong> تخضع جميع البيانات والملخصات للمراجعة والتعديل من قبل إدارة بلان هاوس لضمان جودة التنفيذ والالتزام بالجدول الزمني.</p>
+      </div>
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-primary" onclick="acceptTermsFromModal()">أوافق وأفهم الشروط</button>
       </div>
     </div>
-    <a class="link-btn" href="owner.html">نظام المالك</a>
-  </header>
+  </div>
 
-  <div class="container">
-    <div class="tabs">
-      <button class="btn-primary" onclick="switchTab('tabProfile', this)">الملف والتسجيل</button>
-      <button onclick="switchTab('tabSales', this)">البيع والشراء</button>
-      <button onclick="switchTab('tabFitout', this)">الانضمام للإكساء</button>
-      <button onclick="switchTab('tabChat', this)">المحادثة والنصائح</button>
-      <button onclick="switchTab('tabViewer', this)">رابط المشاهد (المالك)</button>
-    </div>
+  <!-- عرض معزول خاص برابط المشاهد لعقار محدد فقط -->
+  <div id="isolatedViewerView" style="display:none; max-width:920px; margin:24px auto; padding:0 16px;"></div>
 
-    <!-- 1. التسجيل والبيانات الكاملة (تنتقل تلقائياً لملفه في لوحة المالك) -->
-    <section id="tabProfile" class="card">
-      <h3>تسجيل الدخول / إدخال البيانات الكاملة للموظف</h3>
-      <div class="grid-2">
-        <div>
-          <label>رقم الجوال</label>
-          <input type="tel" id="stPhone" placeholder="+963 9XX XXX XXX" />
-        </div>
-        <div>
-          <label>كود التحقق (التجريبي: 1234)</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="stOtp" placeholder="أدخل الكود" />
-            <button type="button" class="btn-primary" onclick="alert('تم إرسال الكود التجريبي: 1234')">إرسال كود</button>
+  <!-- التطبيق الرئيسي للموظف / الإكساء / التسجيل / الملف الشخصي -->
+  <div id="mainAppShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">BH</div>
+          <div>
+            <h1>بلان هاوس — بوابة الموظف والإكساء</h1>
+            <p id="activeSessionLabel">وضع التصفح والتسجيل — أدخل بياناتك أو كلمة السر للوصول</p>
           </div>
         </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label>الاسم الكامل</label>
-          <input type="text" id="stName" placeholder="الاسم الثلاثي" />
-        </div>
-        <div>
-          <label>العمر</label>
-          <input type="number" id="stAge" min="18" max="80" placeholder="مثال: 26" />
+        <div class="top-actions">
+          <span class="pill" id="onlineBadge">جاهز للعمل</span>
+          <button class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="logoutSession()">خروج</button>
         </div>
       </div>
-      <label>بيانات وتفاصيل إضافية عن الموظف</label>
-      <textarea id="stDetails" rows="2" placeholder="الخبرة، السكن، الملاحظات..."></textarea>
-      <label>صورة الهوية الشخصية</label>
-      <input type="file" id="stIdPhoto" accept="image/*" />
-      <label style="font-weight:normal; margin-top:10px;">
-        <input type="checkbox" id="stAgree" style="width:auto;" />
-        أوافق على شروط بلان هاوس وأقر أن بياناتي تُحفظ في ملفي الخاص لدى المالك (إبراهيم).
-      </label>
-      <div style="margin-top:12px;">
-        <button type="button" class="btn-primary" onclick="saveEmployeeProfile()">حفظ البيانات وإرسالها لملفي عند المالك</button>
-      </div>
-      <div id="stStatus" class="muted" style="margin-top:8px;"></div>
-    </section>
+    </header>
 
-    <!-- 2. البيع والشراء -->
-    <section id="tabSales" class="card" style="display:none;">
-      <h3>قسم البيع والشراء</h3>
-      <p class="muted">توزيع العمولات المعتمد: إبراهيم 50% | مجد 17.5% | علي 15% | سعد 15% | يانال 7.5%.</p>
-      <div class="list-item"><strong>متابعة عروض العقارات والرد على استفسارات واتساب الأعمال</strong></div>
-      <div class="list-item"><strong>الالتزام بمعايير العمل وتجنب إنذار التقصير ($100)</strong></div>
-    </section>
+    <main class="container">
+      <!-- القسم 1: التسجيل والملف الشخصي والدخول -->
+      <section id="sec-profile" class="section-panel active">
+        <div class="grid-2">
+          <!-- نموذج تسجيل موظف / متقدم جديد -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">تسجيل بيانات الموظف وإنشاء ملف شخصي</div>
+                <div class="card-sub">بدون كود تحقق على الجوال — مع كلمة سر خاصة بالموظف</div>
+              </div>
+            </div>
 
-    <!-- 3. الانضمام للإكساء بكلمة سر -->
-    <section id="tabFitout" class="card" style="display:none;">
-      <h3>الانضمام إلى قسم الإكساء</h3>
-      <p class="muted">الانضمام أو الدخول للإكساء يتطلب كلمة سر خاصة بقسم الإكساء واعتماد المالك.</p>
-      <label>كلمة سر الإكساء (التجريبية: FITOUT2026)</label>
-      <div style="display:flex; gap:8px; max-width:400px;">
-        <input type="password" id="stFitoutPass" placeholder="أدخل كلمة سر الإكساء" />
-        <button type="button" class="btn-primary" onclick="joinFitout()">انضمام</button>
-      </div>
-      <div id="stFitoutMsg" class="muted" style="margin-top:10px;"></div>
-    </section>
+            <form id="staffRegisterForm" onsubmit="handleStaffRegistration(event)">
+              <div class="field">
+                <label for="regFullName">الاسم الثلاثي *</label>
+                <input id="regFullName" type="text" required placeholder="مثال: أحمد محمود العلي" />
+              </div>
 
-    <!-- 4. المحادثة والنصائح -->
-    <section id="tabChat" class="card" style="display:none;">
-      <h3>المحادثة والنصائح الأسبوعية</h3>
-      <label>إرسال رسالة (تظهر في المحادثة وتُحفظ في سجل الإدارة)</label>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="stChatInput" placeholder="اكتب رسالتك..." />
-        <button type="button" class="btn-primary" onclick="sendChat()">إرسال</button>
-      </div>
-      <div id="stChatList" style="margin-top:12px;"></div>
-      <h4 style="margin-top:14px; color:var(--primary);">النصائح والروابط المرسلة</h4>
-      <div id="stTipsList" class="muted">لا توجد نصائح بعد.</div>
-    </section>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="regAge">العمر *</label>
+                  <input id="regAge" type="number" min="18" max="75" required placeholder="مثال: 28" />
+                </div>
+                <div class="field">
+                  <label for="regGender">الجنس *</label>
+                  <select id="regGender" required>
+                    <option value="">اختر الجنس</option>
+                    <option value="ذكر">ذكر</option>
+                    <option value="أنثى">أنثى</option>
+                  </select>
+                </div>
+              </div>
 
-    <!-- 5. رابط المشاهد الخاص بصاحب الشقة -->
-    <section id="tabViewer" class="card" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 id="vTitle">شقة رقم 2 — الإكساء الكامل</h3>
-        <span class="badge">عرض المشاهد (صاحب الشقة فقط)</span>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="regPhone">رقم الجوال *</label>
+                  <input id="regPhone" type="tel" required placeholder="مثال: 05xxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="regRole">المجال / التخصص *</label>
+                  <select id="regRole" required>
+                    <option value="متخصص إكساء">متخصص إكساء</option>
+                    <option value="مبيعات وتسويق">مبيعات وتسويق</option>
+                    <option value="إشراف ميداني">إشراف ميداني</option>
+                    <option value="متابعة عملاء">متابعة عملاء</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="regDetails">بيانات ومعلومات تهم الموظف (الخبرة، المنطقة، المهارات)</label>
+                <textarea id="regDetails" placeholder="اذكر خبرتك السابقة، المناطق التي تغطيها، أو أي تفاصيل إضافية..."></textarea>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="regIdPhoto">صورة الهوية *</label>
+                  <input id="regIdPhoto" type="file" accept="image/*" required onchange="previewIdFile(event)" />
+                </div>
+                <div class="field">
+                  <label for="regPassword">كلمة سر الموظف *</label>
+                  <input id="regPassword" type="password" minlength="4" required placeholder="أنشئ كلمة سر خاصة بك" />
+                </div>
+              </div>
+
+              <div id="idPreviewBox" style="display:none; margin-bottom:12px; align-items:center; gap:10px;">
+                <img id="idPreviewImg" class="id-thumb" alt="معاينة الهوية" />
+                <span style="font-size:12px; color:var(--text-muted);">تم إرفاق صورة الهوية</span>
+              </div>
+
+              <div class="field" style="background:#f6f2e8; padding:12px; border-radius:12px; border:1px solid var(--cream-line);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <span style="font-size:13px; font-weight:700; color:var(--forest);">الشروط والأحكام</span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openTermsModal()">قراءة الشروط والأحكام</button>
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; margin:0;">
+                  <input id="regTermsCheck" type="checkbox" style="width:18px; height:18px;" required />
+                  <span>أوافق على الشروط والأحكام بعد الاطلاع عليها</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;">حفظ البيانات وفتح الملف الشخصي</button>
+            </form>
+          </div>
+
+          <!-- دخول الموظف بملفه + دخول قسم الإكساء -->
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">دخول الموظف إلى ملفه الشخصي</div>
+                  <div class="card-sub">ادخل رقم الجوال أو الاسم وكلمة السر الخاصة بالموظف</div>
+                </div>
+              </div>
+              <form onsubmit="handleStaffLogin(event)">
+                <div class="field">
+                  <label for="loginIdentifier">رقم الجوال أو الاسم الثلاثي</label>
+                  <input id="loginIdentifier" type="text" required placeholder="أدخل رقم الجوال أو الاسم" />
+                </div>
+                <div class="field">
+                  <label for="loginPassword">كلمة سر الموظف</label>
+                  <input id="loginPassword" type="password" required placeholder="أدخل كلمة السر" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">دخول إلى ملفي الشخصي</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">دخول قسم الإكساء وإدارة الورشات</div>
+                  <div class="card-sub">مخصص لفريق الإكساء لإدخال العقارات وجدولة الورشات</div>
+                </div>
+              </div>
+              <form onsubmit="handleFitoutUnlock(event)">
+                <div class="field">
+                  <label for="fitoutPassInput">كلمة سر قسم الإكساء</label>
+                  <input id="fitoutPassInput" type="password" required placeholder="أدخل كلمة سر الإكساء" />
+                </div>
+                <button type="submit" class="btn btn-gold" style="width:100%;">فتح قسم الإكساء</button>
+              </form>
+            </div>
+
+            <!-- بطاقة الملف الشخصي -->
+            <div id="myProfileCard" class="card" style="display:none;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">ملفي الشخصي</div>
+                  <div class="card-sub" id="profileStatusText">ملف الموظف المسجل</div>
+                </div>
+                <span class="badge badge-ok" id="profileRoleBadge">موظف</span>
+              </div>
+              <div id="myProfileDetails" style="font-size:14px; display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم 2: قسم الإكساء وإدارة الورشات وروابط المشاهد المعزولة -->
+      <section id="sec-fitout" class="section-panel">
+        <div id="fitoutLockedBanner" class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">قسم الإكساء محمي بكلمة سر</div>
+              <div class="card-sub">يرجى إدخال كلمة سر قسم الإكساء لإدخال العقارات وإدارة الورشات وإنشاء روابط المشاهد</div>
+            </div>
+          </div>
+          <form onsubmit="handleFitoutUnlock(event)" class="grid-2" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="fitoutPassBanner">كلمة سر الإكساء</label>
+              <input id="fitoutPassBanner" type="password" required placeholder="أدخل كلمة سر الإكساء" />
+            </div>
+            <button type="submit" class="btn btn-primary">تفعيل قسم الإكساء</button>
+          </form>
+        </div>
+
+        <div id="fitoutWorkspace" style="display:none;">
+          <!-- إدخال / تعديل بيانات عقار أو شقة الإكساء -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="propertyFormTitle">إدخال بيانات عقار / شقة للإكساء</div>
+                <div class="card-sub">يُرسل الملخص تلقائياً إلى لوحة المالك مع إمكانية إنشاء رابط مشاهد خاص بهذا العقار فقط</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetPropertyForm()">عقار جديد</button>
+            </div>
+
+            <form id="propertyForm" onsubmit="savePropertyRecord(event)">
+              <input type="hidden" id="propEditId" />
+              <div class="grid-3">
+                <div class="field">
+                  <label for="propTitle">اسم / رقم العقار أو الشقة *</label>
+                  <input id="propTitle" type="text" required placeholder="مثال: شقة 4B — برج الواحة" />
+                </div>
+                <div class="field">
+                  <label for="propArea">المساحة (م²) *</label>
+                  <input id="propArea" type="number" min="20" max="5000" required placeholder="مثال: 165" />
+                </div>
+                <div class="field">
+                  <label for="propDuration">مدة الإنجاز بالأيام (حتى 1000 يوم) *</label>
+                  <input id="propDuration" type="number" min="1" max="1000" required placeholder="مثال: 180" />
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="propClientCost">التكلفة المقدرة للعقار / العميل *</label>
+                  <input id="propClientCost" type="number" min="0" step="100" required placeholder="مثال: 120000" />
+                </div>
+                <div class="field">
+                  <label for="propProgress">نسبة الإنجاز الحالية (%) *</label>
+                  <input id="propProgress" type="number" min="0" max="100" required placeholder="مثال: 35" />
+                </div>
+                <div class="field">
+                  <label for="propStage">الوضع الراهن / المرحلة الحالية *</label>
+                  <select id="propStage" required>
+                    <option value="تأسيس وطيان">تأسيس وطيان</option>
+                    <option value="تمديدات كهرباء وسباكة">تمديدات كهرباء وسباكة</option>
+                    <option value="بلاط وأرضيات">بلاط وأرضيات</option>
+                    <option value="دهان وجبس وأخشاب">دهان وجبس وأخشاب</option>
+                    <option value="تشطيب نهائي وتسليم">تشطيب نهائي وتسليم</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="propUpdateSummary">التحديثات والملخص المرسل للمالك والمشاهد *</label>
+                  <textarea id="propUpdateSummary" required placeholder="ملخص سير العمل، الأعمال المنجزة، والخطوات القادمة..."></textarea>
+                </div>
+                <div class="field">
+                  <label for="propInternalNotes">ملاحظات داخلية سرية (تظهر للمالك والموظف فقط ولا تظهر للمشاهد)</label>
+                  <textarea id="propInternalNotes" placeholder="تفاصيل داخلية، حسابات الورشات، أو ملاحظات خاصة..."></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">حفظ بيانات العقار وإرسال الملخص للمالك</button>
+            </form>
+          </div>
+
+          <!-- جدول العقارات + رابط المشاهد المعزول الخاص بكل عقار -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">العقارات المسجلة وروابط المشاهد المخصصة لكل عقار</div>
+                <div class="card-sub">كل رابط مشاهد يفتح بيانات العقار المحدد فقط ولا يمنح أي وصول لبقية العقارات أو النظام</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>العقار / الشقة</th>
+                    <th>المساحة والمدة</th>
+                    <th>الإنجاز والمرحلة</th>
+                    <th>الملخص</th>
+                    <th>رابط المشاهد المعزول للعقار</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="propertiesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- خانة ملفات بيانات أصحاب الورشات وجدولتها (إضافة وتعديل وتعدد الورشات لنفس التخصص مثل الطيان) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">ملفات بيانات أصحاب الورشات — نظام مجدول مرن</div>
+                <div class="card-sub">أضف أو عدّل أي عدد من الورشات، ويمكن إضافة أكثر من ورشة لنفس التخصص (مثل عدة ورشات للطيان)</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetWorkshopForm()">+ ورشة جديدة</button>
+            </div>
+
+            <form id="workshopForm" onsubmit="saveWorkshopRecord(event)">
+              <input type="hidden" id="wsEditId" />
+              <div class="grid-3">
+                <div class="field">
+                  <label for="wsPropertyId">العقار المرتبط بالورشة *</label>
+                  <select id="wsPropertyId" required></select>
+                </div>
+                <div class="field">
+                  <label for="wsTrade">تخصص الورشة (مثال: طيان) *</label>
+                  <input id="wsTrade" type="text" list="tradeSuggestions" required placeholder="مثال: طيان" />
+                  <datalist id="tradeSuggestions">
+                    <option value="طيان"></option>
+                    <option value="كهرباء"></option>
+                    <option value="سباكة"></option>
+                    <option value="دهان"></option>
+                    <option value="جبس وديكور"></option>
+                    <option value="نجارة وألمنيوم"></option>
+                    <option value="بلاط ورخام"></option>
+                  </datalist>
+                </div>
+                <div class="field">
+                  <label for="wsOwnerName">اسم صاحب الورشة / المقاول *</label>
+                  <input id="wsOwnerName" type="text" required placeholder="مثال: ورشة أبو سامر للطيان" />
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="wsPhone">رقم جوال صاحب الورشة *</label>
+                  <input id="wsPhone" type="tel" required placeholder="مثال: 05xxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="wsCost">قيمة الاتفاق / التكلفة *</label>
+                  <input id="wsCost" type="number" min="0" step="50" required placeholder="مثال: 18500" />
+                </div>
+                <div class="field">
+                  <label for="wsStatus">حالة العمل *</label>
+                  <select id="wsStatus" required>
+                    <option value="قيد التنفيذ">قيد التنفيذ</option>
+                    <option value="بانتظار المباشرة">بانتظار المباشرة</option>
+                    <option value="مكتمل">مكتمل</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wsNotes">ملف بيانات الورشة (الطاقم، الشروط، المواعيد، الملاحظات)</label>
+                <textarea id="wsNotes" placeholder="تفاصيل ملف الورشة، عدد العمال، موعد التسليم، ملاحظات المتابعة..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">حفظ / تحديث بيانات الورشة في الجدول</button>
+            </form>
+
+            <div style="margin-top:18px;" class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>العقار</th>
+                    <th>التخصص</th>
+                    <th>صاحب الورشة</th>
+                    <th>الجوال</th>
+                    <th>التكلفة</th>
+                    <th>الحالة</th>
+                    <th>ملف البيانات</th>
+                    <th>تحكم</th>
+                  </tr>
+                </thead>
+                <tbody id="workshopsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم 3: الملخصات المرسلة للمالك -->
+      <section id="sec-summaries" class="section-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">الملخصات المرسلة إلى لوحة المالك</div>
+              <div class="card-sub">متابعة شاملة لحالة العقارات والورشات المرفوعة للإدارة</div>
+            </div>
+          </div>
+          <div id="staffSummariesList" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- القسم 4: التنقل السريع إلى لوحة المالك -->
+      <section id="sec-portal" class="section-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">الوصول إلى لوحة المالك (`owner.html`)</div>
+              <div class="card-sub">مراقبة كافة البيانات، تعديل أي شيء في النظام، وإدارة الفريق والملخصات</div>
+            </div>
+          </div>
+          <p style="font-size:14px; margin-bottom:14px; color:var(--text-muted);">
+            تتم مشاركة البيانات عبر التخزين المحلي في المتصفح خلال مرحلة البناء الحالية، ويمكنك الانتقال إلى لوحة المالك لتعديل أي عقار أو ورشة أو موظف أو صفقة.
+          </p>
+          <a class="btn btn-primary" href="owner.html">الانتقال إلى لوحة المالك (owner.html)</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- أزرار التنقل الرئيسية في الأسفل -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" data-tab="sec-profile" onclick="switchStaffTab('sec-profile', this)">
+          <span>الملف والتسجيل</span>
+        </button>
+        <button class="nav-btn" data-tab="sec-fitout" onclick="switchStaffTab('sec-fitout', this)">
+          <span>الإكساء والورشات</span>
+        </button>
+        <button class="nav-btn" data-tab="sec-summaries" onclick="switchStaffTab('sec-summaries', this)">
+          <span>الملخصات</span>
+        </button>
+        <button class="nav-btn" data-tab="sec-portal" onclick="switchStaffTab('sec-portal', this)">
+          <span>لوحة المالك</span>
+        </button>
       </div>
-      <p class="muted">المدة المحددة: <strong id="vDays">90</strong> يوم | التكلفة المطلوبة من صاحب الشقة: <strong id="vCost">$50,000</strong></p>
-      <div class="progress-wrap"><div class="progress-bar" id="vBar" style="width:60%;"></div></div>
-      <div id="vUpdate" class="muted">نسبة الإنجاز: 60% — إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.</div>
-    </section>
+    </nav>
   </div>
 
   <script>
-    const STORAGE_KEY = 'blan_house_system_v1';
+    const STORAGE_KEY = 'blan_house_system_v2';
+    const FITOUT_PASS = 'FITOUT2026';
 
-    function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+    function defaultSystemState() {
       return {
-        employees: [],
-        chats: [],
-        tips: [],
-        fitout: { title: 'شقة رقم 2 — الإكساء الكامل', days: 90, clientCost: '$50,000', progress: 60, weeklyUpdate: 'إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.' }
+        staffUsers: [],
+        properties: [
+          {
+            id: 'prop-101',
+            title: 'شقة A12 — حي الياسمين',
+            area: 150,
+            durationDays: 120,
+            clientCost: 95000,
+            progress: 45,
+            stage: 'تأسيس وطيان',
+            updateSummary: 'تم إنهاء أعمال التأسيس الأولية وبدء أعمال الطيان في الغرف الرئيسية والصالة.',
+            internalNotes: 'مراجعة تكلفة المواد مع المورد قبل الدفعة الثانية.',
+            viewerToken: 'vh-a12-9041'
+          }
+        ],
+        workshops: [
+          {
+            id: 'ws-201',
+            propertyId: 'prop-101',
+            trade: 'طيان',
+            ownerName: 'ورشة النور للطيان — أبو خالد',
+            phone: '0501112233',
+            cost: 14000,
+            status: 'قيد التنفيذ',
+            notes: 'فريق من 4 عمال، الالتزام بموعد تسليم الطيان خلال 18 يوماً.'
+          },
+          {
+            id: 'ws-202',
+            propertyId: 'prop-101',
+            trade: 'طيان',
+            ownerName: 'ورشة الإتقان للطيان — سامر حسن',
+            phone: '0504445566',
+            cost: 12500,
+            status: 'قيد التنفيذ',
+            notes: 'ورشة مساندة لتسريع طيان الملاحق والغرف الخلفية.'
+          }
+        ],
+        deals: [
+          {
+            id: 'deal-301',
+            code: '#101',
+            title: 'فيلا سكنية — حي النرجس',
+            status: 'متاح',
+            price: 1450000,
+            notes: 'تشطيب حديث ومساحة واسعة.'
+          }
+        ]
       };
     }
 
-    function saveData(d) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = defaultSystemState();
+          saveState(initial);
+          return initial;
+        }
+        return { ...defaultSystemState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultSystemState();
+      }
     }
 
-    function switchTab(id, btn) {
-      ['tabProfile', 'tabSales', 'tabFitout', 'tabChat', 'tabViewer'].forEach(t => {
-        document.getElementById(t).style.display = t === id ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('btn-primary'));
-      if (btn) btn.classList.add('btn-primary');
-      syncView();
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function saveEmployeeProfile() {
-      const phone = document.getElementById('stPhone').value.trim();
-      const otp = document.getElementById('stOtp').value.trim();
-      const name = document.getElementById('stName').value.trim();
-      const age = document.getElementById('stAge').value.trim();
-      const details = document.getElementById('stDetails').value.trim();
-      const agreed = document.getElementById('stAgree').checked;
+    let state = loadState();
+    let currentStaff = null;
+    let fitoutUnlocked = false;
+    let attachedIdBase64 = '';
 
-      if (!phone || !name || !age) return alert('يرجى إدخال رقم الجوال والاسم الكامل والعمر.');
-      if (otp !== '1234') return alert('كود التحقق التجريبي هو 1234.');
-      if (!agreed) return alert('يرجى الموافقة على الشروط أولاً.');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
 
-      const d = loadData();
-      const idx = d.employees.findIndex(e => e.name === name);
-      const record = {
-        name, age, phone, details,
-        fitoutJoined: idx >= 0 ? d.employees[idx].fitoutJoined : false,
-        status: 'بانتظار موافقة إبراهيم',
-        online: true
+    function openTermsModal() {
+      document.getElementById('termsModal').classList.add('open');
+    }
+
+    function closeTermsModal() {
+      document.getElementById('termsModal').classList.remove('open');
+    }
+
+    function acceptTermsFromModal() {
+      document.getElementById('regTermsCheck').checked = true;
+      closeTermsModal();
+      showToast('تمت الموافقة على الشروط والأحكام');
+    }
+
+    function previewIdFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        attachedIdBase64 = reader.result;
+        document.getElementById('idPreviewImg').src = attachedIdBase64;
+        document.getElementById('idPreviewBox').style.display = 'flex';
       };
-      if (idx >= 0) d.employees[idx] = record;
-      else d.employees.push(record);
-      saveData(d);
-      document.getElementById('stStatus').innerText = 'تم حفظ بياناتك وأصبحت ظاهرة في ملفك الخاص داخل لوحة المالك.';
+      reader.readAsDataURL(file);
     }
 
-    function joinFitout() {
-      const pass = document.getElementById('stFitoutPass').value.trim();
-      if (pass !== 'FITOUT2026') return alert('كلمة سر الانضمام للإكساء غير صحيحة.');
-      const name = document.getElementById('stName').value.trim() || 'الموظف الحالي';
-      const d = loadData();
-      const idx = d.employees.findIndex(e => e.name === name);
-      if (idx >= 0) d.employees[idx].fitoutJoined = true;
-      else d.employees.push({ name, age: '-', phone: '-', details: 'انضم لقسم الإكساء', fitoutJoined: true, status: 'بانتظار موافقة إبراهيم', online: true });
-      saveData(d);
-      document.getElementById('stFitoutMsg').innerText = 'تم الانضمام لقسم الإكساء وتسجيل الحالة في ملفك عند المالك.';
+    function handleStaffRegistration(e) {
+      e.preventDefault();
+      if (!document.getElementById('regTermsCheck').checked) {
+        showToast('يرجى قراءة الشروط والموافقة عليها أولاً');
+        return;
+      }
+
+      const fullName = document.getElementById('regFullName').value.trim();
+      const age = Number(document.getElementById('regAge').value);
+      const gender = document.getElementById('regGender').value;
+      const phone = document.getElementById('regPhone').value.trim();
+      const role = document.getElementById('regRole').value;
+      const details = document.getElementById('regDetails').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      const user = {
+        id: 'emp-' + Date.now(),
+        fullName,
+        age,
+        gender,
+        phone,
+        role,
+        details,
+        password,
+        idPhoto: attachedIdBase64,
+        termsAccepted: true,
+        status: 'معتمد',
+        createdAt: new Date().toLocaleDateString('ar')
+      };
+
+      state.staffUsers.push(user);
+      saveState(state);
+      currentStaff = user;
+      renderProfileCard();
+      e.target.reset();
+      attachedIdBase64 = '';
+      document.getElementById('idPreviewBox').style.display = 'none';
+      showToast('تم إنشاء ملفك الشخصي وحفظ بياناتك بنجاح');
     }
 
-    function sendChat() {
-      const text = document.getElementById('stChatInput').value.trim();
-      if (!text) return;
-      const sender = document.getElementById('stName').value.trim() || 'موظف';
-      const d = loadData();
-      d.chats.push({ sender, text, time: new Date().toLocaleTimeString('ar') });
-      saveData(d);
-      document.getElementById('stChatInput').value = '';
-      syncView();
+    function handleStaffLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const found = state.staffUsers.find(
+        (u) => (u.phone === identifier || u.fullName === identifier) && u.password === password
+      );
+
+      if (!found) {
+        showToast('بيانات الدخول أو كلمة سر الموظف غير صحيحة');
+        return;
+      }
+
+      currentStaff = found;
+      renderProfileCard();
+      showToast('مرحباً ' + found.fullName);
     }
 
-    function syncView() {
-      const d = loadData();
-      document.getElementById('stChatList').innerHTML = d.chats.map(c => `<div class="list-item"><strong>${c.sender}:</strong> ${c.text}</div>`).join('');
-      document.getElementById('stTipsList').innerHTML = d.tips.length
-        ? d.tips.map(t => `<div class="list-item"><strong>إلى ${t.to}:</strong> ${t.text}</div>`).join('')
-        : 'لا توجد نصائح بعد.';
-      document.getElementById('vTitle').innerText = d.fitout.title;
-      document.getElementById('vDays').innerText = d.fitout.days;
-      document.getElementById('vCost').innerText = d.fitout.clientCost;
-      document.getElementById('vBar').style.width = d.fitout.progress + '%';
-      document.getElementById('vUpdate').innerText = `نسبة الإنجاز: ${d.fitout.progress}% — ${d.fitout.weeklyUpdate}`;
+    function renderProfileCard() {
+      const card = document.getElementById('myProfileCard');
+      const detailsEl = document.getElementById('myProfileDetails');
+      const badgeEl = document.getElementById('profileRoleBadge');
+      const sessionLabel = document.getElementById('activeSessionLabel');
+
+      if (!currentStaff) {
+        card.style.display = 'none';
+        return;
+      }
+
+      card.style.display = 'block';
+      badgeEl.textContent = currentStaff.role;
+      sessionLabel.textContent = `الملف الشخصي: ${currentStaff.fullName} (${currentStaff.role})`;
+
+      detailsEl.innerHTML = `
+        <div><strong>الاسم الثلاثي:</strong> ${escapeHtml(currentStaff.fullName)}</div>
+        <div><strong>العمر والجنس:</strong> ${currentStaff.age} سنة — ${escapeHtml(currentStaff.gender)}</div>
+        <div><strong>رقم الجوال:</strong> ${escapeHtml(currentStaff.phone)}</div>
+        <div><strong>البيانات والمعلومات:</strong> ${escapeHtml(currentStaff.details || 'لا توجد إضافات')}</div>
+        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status)}</div>
+        ${currentStaff.idPhoto ? `<div style="margin-top:6px;"><img src="${currentStaff.idPhoto}" class="id-thumb" alt="صورة الهوية" /></div>` : ''}
+      `;
     }
 
-    syncView();
+    function handleFitoutUnlock(e) {
+      e.preventDefault();
+      const input1 = document.getElementById('fitoutPassInput').value.trim();
+      const input2 = document.getElementById('fitoutPassBanner').value.trim();
+      const pass = input1 || input2;
+
+      if (pass !== FITOUT_PASS) {
+        showToast('كلمة سر قسم الإكساء غير صحيحة');
+        return;
+      }
+
+      fitoutUnlocked = true;
+      document.getElementById('fitoutLockedBanner').style.display = 'none';
+      document.getElementById('fitoutWorkspace').style.display = 'block';
+      document.getElementById('onlineBadge').textContent = 'قسم الإكساء نشط';
+      renderAllFitoutViews();
+      showToast('تم فتح قسم الإكساء');
+    }
+
+    function logoutSession() {
+      currentStaff = null;
+      fitoutUnlocked = false;
+      document.getElementById('myProfileCard').style.display = 'none';
+      document.getElementById('fitoutWorkspace').style.display = 'none';
+      document.getElementById('fitoutLockedBanner').style.display = 'block';
+      document.getElementById('activeSessionLabel').textContent = 'وضع التصفح والتسجيل — أدخل بياناتك أو كلمة السر للوصول';
+      document.getElementById('onlineBadge').textContent = 'جاهز للعمل';
+      showToast('تم تسجيل الخروج');
+    }
+
+    function switchStaffTab(tabId, btnEl) {
+      document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabId === 'sec-summaries') {
+        renderSummaries();
+      }
+      if (tabId === 'sec-fitout' && fitoutUnlocked) {
+        renderAllFitoutViews();
+      }
+    }
+
+    function buildIsolatedViewerUrl(prop) {
+      const base = window.location.href.split('#')[0].split('?')[0];
+      return `${base}?viewer=${encodeURIComponent(prop.viewerToken)}&prop=${encodeURIComponent(prop.id)}`;
+    }
+
+    function savePropertyRecord(e) {
+      e.preventDefault();
+      const editId = document.getElementById('propEditId').value;
+      const title = document.getElementById('propTitle').value.trim();
+      const area = Number(document.getElementById('propArea').value);
+      const durationDays = Math.min(1000, Math.max(1, Number(document.getElementById('propDuration').value)));
+      const clientCost = Number(document.getElementById('propClientCost').value);
+      const progress = Math.min(100, Math.max(0, Number(document.getElementById('propProgress').value)));
+      const stage = document.getElementById('propStage').value;
+      const updateSummary = document.getElementById('propUpdateSummary').value.trim();
+      const internalNotes = document.getElementById('propInternalNotes').value.trim();
+
+      if (editId) {
+        const idx = state.properties.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          state.properties[idx] = {
+            ...state.properties[idx],
+            title,
+            area,
+            durationDays,
+            clientCost,
+            progress,
+            stage,
+            updateSummary,
+            internalNotes
+          };
+          showToast('تم تحديث بيانات العقار وإرسال الملخص للمالك');
+        }
+      } else {
+        state.properties.push({
+          id: 'prop-' + Date.now(),
+          title,
+          area,
+          durationDays,
+          clientCost,
+          progress,
+          stage,
+          updateSummary,
+          internalNotes,
+          viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8)
+        });
+        showToast('تم حفظ العقار وإنشاء رابط مشاهد خاص به');
+      }
+
+      saveState(state);
+      resetPropertyForm();
+      renderAllFitoutViews();
+    }
+
+    function editProperty(id) {
+      const p = state.properties.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById('propEditId').value = p.id;
+      document.getElementById('propTitle').value = p.title;
+      document.getElementById('propArea').value = p.area;
+      document.getElementById('propDuration').value = p.durationDays;
+      document.getElementById('propClientCost').value = p.clientCost;
+      document.getElementById('propProgress').value = p.progress;
+      document.getElementById('propStage').value = p.stage;
+      document.getElementById('propUpdateSummary').value = p.updateSummary;
+      document.getElementById('propInternalNotes').value = p.internalNotes || '';
+      document.getElementById('propertyFormTitle').textContent = 'تعديل بيانات العقار: ' + p.title;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteProperty(id) {
+      state.properties = state.properties.filter((p) => p.id !== id);
+      state.workshops = state.workshops.filter((w) => w.propertyId !== id);
+      saveState(state);
+      renderAllFitoutViews();
+      showToast('تم حذف العقار والورشات المرتبطة به');
+    }
+
+    function resetPropertyForm() {
+      document.getElementById('propertyForm').reset();
+      document.getElementById('propEditId').value = '';
+      document.getElementById('propertyFormTitle').textContent = 'إدخال بيانات عقار / شقة للإكساء';
+    }
+
+    function copyViewerLink(url) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط المشاهد الخاص بالعقار'));
+      } else {
+        showToast('الرابط جاهز للنسخ');
+      }
+    }
+
+    function saveWorkshopRecord(e) {
+      e.preventDefault();
+      const editId = document.getElementById('wsEditId').value;
+      const propertyId = document.getElementById('wsPropertyId').value;
+      const trade = document.getElementById('wsTrade').value.trim();
+      const ownerName = document.getElementById('wsOwnerName').value.trim();
+      const phone = document.getElementById('wsPhone').value.trim();
+      const cost = Number(document.getElementById('wsCost').value);
+      const status = document.getElementById('wsStatus').value;
+      const notes = document.getElementById('wsNotes').value.trim();
+
+      if (!propertyId) {
+        showToast('يرجى إضافة عقار أولاً لربط الورشة به');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.workshops.findIndex((w) => w.id === editId);
+        if (idx !== -1) {
+          state.workshops[idx] = {
+            ...state.workshops[idx],
+            propertyId,
+            trade,
+            ownerName,
+            phone,
+            cost,
+            status,
+            notes
+          };
+          showToast('تم تحديث ملف بيانات الورشة');
+        }
+      } else {
+        state.workshops.push({
+          id: 'ws-' + Date.now(),
+          propertyId,
+          trade,
+          ownerName,
+          phone,
+          cost,
+          status,
+          notes
+        });
+        showToast('تمت إضافة الورشة إلى الجدول');
+      }
+
+      saveState(state);
+      resetWorkshopForm();
+      renderWorkshopsTable();
+      renderSummaries();
+    }
+
+    function editWorkshop(id) {
+      const w = state.workshops.find((item) => item.id === id);
+      if (!w) return;
+      document.getElementById('wsEditId').value = w.id;
+      document.getElementById('wsPropertyId').value = w.propertyId;
+      document.getElementById('wsTrade').value = w.trade;
+      document.getElementById('wsOwnerName').value = w.ownerName;
+      document.getElementById('wsPhone').value = w.phone;
+      document.getElementById('wsCost').value = w.cost;
+      document.getElementById('wsStatus').value = w.status;
+      document.getElementById('wsNotes').value = w.notes || '';
+      showToast('تم تحميل بيانات الورشة للتعديل');
+    }
+
+    function deleteWorkshop(id) {
+      state.workshops = state.workshops.filter((w) => w.id !== id);
+      saveState(state);
+      renderWorkshopsTable();
+      renderSummaries();
+      showToast('تم حذف الورشة من الجدول');
+    }
+
+    function resetWorkshopForm() {
+      document.getElementById('workshopForm').reset();
+      document.getElementById('wsEditId').value = '';
+      populateWorkshopPropertySelect();
+    }
+
+    function populateWorkshopPropertySelect() {
+      const sel = document.getElementById('wsPropertyId');
+      sel.innerHTML = state.properties.map(
+        (p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.title)}</option>`
+      ).join('');
+    }
+
+    function renderAllFitoutViews() {
+      populateWorkshopPropertySelect();
+      renderPropertiesTable();
+      renderWorkshopsTable();
+      renderSummaries();
+    }
+
+    function renderPropertiesTable() {
+      const tbody = document.getElementById('propertiesTableBody');
+      if (!state.properties.length) {
+        tbody.innerHTML = '<tr><td colspan="6">لا توجد عقارات مسجلة بعد.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.properties.map((p) => {
+        const viewerUrl = buildIsolatedViewerUrl(p);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(p.title)}</strong><br><span class="card-sub">التكلفة: ${Number(p.clientCost).toLocaleString()}</span></td>
+            <td>${p.area} م²<br><span class="card-sub">المدة: ${p.durationDays} يوم</span></td>
+            <td>
+              <span class="badge badge-ok">${escapeHtml(p.stage)}</span>
+              <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+              <span class="card-sub">${p.progress}%</span>
+            </td>
+            <td style="max-width:220px;">${escapeHtml(p.updateSummary)}</td>
+            <td style="max-width:240px;">
+              <div class="viewer-box">${escapeHtml(viewerUrl)}</div>
+              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                <a class="btn btn-outline btn-sm" href="${escapeAttr(viewerUrl)}" target="_blank">معاينة العقار فقط</a>
+                <button type="button" class="btn btn-gold btn-sm" onclick="copyViewerLink('${escapeAttr(viewerUrl)}')">نسخ</button>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editProperty('${escapeAttr(p.id)}')">تعديل</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProperty('${escapeAttr(p.id)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderWorkshopsTable() {
+      const tbody = document.getElementById('workshopsTableBody');
+      if (!state.workshops.length) {
+        tbody.innerHTML = '<tr><td colspan="8">لم تتم إضافة ورشات بعد.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.workshops.map((w) => {
+        const prop = state.properties.find((p) => p.id === w.propertyId);
+        return `
+          <tr>
+            <td>${escapeHtml(prop ? prop.title : 'عقار')}</td>
+            <td><span class="badge badge-ok">${escapeHtml(w.trade)}</span></td>
+            <td><strong>${escapeHtml(w.ownerName)}</strong></td>
+            <td>${escapeHtml(w.phone)}</td>
+            <td>${Number(w.cost).toLocaleString()}</td>
+            <td><span class="badge badge-warn">${escapeHtml(w.status)}</span></td>
+            <td style="max-width:210px;">${escapeHtml(w.notes || '—')}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editWorkshop('${escapeAttr(w.id)}')">تعديل</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteWorkshop('${escapeAttr(w.id)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSummaries() {
+      const container = document.getElementById('staffSummariesList');
+      if (!state.properties.length) {
+        container.innerHTML = '<p class="card-sub">لا توجد ملخصات عقارات بعد.</p>';
+        return;
+      }
+
+      container.innerHTML = state.properties.map((p) => {
+        const wsCount = state.workshops.filter((w) => w.propertyId === p.id).length;
+        return `
+          <div style="border:1px solid var(--cream-line); border-radius:12px; padding:14px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtml(p.title)}</strong>
+              <span class="badge badge-ok">الإنجاز: ${p.progress}% | الورشات: ${wsCount}</span>
+            </div>
+            <p style="font-size:13px; margin-top:6px; color:var(--text-muted);"><strong>المرحلة:</strong> ${escapeHtml(p.stage)} — <strong>المدة:</strong> ${p.durationDays} يوم</p>
+            <p style="font-size:13px; margin-top:4px;">${escapeHtml(p.updateSummary)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // فحص إذا كان الدخول عبر رابط مشاهد معزول لعقار محدد فقط
+    function checkIsolatedPropertyViewer() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('viewer');
+      const propId = params.get('prop');
+      if (!token || !propId) return false;
+
+      const prop = state.properties.find((p) => p.id === propId && p.viewerToken === token);
+      document.getElementById('mainAppShell').style.display = 'none';
+      const box = document.getElementById('isolatedViewerView');
+      box.style.display = 'block';
+
+      if (!prop) {
+        box.innerHTML = `
+          <div class="card">
+            <div class="card-title">رابط المشاهد غير صالح أو منتهي</div>
+            <p class="card-sub" style="margin-top:8px;">هذا الرابط مخصص لعرض عقار محدد فقط ولا يتيح الوصول إلى النظام.</p>
+          </div>
+        `;
+        return true;
+      }
+
+      const publicWorkshops = state.workshops.filter((w) => w.propertyId === prop.id);
+      box.innerHTML = `
+        <div class="viewer-isolated-banner">
+          <div style="font-size:12px; opacity:0.85;">بلان هاوس — عرض متابعة العقار المحدد للعميل</div>
+          <h2 style="font-size:20px; margin-top:4px;">${escapeHtml(prop.title)}</h2>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">حالة الإكساء والتقدم</div>
+              <div class="card-sub">عرض مخصص لهذا العقار فقط</div>
+            </div>
+            <span class="badge badge-ok">${escapeHtml(prop.stage)}</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div><strong>المساحة:</strong> ${prop.area} م²</div>
+            <div><strong>المدة المجدولة:</strong> ${prop.durationDays} يوم</div>
+            <div><strong>نسبة الإنجاز:</strong> ${prop.progress}%</div>
+          </div>
+
+          <div class="progress-bar" style="margin-bottom:14px;">
+            <div class="progress-fill" style="width:${prop.progress}%"></div>
+          </div>
+
+          <div style="background:#f8f5ee; padding:12px; border-radius:10px; border:1px solid var(--cream-line);">
+            <strong>آخر التحديثات:</strong>
+            <p style="margin-top:4px; font-size:14px;">${escapeHtml(prop.updateSummary)}</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">مراحل الورشات العاملة على هذا العقار</div>
+          </div>
+          ${
+            publicWorkshops.length
+              ? `<div class="table-wrap"><table><thead><tr><th>التخصص</th><th>الورشة</th><th>الحالة</th></tr></thead><tbody>${
+                  publicWorkshops.map((w) => `<tr><td>${escapeHtml(w.trade)}</td><td>${escapeHtml(w.ownerName)}</td><td><span class="badge badge-warn">${escapeHtml(w.status)}</span></td></tr>`).join('')
+                }</tbody></table></div>`
+              : '<p class="card-sub">لا توجد ورشات مضافة لهذا العقار حالياً.</p>'
+          }
+        </div>
+      `;
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    if (!checkIsolatedPropertyViewer()) {
+      renderAllFitoutViews();
+    }
   </script>
 </body>
 </html>
