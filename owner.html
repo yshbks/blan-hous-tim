@@ -3,288 +3,799 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام المالك | بلان هاوس Blan House</title>
+  <title>بلان هاوس | لوحة المالك الرئيسية</title>
   <style>
     :root {
-      --bg: #F4F1EA;
-      --surface: #FFFFFF;
-      --primary: #244734;
-      --primary-dark: #183123;
-      --accent: #5C7A68;
-      --text: #1E2420;
-      --muted: #636E66;
-      --border: #DED8CC;
+      --forest: #163828;
+      --forest-dark: #0f271c;
+      --forest-soft: #23533d;
+      --cream: #f7f3ea;
+      --cream-card: #fffdf9;
+      --cream-line: #e3dac8;
+      --text-main: #1b241f;
+      --text-muted: #5b6860;
+      --gold: #b88b3b;
+      --danger: #9e2a2b;
+      --ok: #1f6f4a;
+      --shadow: 0 10px 28px rgba(22, 56, 40, 0.08);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; }
-    header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 92px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-box {
-      width: 40px; height: 40px; border-radius: 10px; background: var(--primary);
-      color: var(--bg); display: grid; place-items: center; font-weight: bold; font-size: 19px;
+
+    header.topbar {
+      background: linear-gradient(135deg, var(--forest-dark), var(--forest));
+      color: var(--cream);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 39, 28, 0.22);
     }
-    .container { max-width: 1140px; margin: 20px auto; padding: 0 16px; }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(247, 243, 234, 0.14);
+      border: 1px solid rgba(247, 243, 234, 0.28);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #f4dfb4;
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 12px; color: #dce7e0; }
+
+    main.container {
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
-    .card h3 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .stat-num { font-size: 24px; font-weight: bold; color: var(--primary); }
-    .muted { color: var(--muted); font-size: 12px; }
-    .badge { display: inline-block; background: #E6EFE9; color: var(--primary); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 13px; }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-dark); }
-    label { display: block; font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: #FCFBF8; font-size: 14px; }
-    .list-item { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .list-item:last-child { border-bottom: none; }
-    .progress-wrap { background: #E7E3D8; border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0; }
-    .progress-bar { height: 100%; background: var(--primary); transition: width 0.3s; }
-    a.link-btn { text-decoration: none; padding: 7px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--primary); font-size: 13px; font-weight: bold; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cream-line);
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 17px; font-weight: 700; color: var(--forest); }
+    .card-sub { font-size: 13px; color: var(--text-muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background: var(--cream-card);
+      border: 1px solid var(--cream-line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .kpi-num { font-size: 22px; font-weight: 800; color: var(--forest); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; font-weight: 600; color: var(--forest); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #cfc4ae;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-outline { background: transparent; color: var(--forest); border: 1px solid var(--forest); }
+    .btn-danger { background: #fbeaea; color: var(--danger); border: 1px solid #e7b8b8; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .owner-panel { display: none; }
+    .owner-panel.active { display: block; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--cream-line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--cream-line);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th { background: #f1ece0; color: var(--forest); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #e3f4ec; color: var(--ok); }
+    .badge-warn { background: #fdf0d8; color: #8a5a00; }
+
+    .toast {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--forest-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 90;
+      display: none;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--cream-card);
+      border-top: 1px solid var(--cream-line);
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nav-btn.active {
+      color: var(--forest);
+      background: rgba(22, 56, 40, 0.08);
+      border-top: 3px solid var(--forest);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo-box">B</div>
-      <div>
-        <div style="font-weight:bold; color:var(--primary);">بلان هاوس — نظام المالك</div>
-        <div class="muted">إدارة البيع والشراء، الإكساء، ملفات الفريق، والمراقبة</div>
+  <div id="toast" class="toast"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">BH</div>
+        <div>
+          <h1>بلان هاوس — لوحة المالك</h1>
+          <p>إدارة شاملة للملخصات، التعديلات، الموظفين، الإكساء، والورشات</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" href="staff.html">بوابة الموظف</a>
+        <button id="ownerLockBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="lockOwner()">قفل اللوحة</button>
       </div>
     </div>
-    <a class="link-btn" href="staff.html">الانتقال إلى نظام الموظف</a>
   </header>
 
-  <div class="container">
-    <div class="card" id="ownerAuthBox">
-      <h3>دخول لوحة المالك (إبراهيم)</h3>
-      <label>كلمة سر المالك (التجريبية: OWNER2026)</label>
-      <div style="display:flex; gap:8px; max-width:380px;">
-        <input type="password" id="ownerPass" placeholder="أدخل كلمة السر" />
-        <button class="btn-primary" onclick="unlockOwner()">دخول</button>
+  <main class="container">
+    <!-- شاشة دخول المالك (بدون عرض كلمة السر في الواجهة) -->
+    <div id="ownerAuthGate" class="card" style="max-width:460px; margin:36px auto;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">دخول لوحة المالك</div>
+          <div class="card-sub">أدخل كلمة سر المالك للوصول الكامل والتعديل</div>
+        </div>
       </div>
+      <form onsubmit="unlockOwner(event)">
+        <div class="field">
+          <label for="ownerPassInput">كلمة سر المالك</label>
+          <input id="ownerPassInput" type="password" required placeholder="أدخل كلمة سر المالك" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">دخول إلى لوحة المالك</button>
+      </form>
     </div>
 
-    <div id="ownerPanel" style="display:none;">
-      <div class="tabs">
-        <button class="btn-primary" onclick="showTab('secSales', this)">البيع والشراء</button>
-        <button onclick="showTab('secFitout', this)">الإكساء (منفصل)</button>
-        <button onclick="showTab('secEmployees', this)">ملفات الموظفين والطلبات</button>
-        <button onclick="showTab('secMonitor', this)">المحادثات، الأونلاين، والنصائح</button>
+    <!-- محتوى لوحة المالك بعد الدخول -->
+    <div id="ownerDashboardContent" style="display:none;">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiProperties">0</div>
+          <div class="kpi-label">عقارات الإكساء</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiWorkshops">0</div>
+          <div class="kpi-label">الورشات المجدولة</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiStaff">0</div>
+          <div class="kpi-label">الموظفون المسجلون</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpiDeals">0</div>
+          <div class="kpi-label">عروض البيع والشراء</div>
+        </div>
       </div>
 
-      <!-- 1. البيع والشراء -->
-      <section id="secSales" class="card">
-        <h3>إدارة البيع والشراء والصفقات</h3>
-        <div class="grid-3">
-          <div class="card">
-            <div class="muted">الإنجاز الشهري / السنوي</div>
-            <div class="stat-num">1/شهر • 12/50</div>
-            <div class="muted">عرض منجز: تم بيع العرض #100 (الوصف والفيديو محفوظان)</div>
+      <!-- تبويب 1: الملخصات والتعديل الشامل على العقارات والورشات -->
+      <section id="tab-overview" class="owner-panel active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ملخصات العقارات وتعديل أي بيانات داخل النظام</div>
+              <div class="card-sub">يمكنك تعديل أي عقار، النسبة، المرحلة، التكلفة، أو الملاحظات الداخلية مباشرة</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearOwnerPropForm()">+ إضافة عقار</button>
           </div>
-          <div class="card">
-            <div class="muted">توزيع العمولات (100% صافي)</div>
-            <div class="stat-num">50% لك</div>
-            <div class="muted">مجد 17.5% • علي 15% • سعد 15% • يانال 7.5%</div>
-          </div>
-          <div class="card">
-            <div class="muted">المنصات وواتساب الأعمال</div>
-            <div class="stat-num">+24% / 38</div>
-            <div class="muted">نمو الوصول والمشاهدات + استفسارات وأسئلة متكررة</div>
+
+          <form id="ownerPropForm" onsubmit="ownerSaveProperty(event)" style="margin-bottom:18px;">
+            <input type="hidden" id="oPropId" />
+            <div class="grid-3">
+              <div class="field">
+                <label for="oPropTitle">اسم / رقم العقار *</label>
+                <input id="oPropTitle" type="text" required placeholder="اسم العقار أو الشقة" />
+              </div>
+              <div class="field">
+                <label for="oPropArea">المساحة (م²) *</label>
+                <input id="oPropArea" type="number" min="10" required />
+              </div>
+              <div class="field">
+                <label for="oPropDuration">المدة (حتى 1000 يوم) *</label>
+                <input id="oPropDuration" type="number" min="1" max="1000" required />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="oPropCost">التكلفة *</label>
+                <input id="oPropCost" type="number" min="0" required />
+              </div>
+              <div class="field">
+                <label for="oPropProgress">نسبة الإنجاز (%) *</label>
+                <input id="oPropProgress" type="number" min="0" max="100" required />
+              </div>
+              <div class="field">
+                <label for="oPropStage">المرحلة *</label>
+                <input id="oPropStage" type="text" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="oPropSummary">الملخص العام *</label>
+                <textarea id="oPropSummary" required></textarea>
+              </div>
+              <div class="field">
+                <label for="oPropInternal">ملاحظات داخلية للمالك</label>
+                <textarea id="oPropInternal"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ التعديلات على العقار</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العقار</th>
+                  <th>المدة / المساحة</th>
+                  <th>الإنجاز والمرحلة</th>
+                  <th>الملخص والملاحظات</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="ownerPropertiesBody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="muted">القواعد المفعّلة: إنذار تقصير بقيمة $100، ورسوم تطوير للصفقات فوق $1,000.</div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">جدول جميع الورشات المضافة وتعديلها</div>
+              <div class="card-sub">يشمل كافة الورشات المضافة من قبل موظف الإكساء (بما فيها تعدد الورشات لنفس التخصص مثل الطيان)</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العقار</th>
+                  <th>التخصص</th>
+                  <th>صاحب الورشة</th>
+                  <th>الجوال</th>
+                  <th>التكلفة</th>
+                  <th>الحالة</th>
+                  <th>التفاصيل</th>
+                  <th>تحكم</th>
+                </tr>
+              </thead>
+              <tbody id="ownerWorkshopsBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
-      <!-- 2. الإكساء -->
-      <section id="secFitout" class="card" style="display:none;">
-        <h3>إدارة الإكساء (منفصل — حتى 1000 يوم)</h3>
-        <div class="grid-2">
-          <div>
-            <label>اسم / رقم الشقة</label>
-            <input type="text" id="fTitle" value="شقة رقم 2 — الإكساء الكامل" />
+      <!-- تبويب 2: بيانات الموظفين والملفات الشخصية -->
+      <section id="tab-staff" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">بيانات الموظفين والملفات الشخصية المسجلة</div>
+              <div class="card-sub">عرض وتعديل حالة أو بيانات الموظفين</div>
+            </div>
           </div>
-          <div>
-            <label>مدة الإنجاز بالأيام (الحد الأقصى 1000 يوم)</label>
-            <input type="number" id="fDays" min="1" max="1000" value="90" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم الثلاثي</th>
+                  <th>العمر / الجنس</th>
+                  <th>الجوال</th>
+                  <th>التخصص</th>
+                  <th>بيانات إضافية</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="ownerStaffBody"></tbody>
+            </table>
           </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label>التكلفة المطلوبة من صاحب الشقة (تظهر في رابط المشاهد)</label>
-            <input type="text" id="fClientCost" value="$50,000" />
-          </div>
-          <div>
-            <label>نسبة الإنجاز الدقيقة (%) مع مراعاة الطيان والمساحة والوضع الراهن</label>
-            <input type="number" id="fProgress" min="0" max="100" value="60" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label>أسعار الورشات والمعماري (داخلية لبلان هاوس — لا تظهر للمشاهد)</label>
-            <input type="text" id="fInternalPrices" value="المعماري: $1,200 | الطيان: $2,400 | البلاط: $1,900" />
-          </div>
-          <div>
-            <label>ملاحظات داخلية / تأخر مدير الإكساء (لا تظهر للمشاهد)</label>
-            <input type="text" id="fInternalNotes" value="متابعة سرعة إنجاز الطيان وتوريد المواد." />
-          </div>
-        </div>
-        <label>صور وملاحظات التقدم الأسبوعي (تظهر في رابط المشاهد)</label>
-        <input type="text" id="fWeeklyUpdate" value="إتمام معظم أعمال الطيان وتجهيز صور الأسبوع." />
-
-        <div style="margin-top:12px;">
-          <button class="btn-primary" onclick="saveFitoutData()">حفظ بيانات الشقة وتحديث المشاهد</button>
-        </div>
-
-        <div class="card" style="margin-top:14px; background:#FCFBF8;">
-          <h4>معاينة بيانات رابط المشاهد (الآمنة لصاحب الشقة فقط)</h4>
-          <p class="muted">الشقة: <strong id="mTitle">شقة رقم 2 — الإكساء الكامل</strong> | المدة: <strong id="mDays">90</strong> يوم | المطلوب من المالك: <strong id="mCost">$50,000</strong></p>
-          <div class="progress-wrap"><div class="progress-bar" id="mBar" style="width:60%;"></div></div>
-          <div class="muted" id="mPercent">نسبة الإنجاز: 60% — إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.</div>
         </div>
       </section>
 
-      <!-- 3. ملفات الموظفين وطلبات التسجيل -->
-      <section id="secEmployees" class="card" style="display:none;">
-        <h3>ملفات الموظفين وطلبات التسجيل والانضمام للإكساء</h3>
-        <div id="employeesList"></div>
+      <!-- تبويب 3: إدارة البيع والشراء -->
+      <section id="tab-deals" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">إدارة عروض البيع والشراء</div>
+              <div class="card-sub">إضافة وتعديل وحذف العروض والصفقات</div>
+            </div>
+          </div>
+          <form onsubmit="ownerAddDeal(event)" class="grid-3" style="margin-bottom:16px;">
+            <div class="field">
+              <label for="dealCode">رمز العرض *</label>
+              <input id="dealCode" type="text" required placeholder="مثال: #102" />
+            </div>
+            <div class="field">
+              <label for="dealTitle">عنوان العقار / العرض *</label>
+              <input id="dealTitle" type="text" required placeholder="مثال: شقة دوبلكس — حي الروضة" />
+            </div>
+            <div class="field">
+              <label for="dealPrice">السعر *</label>
+              <input id="dealPrice" type="number" min="0" required placeholder="مثال: 850000" />
+            </div>
+            <div class="field">
+              <label for="dealStatus">الحالة *</label>
+              <select id="dealStatus">
+                <option value="متاح">متاح</option>
+                <option value="تم البيع">تم البيع</option>
+                <option value="قيد التفاوض">قيد التفاوض</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="dealNotes">تفاصيل العرض</label>
+              <input id="dealNotes" type="text" placeholder="المزايا، الموقع، أو ملاحظات البيع والشراء" />
+            </div>
+            <button type="submit" class="btn btn-primary">إضافة العرض</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرمز</th>
+                  <th>العنوان</th>
+                  <th>السعر</th>
+                  <th>الحالة</th>
+                  <th>التفاصيل</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="ownerDealsBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
-      <!-- 4. المحادثات، الأونلاين، والنصائح الأسبوعية -->
-      <section id="secMonitor" class="card" style="display:none;">
-        <h3>المتصلون الآن (Online)، النصائح الأسبوعية، وسجل المحادثات المخفي</h3>
-        <div id="onlineUsersBox" style="margin-bottom:12px;"></div>
-
-        <label>إرسال نصيحة أسبوعية مبرمجة أو رابط فيديو تطويري لموظف</label>
-        <div class="grid-2">
-          <input type="text" id="tipTo" placeholder="اسم الموظف أو (الجميع)" />
-          <input type="text" id="tipText" placeholder="النصيحة أو رابط الفيديو..." />
+      <!-- تبويب 4: أدوات النظام والنسخ -->
+      <section id="tab-system" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">إعدادات البيانات والنسخ الاحتياطي</div>
+              <div class="card-sub">تصدير أو استعادة بيانات النظام</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="exportSystemJson()">تصدير نسخة JSON</button>
+            <button type="button" class="btn btn-danger" onclick="resetDemoData()">إعادة ضبط البيانات الافتراضية</button>
+          </div>
+          <textarea id="jsonDumpArea" style="margin-top:14px; min-height:150px;" placeholder="ستظهر هنا نسخة البيانات عند التصدير..."></textarea>
         </div>
-        <button class="btn-primary" style="margin-top:10px;" onclick="pushTip()">إرسال النصيحة / الرابط</button>
-
-        <h4 style="margin-top:16px; color:var(--primary);">سجل المحادثات والرسائل الواصلة للمالك</h4>
-        <div id="ownerChatsBox"></div>
       </section>
     </div>
-  </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="تنقل لوحة المالك">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" onclick="switchOwnerTab('tab-overview', this)">الملخصات والتعديل</button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-staff', this)">الموظفون</button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-deals', this)">البيع والشراء</button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-system', this)">البيانات</button>
+    </div>
+  </nav>
 
   <script>
-    const STORAGE_KEY = 'blan_house_system_v1';
+    const STORAGE_KEY = 'blan_house_system_v2';
+    const OWNER_PASS = 'OWNER2026';
 
-    function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-      return {
-        employees: [
-          { name: 'مجد', age: 27, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: true, details: 'فريق المبيعات' },
-          { name: 'علي', age: 26, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: true, details: 'فريق المبيعات' },
-          { name: 'سعد', age: 25, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: false, details: 'فريق المبيعات' },
-          { name: 'يانال', age: 24, phone: 'غير مدخل بعد', role: 'البيع والشراء', fitoutJoined: false, status: 'معتمد', online: false, details: 'فريق المبيعات' }
-        ],
-        chats: [],
-        tips: [],
-        fitout: {
-          title: 'شقة رقم 2 — الإكساء الكامل',
-          days: 90,
-          clientCost: '$50,000',
-          progress: 60,
-          weeklyUpdate: 'إتمام معظم أعمال الطيان وتجهيز صور الأسبوع.'
-        }
-      };
-    }
-
-    function saveData(d) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
-    }
-
-    function unlockOwner() {
-      if (document.getElementById('ownerPass').value.trim() === 'OWNER2026') {
-        document.getElementById('ownerAuthBox').style.display = 'none';
-        document.getElementById('ownerPanel').style.display = 'block';
-        renderAll();
-      } else {
-        alert('كلمة سر المالك غير صحيحة.');
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { staffUsers: [], properties: [], workshops: [], deals: [] };
+      } catch (e) {
+        return { staffUsers: [], properties: [], workshops: [], deals: [] };
       }
     }
 
-    function showTab(id, btn) {
-      ['secSales', 'secFitout', 'secEmployees', 'secMonitor'].forEach(s => {
-        document.getElementById(s).style.display = s === id ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('btn-primary'));
-      if (btn) btn.classList.add('btn-primary');
-      renderAll();
+    function saveState(s) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     }
 
-    function saveFitoutData() {
-      const d = loadData();
-      const days = Math.min(1000, Math.max(1, Number(document.getElementById('fDays').value) || 30));
-      const progress = Math.min(100, Math.max(0, Number(document.getElementById('fProgress').value) || 0));
-      d.fitout = {
-        title: document.getElementById('fTitle').value.trim() || 'شقة إكساء',
-        days,
-        clientCost: document.getElementById('fClientCost').value.trim() || '$0',
-        progress,
-        weeklyUpdate: document.getElementById('fWeeklyUpdate').value.trim()
+    let state = loadState();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__ownerToast);
+      window.__ownerToast = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function unlockOwner(e) {
+      e.preventDefault();
+      const pass = document.getElementById('ownerPassInput').value.trim();
+      if (pass !== OWNER_PASS) {
+        showToast('كلمة سر المالك غير صحيحة');
+        return;
+      }
+      document.getElementById('ownerAuthGate').style.display = 'none';
+      document.getElementById('ownerDashboardContent').style.display = 'block';
+      document.getElementById('ownerLockBtn').style.display = 'inline-flex';
+      renderOwnerAll();
+      showToast('تم فتح لوحة المالك');
+    }
+
+    function lockOwner() {
+      document.getElementById('ownerDashboardContent').style.display = 'none';
+      document.getElementById('ownerAuthGate').style.display = 'block';
+      document.getElementById('ownerLockBtn').style.display = 'none';
+      document.getElementById('ownerPassInput').value = '';
+    }
+
+    function switchOwnerTab(tabId, btn) {
+      document.querySelectorAll('.owner-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function renderOwnerAll() {
+      state = loadState();
+      document.getElementById('kpiProperties').textContent = (state.properties || []).length;
+      document.getElementById('kpiWorkshops').textContent = (state.workshops || []).length;
+      document.getElementById('kpiStaff').textContent = (state.staffUsers || []).length;
+      document.getElementById('kpiDeals').textContent = (state.deals || []).length;
+
+      renderOwnerProperties();
+      renderOwnerWorkshops();
+      renderOwnerStaff();
+      renderOwnerDeals();
+    }
+
+    function ownerSaveProperty(e) {
+      e.preventDefault();
+      const id = document.getElementById('oPropId').value;
+      const item = {
+        title: document.getElementById('oPropTitle').value.trim(),
+        area: Number(document.getElementById('oPropArea').value),
+        durationDays: Math.min(1000, Math.max(1, Number(document.getElementById('oPropDuration').value))),
+        clientCost: Number(document.getElementById('oPropCost').value),
+        progress: Math.min(100, Math.max(0, Number(document.getElementById('oPropProgress').value))),
+        stage: document.getElementById('oPropStage').value.trim(),
+        updateSummary: document.getElementById('oPropSummary').value.trim(),
+        internalNotes: document.getElementById('oPropInternal').value.trim()
       };
-      saveData(d);
-      renderAll();
-      alert('تم حفظ بيانات الشقة وتحديث عرض المشاهد.');
+
+      if (id) {
+        const idx = state.properties.findIndex((p) => p.id === id);
+        if (idx !== -1) state.properties[idx] = { ...state.properties[idx], ...item };
+        showToast('تم حفظ التعديلات على العقار');
+      } else {
+        state.properties.push({
+          id: 'prop-' + Date.now(),
+          viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8),
+          ...item
+        });
+        showToast('تمت إضافة العقار');
+      }
+
+      saveState(state);
+      clearOwnerPropForm();
+      renderOwnerAll();
     }
 
-    function approveEmp(idx) {
-      const d = loadData();
-      d.employees[idx].status = 'معتمد';
-      saveData(d);
-      renderAll();
+    function ownerEditProp(id) {
+      const p = state.properties.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('oPropId').value = p.id;
+      document.getElementById('oPropTitle').value = p.title;
+      document.getElementById('oPropArea').value = p.area;
+      document.getElementById('oPropDuration').value = p.durationDays;
+      document.getElementById('oPropCost').value = p.clientCost;
+      document.getElementById('oPropProgress').value = p.progress;
+      document.getElementById('oPropStage').value = p.stage;
+      document.getElementById('oPropSummary').value = p.updateSummary;
+      document.getElementById('oPropInternal').value = p.internalNotes || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function pushTip() {
-      const to = document.getElementById('tipTo').value.trim() || 'الجميع';
-      const text = document.getElementById('tipText').value.trim();
-      if (!text) return alert('اكتب النصيحة أو الرابط أولاً.');
-      const d = loadData();
-      d.tips.unshift({ to, text, time: new Date().toLocaleTimeString('ar') });
-      saveData(d);
-      document.getElementById('tipText').value = '';
-      alert('تم إرسال النصيحة/الرابط إلى: ' + to);
+    function ownerDeleteProp(id) {
+      state.properties = state.properties.filter((p) => p.id !== id);
+      state.workshops = state.workshops.filter((w) => w.propertyId !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف العقار');
     }
 
-    function renderAll() {
-      const d = loadData();
-      document.getElementById('mTitle').innerText = d.fitout.title;
-      document.getElementById('mDays').innerText = d.fitout.days;
-      document.getElementById('mCost').innerText = d.fitout.clientCost;
-      document.getElementById('mBar').style.width = d.fitout.progress + '%';
-      document.getElementById('mPercent').innerText = `نسبة الإنجاز: ${d.fitout.progress}% — ${d.fitout.weeklyUpdate}`;
+    function clearOwnerPropForm() {
+      document.getElementById('ownerPropForm').reset();
+      document.getElementById('oPropId').value = '';
+    }
 
-      const empBox = document.getElementById('employeesList');
-      empBox.innerHTML = d.employees.map((e, i) => `
-        <div class="list-item">
-          <div>
-            <strong>${e.name}</strong> (${e.age || '-'} سنة) — <span class="badge">${e.status}</span>
-            ${e.fitoutJoined ? '<span class="badge">منضم للإكساء</span>' : ''}
-            <div class="muted">الجوال: ${e.phone} | التفاصيل: ${e.details || '-'}</div>
-          </div>
-          ${e.status !== 'معتمد' ? `<button class="btn-primary" onclick="approveEmp(${i})">اعتماد الموظف</button>` : ''}
-        </div>
+    function renderOwnerProperties() {
+      const tbody = document.getElementById('ownerPropertiesBody');
+      if (!state.properties.length) {
+        tbody.innerHTML = '<tr><td colspan="5">لا توجد عقارات حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.properties.map((p) => `
+        <tr>
+          <td><strong>${escapeHtml(p.title)}</strong><br><span class="card-sub">التكلفة: ${Number(p.clientCost).toLocaleString()}</span></td>
+          <td>${p.durationDays} يوم<br><span class="card-sub">${p.area} م²</span></td>
+          <td><span class="badge badge-ok">${escapeHtml(p.stage)}</span><br><strong>${p.progress}%</strong></td>
+          <td style="max-width:260px;">
+            <div>${escapeHtml(p.updateSummary)}</div>
+            ${p.internalNotes ? `<div style="margin-top:6px; font-size:12px; color:#7a5200;"><strong>داخلي:</strong> ${escapeHtml(p.internalNotes)}</div>` : ''}
+          </td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="ownerEditProp('${escapeAttr(p.id)}')">تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="ownerDeleteProp('${escapeAttr(p.id)}')">حذف</button>
+            </div>
+          </td>
+        </tr>
       `).join('');
+    }
 
-      const onlineBox = document.getElementById('onlineUsersBox');
-      onlineBox.innerHTML = '<span class="badge">إبراهيم (أونلاين)</span> ' +
-        d.employees.filter(e => e.online).map(e => `<span class="badge">${e.name} (أونلاين)</span>`).join(' ');
+    function renderOwnerWorkshops() {
+      const tbody = document.getElementById('ownerWorkshopsBody');
+      if (!state.workshops.length) {
+        tbody.innerHTML = '<tr><td colspan="8">لا توجد ورشات حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.workshops.map((w) => {
+        const prop = state.properties.find((p) => p.id === w.propertyId);
+        return `
+          <tr>
+            <td>${escapeHtml(prop ? prop.title : 'عقار')}</td>
+            <td><span class="badge badge-ok">${escapeHtml(w.trade)}</span></td>
+            <td>${escapeHtml(w.ownerName)}</td>
+            <td>${escapeHtml(w.phone)}</td>
+            <td>${Number(w.cost).toLocaleString()}</td>
+            <td>
+              <select onchange="ownerChangeWorkshopStatus('${escapeAttr(w.id)}', this.value)" style="padding:5px; font-size:12px;">
+                <option value="قيد التنفيذ" ${w.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
+                <option value="بانتظار المباشرة" ${w.status === 'بانتظار المباشرة' ? 'selected' : ''}>بانتظار المباشرة</option>
+                <option value="مكتمل" ${w.status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+              </select>
+            </td>
+            <td>${escapeHtml(w.notes || '—')}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-      const chatBox = document.getElementById('ownerChatsBox');
-      chatBox.innerHTML = d.chats.length
-        ? d.chats.map(c => `<div class="list-item"><div><strong>${c.sender}:</strong> ${c.text}</div><span class="muted">${c.time}</span></div>`).join('')
-        : '<div class="muted">لا توجد محادثات مسجلة حتى الآن.</div>';
+    function ownerChangeWorkshopStatus(id, status) {
+      const w = state.workshops.find((x) => x.id === id);
+      if (w) {
+        w.status = status;
+        saveState(state);
+        showToast('تم تحديث حالة الورشة');
+      }
+    }
+
+    function ownerDeleteWorkshop(id) {
+      state.workshops = state.workshops.filter((x) => x.id !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف الورشة');
+    }
+
+    function renderOwnerStaff() {
+      const tbody = document.getElementById('ownerStaffBody');
+      if (!state.staffUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="7">لا يوجد موظفون مسجلون بعد.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.staffUsers.map((u) => `
+        <tr>
+          <td><strong>${escapeHtml(u.fullName)}</strong></td>
+          <td>${u.age} سنة / ${escapeHtml(u.gender)}</td>
+          <td>${escapeHtml(u.phone)}</td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${escapeHtml(u.details || '—')}</td>
+          <td><span class="badge badge-ok">${escapeHtml(u.status || 'معتمد')}</span></td>
+          <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function ownerDeleteStaff(id) {
+      state.staffUsers = state.staffUsers.filter((x) => x.id !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف سجل الموظف');
+    }
+
+    function ownerAddDeal(e) {
+      e.preventDefault();
+      state.deals = state.deals || [];
+      state.deals.push({
+        id: 'deal-' + Date.now(),
+        code: document.getElementById('dealCode').value.trim(),
+        title: document.getElementById('dealTitle').value.trim(),
+        price: Number(document.getElementById('dealPrice').value),
+        status: document.getElementById('dealStatus').value,
+        notes: document.getElementById('dealNotes').value.trim()
+      });
+      saveState(state);
+      e.target.reset();
+      renderOwnerAll();
+      showToast('تمت إضافة العرض');
+    }
+
+    function renderOwnerDeals() {
+      const tbody = document.getElementById('ownerDealsBody');
+      const deals = state.deals || [];
+      if (!deals.length) {
+        tbody.innerHTML = '<tr><td colspan="6">لا توجد عروض حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = deals.map((d) => `
+        <tr>
+          <td><strong>${escapeHtml(d.code)}</strong></td>
+          <td>${escapeHtml(d.title)}</td>
+          <td>${Number(d.price).toLocaleString()}</td>
+          <td><span class="badge badge-warn">${escapeHtml(d.status)}</span></td>
+          <td>${escapeHtml(d.notes || '—')}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function ownerDeleteDeal(id) {
+      state.deals = (state.deals || []).filter((d) => d.id !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف العرض');
+    }
+
+    function exportSystemJson() {
+      document.getElementById('jsonDumpArea').value = JSON.stringify(state, null, 2);
+      showToast('تم توليد نسخة JSON');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderOwnerAll();
+      showToast('تمت إعادة الضبط');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
     }
   </script>
 </body>
