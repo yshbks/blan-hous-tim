@@ -201,12 +201,64 @@
       box-shadow: 0 10px 26px rgba(184, 139, 59, 0.22) !important;
     }
 
+    .staff-red-card {
+      background: linear-gradient(145deg, #fff5f5, #fee2e2) !important;
+      border: 2px solid #dc2626 !important;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.2) !important;
+    }
+
     .staff-card-box {
       border: 1px solid var(--cream-line);
       border-radius: 14px;
       padding: 14px;
       background: #fff;
       margin-bottom: 12px;
+    }
+
+    .action-composer-box {
+      background: #f9f6ef;
+      border: 1px solid #d7cbb4;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .archive-rank-card {
+      border: 1px solid var(--cream-line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .archive-rank-card.top-performer {
+      border: 2px solid var(--gold);
+      background: #fffdf5;
+    }
+
+    .archive-drilldown-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #faf7f0;
+      border: 1px dashed var(--forest);
+      font-size: 13px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e9e2d3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--forest), var(--gold));
+      transition: width 0.25s ease;
     }
 
     .id-thumb {
@@ -277,7 +329,7 @@
         <div class="brand-badge">BH</div>
         <div>
           <h1>بلان هاوس — لوحة المالك</h1>
-          <p>إدارة شاملة للملخصات، التعديلات، الموظفين، الإكساء، والورشات</p>
+          <p>إدارة شاملة للملخصات، التعديلات، الموظفين، الأهداف، والأفكار</p>
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -327,7 +379,7 @@
         </div>
       </div>
 
-      <!-- تبويب 1: الملخصات والتعديل الشامل على العقارات والورشات -->
+      <!-- تبويب 1: الملخصات، الأهداف التراكمية، أفكار التيم، والتعديل الشامل -->
       <section id="tab-overview" class="owner-panel active">
         <div class="card">
           <div class="card-header">
@@ -341,6 +393,57 @@
             </div>
           </div>
           <div id="ownerDailySummaryContainer"></div>
+        </div>
+
+        <!-- أهداف بلان هاوس الأسبوعية والشهرية والسنوية (تراكمية) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">الأهداف الأسبوعية والشهرية والسنوية (تقدم بلان هاوس التراكمي)</div>
+              <div class="card-sub">أضف الأهداف وحدد حالتها (تم / جاري العمل عليه / لم يتم)؛ إنجاز الأسبوع 100% يمنح الشهر 25% ويتدرج للسنوي</div>
+            </div>
+          </div>
+
+          <form onsubmit="ownerAddGoal(event)" class="grid-3" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="goalPeriod">نوع الهدف *</label>
+              <select id="goalPeriod" required>
+                <option value="weekly">أسبوعي</option>
+                <option value="monthly">شهري</option>
+                <option value="annual">سنوي</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="goalStatus">الحالة *</label>
+              <select id="goalStatus" required>
+                <option value="جاري العمل عليه">جاري العمل عليه</option>
+                <option value="تم">تم</option>
+                <option value="لم يتم">لم يتم</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="goalTitle">عنوان الهدف / المهمة *</label>
+              <input id="goalTitle" type="text" required placeholder="مثال: رفع نسبة إغلاق العقارات الأسبوعية" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="goalProgressNote">إلى أين وصلنا في هذا الهدف؟</label>
+              <input id="goalProgressNote" type="text" placeholder="اكتب نسبة أو وصف ما تم إنجازه حتى الآن..." />
+            </div>
+            <button type="submit" class="btn btn-primary">إضافة الهدف</button>
+          </form>
+
+          <div id="ownerGoalsSummaryContainer"></div>
+        </div>
+
+        <!-- أفكار تيم بلان هاوس المؤرشفة -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">أفكار تيم بلان هاوس (المحادثة والأفكار المؤرشفة)</div>
+              <div class="card-sub">امنح نجمة للفكرة المميزة أو نقطة الأسبوع لفكرة جذرية تغيّر بلان هاوس ليظهر للجميع</div>
+            </div>
+          </div>
+          <div id="ownerIdeasContainer"></div>
         </div>
 
         <div class="card">
@@ -463,8 +566,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، والإنذارات</div>
-              <div class="card-sub">كل 5 نجوم ذهبية تمنح تلقائياً "نقطة الأسبوع" بلون ذهبي حتى نهاية يوم السبت، مع حفظ الرصيد والسبب</div>
+              <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
+              <div class="card-sub">اضغط على الإجراء المطلوب لفتح مربع السبب واعتماد الإرسال فوراً</div>
             </div>
           </div>
           <div id="ownerEvaluationsContainer"></div>
@@ -499,8 +602,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">الأرشيف اليومي وسجل الأداء التراكمي</div>
-              <div class="card-sub">مراجعة أي يوم سابق حسب التاريخ والموظف مع السبب المسجل للتنبيهات أو التعديلات</div>
+              <div class="card-title">سجل الأداء التراكمي (مرتب من الأفضل إلى الأقل إنجازاً)</div>
+              <div class="card-sub">أكثر شخص منجز وفعال وحاصل على نقاط وتقييم يظهر أولاً — اضغط على أي موظف لعرض تفاصيله الكاملة</div>
             </div>
             <input id="ownerArchiveDateInput" type="date" onchange="renderOwnerArchive()" style="width:auto; padding:6px 10px; font-size:12px;" />
           </div>
@@ -617,6 +720,13 @@
     const WORK_START_HOUR = 10; // 10:00 صباحاً
     const WORK_END_HOUR = 21;   // 9:00 مساءً
 
+    const CORE_ROLES = [
+      'سعد (التواصل مع العملاء)',
+      'ينال (إدخال البيانات وتصميم البوستات)',
+      'علي (المونتاج)',
+      'مجد (التصوير والجدولة)'
+    ];
+
     function getLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -643,19 +753,6 @@
       return new Date().getHours() >= WORK_END_HOUR;
     }
 
-    function normalizeState(rawData) {
-      const base = {
-        staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
-        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties : [],
-        workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
-        deals: Array.isArray(rawData && rawData.deals) ? rawData.deals : [],
-        dailyReports: Array.isArray(rawData && rawData.dailyReports) ? rawData.dailyReports : [],
-        photoSchedule: Array.isArray(rawData && rawData.photoSchedule) ? rawData.photoSchedule : [],
-        evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {}
-      };
-      return expireSaturdayGoldBadges(base);
-    }
-
     function expireSaturdayGoldBadges(s) {
       const todayStr = getLocalDateStr();
       const nowDay = new Date().getDay();
@@ -678,6 +775,25 @@
       return s;
     }
 
+    function normalizeState(rawData) {
+      const base = {
+        staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
+        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties : [],
+        workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
+        deals: Array.isArray(rawData && rawData.deals) ? rawData.deals : [],
+        dailyReports: Array.isArray(rawData && rawData.dailyReports) ? rawData.dailyReports : [],
+        photoSchedule: Array.isArray(rawData && rawData.photoSchedule) ? rawData.photoSchedule : [],
+        evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
+        ideas: Array.isArray(rawData && rawData.ideas) ? rawData.ideas : [],
+        goals: {
+          weekly: Array.isArray(rawData && rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly : [],
+          monthly: Array.isArray(rawData && rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly : [],
+          annual: Array.isArray(rawData && rawData.goals && rawData.goals.annual) ? rawData.goals.annual : []
+        }
+      };
+      return expireSaturdayGoldBadges(base);
+    }
+
     function ensureStaffEval(roleName) {
       if (!state.evaluations[roleName]) {
         state.evaluations[roleName] = {
@@ -685,6 +801,7 @@
           goldStarsCycle: 0,
           totalGoldStars: 0,
           totalWeekPoints: 0,
+          deductionTotal: 0,
           weekPointActive: false,
           goldUntilDate: null,
           warning24h: null,
@@ -692,6 +809,14 @@
         };
       }
       return state.evaluations[roleName];
+    }
+
+    function isWarning24hActive(ev) {
+      if (!ev || !ev.warning24h) return false;
+      if (ev.warning24h.expiresAt) {
+        return Date.now() < new Date(ev.warning24h.expiresAt).getTime();
+      }
+      return true;
     }
 
     function loadState() {
@@ -713,6 +838,9 @@
     }
 
     let state = loadState();
+    // حالة مربع الإجراء المفتوح لكل موظف: { roleKey, actionType }
+    let activeComposer = { roleKey: '', actionType: '' };
+    let selectedArchiveRole = '';
 
     function initRealtimeSync() {
       db.ref(DB_PATH).on('value', (snapshot) => {
@@ -795,6 +923,8 @@
       }
 
       renderOwnerDailyOperations();
+      renderOwnerGoals();
+      renderOwnerIdeas();
       renderOwnerPhotoSchedule();
       renderOwnerProperties();
       renderOwnerWorkshops();
@@ -803,6 +933,211 @@
       renderOwnerStaff();
       renderOwnerArchive();
       renderOwnerDeals();
+    }
+
+    function computeGoalsProgress(goalsData) {
+      const g = goalsData || {};
+      const weekly = Array.isArray(g.weekly) ? g.weekly : [];
+      const monthly = Array.isArray(g.monthly) ? g.monthly : [];
+      const annual = Array.isArray(g.annual) ? g.annual : [];
+
+      const calcStatusScore = (arr) => {
+        if (!arr.length) return 0;
+        const sum = arr.reduce((acc, item) => {
+          if (item.status === 'تم') return acc + 100;
+          if (item.status === 'جاري العمل عليه') return acc + 50;
+          return acc;
+        }, 0);
+        return Math.round(sum / arr.length);
+      };
+
+      const weeklyRatio = weekly.length
+        ? weekly.reduce((acc, item) => {
+            if (item.status === 'تم') return acc + 1;
+            if (item.status === 'جاري العمل عليه') return acc + 0.5;
+            return acc;
+          }, 0) / weekly.length
+        : 0;
+
+      const weeklyPercent = Math.round(weeklyRatio * 100);
+      const monthlyFromWeekly = Number((weeklyRatio * 25).toFixed(1));
+      const monthlyBase = calcStatusScore(monthly);
+      const monthlyPercent = Math.min(100, Number(Math.max(monthlyFromWeekly, monthlyBase > 0 ? monthlyFromWeekly + monthlyBase * 0.25 : monthlyFromWeekly).toFixed(1)));
+      const annualBase = calcStatusScore(annual);
+      const annualPercent = Math.min(100, Number(((monthlyPercent * 0.6) + (annualBase * 0.4)).toFixed(1)));
+
+      return { weeklyPercent, monthlyPercent, annualPercent, monthlyFromWeekly };
+    }
+
+    function ownerAddGoal(e) {
+      e.preventDefault();
+      const period = document.getElementById('goalPeriod').value;
+      const status = document.getElementById('goalStatus').value;
+      const title = document.getElementById('goalTitle').value.trim();
+      const progressNote = document.getElementById('goalProgressNote').value.trim();
+
+      state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
+      state.goals[period] = state.goals[period] || [];
+      state.goals[period].unshift({
+        id: 'goal-' + Date.now(),
+        title,
+        status,
+        progressNote,
+        updatedAt: getLocalDateStr()
+      });
+
+      saveState(state);
+      e.target.reset();
+      renderOwnerGoals();
+      showToast('تمت إضافة الهدف وتحديث النسب التراكمية');
+    }
+
+    function ownerUpdateGoalStatus(period, goalId, newStatus) {
+      const list = (state.goals && state.goals[period]) || [];
+      const item = list.find((g) => g.id === goalId);
+      if (!item) return;
+      item.status = newStatus;
+      item.updatedAt = getLocalDateStr();
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم تحديث حالة الهدف وحساب النسبة التراكمية');
+    }
+
+    function ownerDeleteGoal(period, goalId) {
+      if (!state.goals || !state.goals[period]) return;
+      state.goals[period] = state.goals[period].filter((g) => g.id !== goalId);
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم حذف الهدف');
+    }
+
+    function renderOwnerGoals() {
+      const box = document.getElementById('ownerGoalsSummaryContainer');
+      if (!box) return;
+      const goals = state.goals || { weekly: [], monthly: [], annual: [] };
+      const calc = computeGoalsProgress(goals);
+
+      const renderPeriodBlock = (periodKey, label) => {
+        const list = goals[periodKey] || [];
+        return `
+          <div class="staff-card-box">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">${escapeHtml(label)} (${list.length})</div>
+            ${
+              list.length
+                ? list.map((g) => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px; border-bottom:1px solid var(--cream-line);">
+                    <div>
+                      <strong>${escapeHtml(g.title)}</strong>
+                      ${g.progressNote ? `<div class="card-sub">الوصول: ${escapeHtml(g.progressNote)}</div>` : ''}
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      <select onchange="ownerUpdateGoalStatus('${periodKey}', '${escapeAttr(g.id)}', this.value)" style="width:auto; padding:5px 8px; font-size:12px;">
+                        <option value="جاري العمل عليه" ${g.status === 'جاري العمل عليه' ? 'selected' : ''}>جاري العمل عليه</option>
+                        <option value="تم" ${g.status === 'تم' ? 'selected' : ''}>تم</option>
+                        <option value="لم يتم" ${g.status === 'لم يتم' ? 'selected' : ''}>لم يتم</option>
+                      </select>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteGoal('${periodKey}', '${escapeAttr(g.id)}')">حذف</button>
+                    </div>
+                  </div>
+                `).join('')
+                : '<div class="card-sub">لا توجد أهداف في هذا القسم حالياً.</div>'
+            }
+          </div>
+        `;
+      };
+
+      box.innerHTML = `
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="kpi-box">
+            <div class="kpi-num">${calc.weeklyPercent}%</div>
+            <div class="kpi-label">إنجاز الأسبوع (يمنح الشهر +${calc.monthlyFromWeekly}% من أصل 25%)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num">${calc.monthlyPercent}%</div>
+            <div class="kpi-label">تقدم الهدف الشهري التراكمي</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num">${calc.annualPercent}%</div>
+            <div class="kpi-label">تقدم الهدف السنوي التراكمي</div>
+          </div>
+        </div>
+        ${renderPeriodBlock('weekly', 'الأهداف الأسبوعية')}
+        ${renderPeriodBlock('monthly', 'الأهداف الشهرية')}
+        ${renderPeriodBlock('annual', 'الأهداف السنوية')}
+      `;
+    }
+
+    function ownerAwardIdeaStar(ideaId) {
+      const idea = (state.ideas || []).find((i) => i.id === ideaId);
+      if (!idea) return;
+      idea.starAwarded = !idea.starAwarded;
+      saveState(state);
+      renderOwnerIdeas();
+      showToast(idea.starAwarded ? 'تم منح الفكرة نجمة ومشاركتها للجميع' : 'تم إلغاء النجمة عن الفكرة');
+    }
+
+    function ownerAwardIdeaWeekPoint(ideaId) {
+      const idea = (state.ideas || []).find((i) => i.id === ideaId);
+      if (!idea) return;
+      idea.weekPointAwarded = !idea.weekPointAwarded;
+
+      const matchedRole = CORE_ROLES.find((r) => (idea.author || '').includes(r.split(' ')[0]));
+      if (matchedRole) {
+        const ev = ensureStaffEval(matchedRole);
+        if (idea.weekPointAwarded) {
+          ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
+          ev.weekPointActive = true;
+          ev.goldUntilDate = getUpcomingSaturdayEndStr();
+          ev.logs = ev.logs || [];
+          ev.logs.unshift({
+            date: getLocalDateStr(),
+            type: 'نقطة الأسبوع (فكرة جذرية)',
+            reason: `فكرة مؤثرة لتطوير بلان هاوس: ${idea.title}`
+          });
+        } else {
+          ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints || 0) - 1);
+          if (Number(ev.totalWeekPoints) === 0) {
+            ev.weekPointActive = false;
+            ev.goldUntilDate = null;
+          }
+        }
+      }
+
+      saveState(state);
+      renderOwnerAll();
+      showToast(idea.weekPointAwarded ? 'تم منح الفكرة نقطة الأسبوع وسيظهر للجميع' : 'تم إلغاء نقطة الأسبوع عن الفكرة');
+    }
+
+    function renderOwnerIdeas() {
+      const box = document.getElementById('ownerIdeasContainer');
+      if (!box) return;
+      const list = state.ideas || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد أفكار مقدمة من الفريق حتى الآن.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map((item) => {
+        const badges = [];
+        if (item.starAwarded) badges.push('<span class="badge badge-gold">نجمة 🌟</span>');
+        if (item.weekPointAwarded) badges.push('<span class="badge badge-ok">نقطة الأسبوع 🏆</span>');
+        return `
+          <div class="staff-card-box">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                ${badges.join(' ')}
+                <div class="card-sub">بواسطة: ${escapeHtml(item.author)} — ${escapeHtml(item.date)}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="ownerAwardIdeaStar('${escapeAttr(item.id)}')">${item.starAwarded ? 'إلغاء النجمة' : 'منح نجمة'}</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAwardIdeaWeekPoint('${escapeAttr(item.id)}')">${item.weekPointAwarded ? 'إلغاء نقطة الأسبوع' : 'منح نقطة الأسبوع'}</button>
+              </div>
+            </div>
+            <p style="font-size:13px; margin-top:8px;">${escapeHtml(item.desc)}</p>
+          </div>
+        `;
+      }).join('');
     }
 
     function ownerApproveStaffUser(id) {
@@ -864,11 +1199,10 @@
         return;
       }
 
-      const activeRoles = ['سعد (التواصل مع العملاء)', 'ينال (إدخال البيانات وتصميم البوستات)', 'علي (المونتاج)', 'مجد (التصوير والجدولة)'];
       const reportsForDate = (state.dailyReports || []).filter((r) => r.date === selectedDate);
       const isToday = selectedDate === getLocalDateStr();
 
-      box.innerHTML = activeRoles.map((roleLabel) => {
+      box.innerHTML = CORE_ROLES.map((roleLabel) => {
         const rep = reportsForDate.find((r) => r.role === roleLabel);
         const ev = ensureStaffEval(roleLabel);
         const lateAlert = (!rep && isToday && isPastEndOfWorkDay())
@@ -903,13 +1237,15 @@
         }
 
         const workflowStatus = rep ? (rep.status || 'blue') : 'yellow';
-        const isGold = Boolean(ev.weekPointActive);
+        const isRed = isWarning24hActive(ev);
+        const isGold = !isRed && Boolean(ev.weekPointActive);
 
         return `
-          <div class="staff-card-box ${isGold ? 'staff-gold-card' : ''}">
+          <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <div>
                 <strong>${escapeHtml(roleLabel)}</strong>
+                ${isRed ? '<span class="badge badge-late">أحمر — إنذار وخصم 24 ساعة</span>' : ''}
                 ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى السبت)</span>' : ''}
                 ${getWorkflowColorLabel(workflowStatus)}
                 ${lateAlert}
@@ -970,167 +1306,239 @@
       `;
     }
 
+    function openActionComposer(roleKey, actionType) {
+      if (activeComposer.roleKey === roleKey && activeComposer.actionType === actionType) {
+        activeComposer = { roleKey: '', actionType: '' };
+      } else {
+        activeComposer = { roleKey, actionType };
+      }
+      renderOwnerEvaluations();
+    }
+
+    function getComposerMeta(actionType) {
+      const map = {
+        grant_gold_star: {
+          title: 'منح نجمة ذهبية',
+          placeholder: 'اكتب سبب منح النجمة الذهبية...',
+          showVideo: false,
+          showStarDelta: false
+        },
+        revoke_gold_star: {
+          title: 'إلغاء / خصم نجمة ذهبية (خطأ)',
+          placeholder: 'اكتب سبب إلغاء النجمة الذهبية...',
+          showVideo: false,
+          showStarDelta: false
+        },
+        grant_week_point: {
+          title: 'منح نقطة الأسبوع (شكر أو سبب الاستحقاق)',
+          placeholder: 'اكتب كلمة شكر أو سبب منح نقطة الأسبوع...',
+          showVideo: false,
+          showStarDelta: false
+        },
+        revoke_week_point: {
+          title: 'إلغاء / سحب نقطة الأسبوع (خطأ)',
+          placeholder: 'اكتب سبب سحب نقطة الأسبوع...',
+          showVideo: false,
+          showStarDelta: false
+        },
+        warning_24h_deduct: {
+          title: 'إنذار وخصم (24 ساعة + خصم 100 دولار)',
+          placeholder: 'اكتب سبب الإنذار والخصم...',
+          showVideo: false,
+          showStarDelta: false
+        },
+        adjust_stars: {
+          title: 'تعديل / نزول التقييم بالنجوم',
+          placeholder: 'اكتب سبب تعديل أو نزول التقييم...',
+          showVideo: false,
+          showStarDelta: true
+        },
+        advice: {
+          title: 'إرسال نصيحة إدارية (مع رابط فيديو اختياري)',
+          placeholder: 'اكتب النصيحة الإدارية...',
+          showVideo: true,
+          showStarDelta: false
+        }
+      };
+      return map[actionType] || { title: 'إجراء إداري', placeholder: 'اكتب السبب...', showVideo: false, showStarDelta: false };
+    }
+
     function renderOwnerEvaluations() {
       const box = document.getElementById('ownerEvaluationsContainer');
       if (!box) return;
-      const roles = ['سعد (التواصل مع العملاء)', 'ينال (إدخال البيانات وتصميم البوستات)', 'علي (المونتاج)', 'مجد (التصوير والجدولة)'];
-      const reasons = [
-        'التزام ممتاز بالمهام والوقت',
-        'تأخر إرسال الملخص عن 9:00 مساءً',
-        'نقص أو خطأ في البيانات',
-        'إنجاز أو مبادرة مميزة',
-        'ملاحظة على جودة التنفيذ'
-      ];
 
-      box.innerHTML = roles.map((roleLabel) => {
+      box.innerHTML = CORE_ROLES.map((roleLabel) => {
         const ev = ensureStaffEval(roleLabel);
         const safeId = roleLabel.replace(/[^a-zA-Z0-9]/g, '_');
-        const isGold = Boolean(ev.weekPointActive);
+        const isRed = isWarning24hActive(ev);
+        const isGold = !isRed && Boolean(ev.weekPointActive);
+
+        const isOpenForRole = activeComposer.roleKey === safeId && activeComposer.actionType;
+        const meta = isOpenForRole ? getComposerMeta(activeComposer.actionType) : null;
+
         return `
-          <div class="staff-card-box ${isGold ? 'staff-gold-card' : ''}">
+          <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
               <div>
                 <strong>${escapeHtml(roleLabel)}</strong>
+                ${isRed ? '<span class="badge badge-late">ملف أحمر (24 ساعة)</span>' : ''}
                 ${isGold ? `<span class="badge badge-gold">ملف ذهبي حتى السبت (${escapeHtml(ev.goldUntilDate || '')})</span>` : ''}
               </div>
               <div style="font-size:12px; font-weight:700;">
-                النجوم الأساسية: ${Number(ev.baseStars).toFixed(1)} ⭐ |
-                النجوم الذهبية للدورة: ${ev.goldStarsCycle}/5 🌟 |
-                إجمالي النجوم الذهبية: ${ev.totalGoldStars} |
-                نقاط الأسبوع: ${ev.totalWeekPoints}
-              </div>
-            </div>
-
-            <div class="grid-2" style="margin-bottom:8px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>سبب التعديل / التنبيه / النصيحة *</label>
-                <select id="evalReasonSelect_${safeId}">
-                  ${reasons.map((r) => `<option value="${escapeAttr(r)}">${escapeHtml(r)}</option>`).join('')}
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>تفاصيل سبب إضافية (اختياري)</label>
-                <input id="evalReasonNote_${safeId}" type="text" placeholder="اكتب السبب بوضوح للموظف والسجل..." />
+                التقييم: ${Number(ev.baseStars).toFixed(1)} ⭐ |
+                النجوم الذهبية: ${ev.goldStarsCycle}/5 🌟 (الإجمالي: ${ev.totalGoldStars}) |
+                نقاط الأسبوع: ${ev.totalWeekPoints} |
+                الخصومات: $${Number(ev.deductionTotal || 0)}
               </div>
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="ownerAdjustStars('${escapeAttr(roleLabel)}', 0.5, '${safeId}')">+0.5 نجمة</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="ownerAdjustStars('${escapeAttr(roleLabel)}', -0.5, '${safeId}')">-0.5 نجمة</button>
-              <button type="button" class="btn btn-gold btn-sm" onclick="ownerGrantGoldStar('${escapeAttr(roleLabel)}', '${safeId}')">+ نجمة ذهبية (5 = نقطة أسبوع)</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="ownerGrantWeekPointManual('${escapeAttr(roleLabel)}', '${safeId}')">منح نقطة الأسبوع</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="ownerSendWarning24h('${escapeAttr(roleLabel)}', '${safeId}')">إنذار 24 ساعة</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="ownerSendAdvice('${escapeAttr(roleLabel)}', '${safeId}')">إرسال نصيحة</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="openActionComposer('${safeId}', 'grant_gold_star')">نجمة ذهبية</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${safeId}', 'revoke_gold_star')">إلغاء نجمة ذهبية</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openActionComposer('${safeId}', 'grant_week_point')">نقطة الأسبوع</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${safeId}', 'revoke_week_point')">إلغاء نقطة الأسبوع</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${safeId}', 'warning_24h_deduct')">إنذار وخصم</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${safeId}', 'adjust_stars')">تعديل / نزول التقييم</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${safeId}', 'advice')">نصيحة إدارية</button>
             </div>
+
+            ${isOpenForRole ? `
+              <div class="action-composer-box">
+                <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">${escapeHtml(meta.title)}</div>
+                ${meta.showStarDelta ? `
+                  <div class="field">
+                    <label>مقدار التعديل على النجوم</label>
+                    <select id="composerStarDelta_${safeId}">
+                      <option value="-0.5">نزول -0.5 نجمة</option>
+                      <option value="-1.0">نزول -1.0 نجمة</option>
+                      <option value="0.5">زيادة +0.5 نجمة</option>
+                      <option value="1.0">زيادة +1.0 نجمة</option>
+                    </select>
+                  </div>
+                ` : ''}
+                <div class="field">
+                  <label>النص / السبب *</label>
+                  <textarea id="composerReason_${safeId}" required placeholder="${escapeAttr(meta.placeholder)}"></textarea>
+                </div>
+                ${meta.showVideo ? `
+                  <div class="field">
+                    <label>رابط فيديو النصيحة (اختياري)</label>
+                    <input id="composerVideo_${safeId}" type="url" placeholder="https://..." />
+                  </div>
+                ` : ''}
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="submitActionComposer('${escapeAttr(roleLabel)}', '${safeId}', '${activeComposer.actionType}')">إرسال واعتماد</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('', '')">إلغاء</button>
+                </div>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
     }
 
-    function getEvalReasonText(safeId) {
-      const sel = document.getElementById(`evalReasonSelect_${safeId}`);
-      const inp = document.getElementById(`evalReasonNote_${safeId}`);
-      const baseReason = sel ? sel.value : 'ملاحظة إدارية';
-      const extra = inp ? inp.value.trim() : '';
-      return extra ? `${baseReason} — ${extra}` : baseReason;
-    }
+    function submitActionComposer(roleLabel, safeId, actionType) {
+      const reasonEl = document.getElementById(`composerReason_${safeId}`);
+      const reason = reasonEl ? reasonEl.value.trim() : '';
+      if (!reason) {
+        showToast('يرجى كتابة السبب أو النص قبل الإرسال');
+        return;
+      }
 
-    function ownerAdjustStars(roleLabel, delta, safeId) {
       const ev = ensureStaffEval(roleLabel);
-      const reason = getEvalReasonText(safeId);
-      ev.baseStars = Math.max(0, Math.min(5, Number((Number(ev.baseStars || 5) + delta).toFixed(1))));
       ev.logs = ev.logs || [];
-      ev.logs.unshift({
-        date: getLocalDateStr(),
-        type: delta > 0 ? `زيادة ${delta} نجمة` : `خصم ${Math.abs(delta)} نجمة`,
-        reason
-      });
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم تحديث النجوم وتسجيل السبب');
-    }
 
-    function ownerGrantGoldStar(roleLabel, safeId) {
-      const ev = ensureStaffEval(roleLabel);
-      const reason = getEvalReasonText(safeId);
-      ev.goldStarsCycle = Number(ev.goldStarsCycle || 0) + 1;
-      ev.totalGoldStars = Number(ev.totalGoldStars || 0) + 1;
-      ev.logs = ev.logs || [];
-      ev.logs.unshift({
-        date: getLocalDateStr(),
-        type: 'نجمة ذهبية 🌟',
-        reason
-      });
-
-      if (ev.goldStarsCycle >= 5) {
-        ev.goldStarsCycle = 0;
+      if (actionType === 'grant_gold_star') {
+        ev.goldStarsCycle = Number(ev.goldStarsCycle || 0) + 1;
+        ev.totalGoldStars = Number(ev.totalGoldStars || 0) + 1;
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'نجمة ذهبية 🌟', reason });
+        if (ev.goldStarsCycle >= 5) {
+          ev.goldStarsCycle = 0;
+          ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
+          ev.weekPointActive = true;
+          ev.goldUntilDate = getUpcomingSaturdayEndStr();
+          ev.logs.unshift({
+            date: getLocalDateStr(),
+            type: 'نقطة الأسبوع (تلقائية بعد 5 نجوم ذهبية)',
+            reason: `تم إكمال 5 نجوم ذهبية — الملف ذهبي حتى السبت (${ev.goldUntilDate})`
+          });
+        }
+        showToast('تم اعتماد النجمة الذهبية');
+      } else if (actionType === 'revoke_gold_star') {
+        if (Number(ev.goldStarsCycle || 0) > 0) {
+          ev.goldStarsCycle = Number(ev.goldStarsCycle) - 1;
+        } else if (Number(ev.totalWeekPoints || 0) > 0) {
+          ev.goldStarsCycle = 4;
+          ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints) - 1);
+          if (Number(ev.totalWeekPoints) === 0) {
+            ev.weekPointActive = false;
+            ev.goldUntilDate = null;
+          }
+        }
+        ev.totalGoldStars = Math.max(0, Number(ev.totalGoldStars || 0) - 1);
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'إلغاء نجمة ذهبية', reason });
+        showToast('تم إلغاء النجمة الذهبية وتحديث الرصيد');
+      } else if (actionType === 'grant_week_point') {
         ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
         ev.weekPointActive = true;
         ev.goldUntilDate = getUpcomingSaturdayEndStr();
         ev.logs.unshift({
           date: getLocalDateStr(),
-          type: 'نقطة الأسبوع (تلقائية بعد 5 نجوم ذهبية)',
-          reason: `تم بلوغ 5 نجوم ذهبية — الملف ذهبي حتى السبت (${ev.goldUntilDate})`
+          type: 'نقطة الأسبوع 🏆',
+          reason: `${reason} (الملف ذهبي حتى السبت ${ev.goldUntilDate})`
         });
-        showToast('بلغ 5 نجوم ذهبية وحصل تلقائياً على نقطة الأسبوع حتى السبت!');
-      } else {
-        showToast(`تم منح نجمة ذهبية (${ev.goldStarsCycle}/5)`);
+        showToast('تم منح نقطة الأسبوع وتحويل الملف للون الذهبي حتى السبت');
+      } else if (actionType === 'revoke_week_point') {
+        ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints || 0) - 1);
+        if (Number(ev.totalWeekPoints) === 0) {
+          ev.weekPointActive = false;
+          ev.goldUntilDate = null;
+        }
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'إلغاء نقطة الأسبوع', reason });
+        showToast('تم إلغاء نقطة الأسبوع');
+      } else if (actionType === 'warning_24h_deduct') {
+        ev.deductionTotal = Number(ev.deductionTotal || 0) + 100;
+        ev.warning24h = {
+          issuedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          reason
+        };
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: 'إنذار وخصم (24 ساعة + خصم $100) ⚠️',
+          reason
+        });
+        showToast('تم إرسال الإنذار والخصم وتحويل الملف للأحمر لمدة 24 ساعة');
+      } else if (actionType === 'adjust_stars') {
+        const deltaEl = document.getElementById(`composerStarDelta_${safeId}`);
+        const delta = deltaEl ? Number(deltaEl.value) : -0.5;
+        ev.baseStars = Math.max(0, Math.min(5, Number((Number(ev.baseStars ?? 5) + delta).toFixed(1))));
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: `تعديل التقييم (${delta > 0 ? '+' + delta : delta} نجمة)`,
+          reason
+        });
+        showToast('تم تحديث التقييم وتسجيل السبب');
+      } else if (actionType === 'advice') {
+        const vidEl = document.getElementById(`composerVideo_${safeId}`);
+        const videoUrl = vidEl ? vidEl.value.trim() : '';
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: 'نصيحة إدارية 💡',
+          reason,
+          videoUrl
+        });
+        showToast('تم إرسال النصيحة الإدارية');
       }
 
+      activeComposer = { roleKey: '', actionType: '' };
       saveState(state);
       renderOwnerAll();
     }
 
-    function ownerGrantWeekPointManual(roleLabel, safeId) {
-      const ev = ensureStaffEval(roleLabel);
-      const reason = getEvalReasonText(safeId);
-      ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
-      ev.weekPointActive = true;
-      ev.goldUntilDate = getUpcomingSaturdayEndStr();
-      ev.logs = ev.logs || [];
-      ev.logs.unshift({
-        date: getLocalDateStr(),
-        type: 'نقطة الأسبوع',
-        reason: `${reason} (سارية حتى السبت ${ev.goldUntilDate})`
-      });
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم منح نقطة الأسبوع وتحويل الملف للون الذهبي حتى نهاية السبت');
-    }
-
-    function ownerSendWarning24h(roleLabel, safeId) {
-      const ev = ensureStaffEval(roleLabel);
-      const reason = getEvalReasonText(safeId);
-      ev.warning24h = {
-        issuedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-        reason
-      };
-      ev.logs = ev.logs || [];
-      ev.logs.unshift({
-        date: getLocalDateStr(),
-        type: 'إنذار 24 ساعة ⚠️',
-        reason
-      });
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم إرسال إنذار 24 ساعة مع السبب');
-    }
-
-    function ownerSendAdvice(roleLabel, safeId) {
-      const ev = ensureStaffEval(roleLabel);
-      const reason = getEvalReasonText(safeId);
-      ev.logs = ev.logs || [];
-      ev.logs.unshift({
-        date: getLocalDateStr(),
-        type: 'نصيحة إدارية 💡',
-        reason
-      });
-      const inp = document.getElementById(`evalReasonNote_${safeId}`);
-      if (inp) inp.value = '';
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم إرسال النصيحة وحفظها في السجل');
+    function toggleArchiveDrilldown(roleKey) {
+      selectedArchiveRole = (selectedArchiveRole === roleKey) ? '' : roleKey;
+      renderOwnerArchive();
     }
 
     function renderOwnerArchive() {
@@ -1138,35 +1546,83 @@
       if (!box) return;
       const dateInput = document.getElementById('ownerArchiveDateInput');
       const targetDate = (dateInput && dateInput.value) ? dateInput.value : getLocalDateStr();
-      const reports = (state.dailyReports || []).filter((r) => r.date === targetDate);
 
-      const allLogs = [];
-      Object.keys(state.evaluations || {}).forEach((role) => {
-        const logs = (state.evaluations[role] && state.evaluations[role].logs) || [];
-        logs.forEach((l) => {
-          if (l.date === targetDate) {
-            allLogs.push({ role, ...l });
-          }
-        });
-      });
+      const ranked = CORE_ROLES.map((roleLabel) => {
+        const ev = ensureStaffEval(roleLabel);
+        const roleReports = (state.dailyReports || []).filter((r) => r.role === roleLabel);
+        const completedCount = roleReports.reduce((acc, rep) => {
+          const items = Array.isArray(rep.items) ? rep.items : [];
+          return acc + items.filter((it) => String(it.value || '').includes('تم')).length;
+        }, 0);
+        const missedCount = roleReports.reduce((acc, rep) => {
+          const items = Array.isArray(rep.items) ? rep.items : [];
+          return acc + items.filter((it) => String(it.value || '').includes('لم يتم')).length;
+        }, 0);
 
+        const score =
+          (Number(ev.totalWeekPoints || 0) * 100) +
+          (Number(ev.totalGoldStars || 0) * 20) +
+          (Number(ev.baseStars ?? 5) * 10) +
+          (completedCount * 5) -
+          (missedCount * 5) -
+          (Number(ev.deductionTotal || 0) * 0.2);
+
+        return {
+          roleLabel,
+          ev,
+          score,
+          completedCount,
+          missedCount,
+          dateReport: roleReports.find((r) => r.date === targetDate) || null
+        };
+      }).sort((a, b) => b.score - a.score);
+
+      const leader = ranked[0];
       let html = '';
-      if (!reports.length) {
-        html += `<div class="card-sub" style="margin-bottom:10px;">لا توجد تقارير محفوظة في الأرشيف لتاريخ ${escapeHtml(targetDate)}.</div>`;
-      } else {
-        html += reports.map((r) => `
-          <div class="staff-card-box">
-            <strong>${escapeHtml(r.role)}</strong> — <span class="card-sub">${escapeHtml(r.date)}</span> ${getWorkflowColorLabel(r.status || 'blue')}
-            ${r.note ? `<div style="margin-top:6px;"><strong>ملاحظة:</strong> ${escapeHtml(r.note)}</div>` : ''}
+      if (leader) {
+        html += `
+          <div class="sub-box" style="background:#fffdf4; border-color:var(--gold);">
+            <strong>الأكثر إنجازاً وفعالية ونقاطاً:</strong> ${escapeHtml(leader.roleLabel)} —
+            <span class="badge badge-gold">نقاط الأسبوع: ${leader.ev.totalWeekPoints || 0} | النجوم الذهبية: ${leader.ev.totalGoldStars || 0} | التقييم: ${Number(leader.ev.baseStars ?? 5).toFixed(1)} ⭐</span>
           </div>
-        `).join('');
+        `;
       }
 
-      if (allLogs.length) {
-        html += `<div style="margin-top:10px;"><strong>سجل التعديلات والتنبيهات والأسباب لهذا التاريخ:</strong><ul style="padding-right:18px; margin-top:6px; font-size:13px;">`;
-        html += allLogs.map((l) => `<li><strong>${escapeHtml(l.role)}:</strong> ${escapeHtml(l.type)} — <em>${escapeHtml(l.reason)}</em></li>`).join('');
-        html += `</ul></div>`;
-      }
+      html += ranked.map((item, idx) => {
+        const isOpen = selectedArchiveRole === item.roleLabel;
+        const warningsAndDeductions = (item.ev.logs || []).filter((l) =>
+          String(l.type || '').includes('إنذار') || String(l.type || '').includes('خصم') || String(l.type || '').includes('إلغاء')
+        );
+
+        const dateItemsHtml = item.dateReport && Array.isArray(item.dateReport.items)
+          ? item.dateReport.items.map((it) => `<li><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</li>`).join('')
+          : '<li>لا توجد مهام مسجلة لهذا التاريخ</li>';
+
+        return `
+          <div class="archive-rank-card ${idx === 0 ? 'top-performer' : ''}" onclick="toggleArchiveDrilldown('${escapeAttr(item.roleLabel)}')">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span>
+                <strong style="margin-right:6px;">${escapeHtml(item.roleLabel)}</strong>
+              </div>
+              <div style="font-size:12px; font-weight:700;">
+                نقاط الأسبوع: ${item.ev.totalWeekPoints || 0} |
+                النجوم الذهبية: ${item.ev.totalGoldStars || 0} |
+                التقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐
+              </div>
+            </div>
+
+            ${isOpen ? `
+              <div class="archive-drilldown-box" onclick="event.stopPropagation()">
+                <div><strong>النقاط والنجوم والتقييم:</strong> التقييم ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐ | النجوم الذهبية (${item.ev.goldStarsCycle || 0}/5، الإجمالي ${item.ev.totalGoldStars || 0}) | نقاط الأسبوع (${item.ev.totalWeekPoints || 0})</div>
+                <div style="margin-top:6px;"><strong>التنبيهات والخصومات:</strong> إجمالي الخصومات $${Number(item.ev.deductionTotal || 0)} ${warningsAndDeductions.length ? '— ' + warningsAndDeductions.map((w) => `${escapeHtml(w.type)}: ${escapeHtml(w.reason)}`).join(' | ') : '— لا توجد تنبيهات'}</div>
+                <div style="margin-top:6px;"><strong>المهام المنجزة وغير المنجزة (إجمالي المنجز: ${item.completedCount} | غير المنجز: ${item.missedCount}):</strong></div>
+                <ul style="padding-right:18px; margin-top:4px;">${dateItemsHtml}</ul>
+              </div>
+            ` : '<div class="card-sub" style="margin-top:4px;">اضغط لعرض التفاصيل الخاصة بهذا الموظف فقط</div>'}
+          </div>
+        `;
+      }).join('');
 
       box.innerHTML = html;
     }
