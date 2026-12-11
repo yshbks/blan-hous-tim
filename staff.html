@@ -263,6 +263,7 @@
     .badge-blue { background: #dceeff; color: #145388; border: 1px solid #96c7f2; }
     .badge-green { background: #dff5ea; color: #166534; border: 1px solid #86efac; }
     .badge-gold { background: #fef0c7; color: #92400e; border: 1px solid #d4a017; }
+    .badge-red { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
 
     .tasks-box-yellow {
       background: #fffbeb;
@@ -285,6 +286,12 @@
       box-shadow: 0 10px 26px rgba(184, 139, 59, 0.22) !important;
     }
 
+    .staff-red-card {
+      background: linear-gradient(145deg, #fff5f5, #fee2e2) !important;
+      border: 2px solid #dc2626 !important;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.2) !important;
+    }
+
     .sub-box {
       background: #faf7f0;
       border: 1px solid var(--cream-line);
@@ -297,10 +304,29 @@
       background: #fbf8f1;
       border: 1px solid var(--cream-line);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
       font-weight: 700;
       color: var(--forest);
+      font-size: 15px;
+    }
+
+    .messages-panel-box {
+      background: #fffdf9;
+      border: 1.5px solid var(--cream-line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .message-bubble-item {
+      background: #f8f4ea;
+      border: 1px solid var(--cream-line);
+      border-right: 4px solid var(--forest);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
     }
 
     .progress-bar {
@@ -603,7 +629,7 @@
               <img id="myProfileAvatar" class="id-thumb" style="display:none;" alt="الصورة الشخصية" />
               <div>
                 <div class="card-title">ملفي الشخصي</div>
-                <div class="card-sub" id="profileStatusText">ملف الموظف المعتمد</div>
+                <div class="card-sub" id="profileStatusText">ملف الأداء والتقييم</div>
               </div>
             </div>
             <span class="badge badge-ok" id="profileRoleBadge">موظف</span>
@@ -625,26 +651,26 @@
         </div>
       </section>
 
-      <!-- القسم 3: إنجازات أو تقدم بلان هاوس -->
+      <!-- القسم 3: تقدم بلان هاوس (الأهداف الأسبوعية والشهرية والسنوية التراكمية) -->
       <section id="sec-progress" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">إنجازات وتقدم بلان هاوس</div>
-              <div class="card-sub">متابعة سير العمل والإنجازات المعتمدة للشركة</div>
+              <div class="card-title">تقدم بلان هاوس — الأهداف الأسبوعية والشهرية والسنوية</div>
+              <div class="card-sub">متابعة نسبة الإنجاز والوصول في الأهداف الأسبوعية والشهرية والسنوية (تراكمية)</div>
             </div>
           </div>
           <div id="staffSummariesList" style="display:flex; flex-direction:column; gap:12px;"></div>
         </div>
       </section>
 
-      <!-- القسم 4: الأفكار التي يطرحها والأشياء التي نعملها -->
+      <!-- القسم 4: أفكار تيم بلان هاوس -->
       <section id="sec-ideas" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">أفكار ومبادرات فريق بلان هاوس</div>
-              <div class="card-sub">اطرح أفكارك وما نقترح تنفيذه لتطوير العمل</div>
+              <div class="card-title">أفكار تيم بلان هاوس</div>
+              <div class="card-sub">اطرح أفكارك وما نقترح تنفيذه لتطوير بلان هاوس وتبقى محفوظة ومؤرشفة للجميع</div>
             </div>
           </div>
           <form onsubmit="submitStaffIdea(event)">
@@ -653,8 +679,8 @@
               <input id="staffIdeaTitle" type="text" required placeholder="مثال: تحسين طريقة عرض العقارات للعملاء" />
             </div>
             <div class="field">
-              <label for="staffIdeaDesc">تفاصيل الفكرة وما نريد عمله *</label>
-              <textarea id="staffIdeaDesc" required placeholder="اشرح الفكرة والخطوات المقترحة..."></textarea>
+              <label for="staffIdeaDesc">سرد الفكرة وتفاصيل ما نريد عمله *</label>
+              <textarea id="staffIdeaDesc" required placeholder="اشرح الفكرة كاملة والخطوات المقترحة لتطوير بلان هاوس..."></textarea>
             </div>
             <button type="submit" class="btn btn-primary">حفظ وإرسال الفكرة</button>
           </form>
@@ -676,7 +702,7 @@
           <span>تقدم بلان هاوس</span>
         </button>
         <button class="nav-btn" data-tab="sec-ideas" onclick="switchStaffTab('sec-ideas', this)">
-          <span>الأفكار والعمل</span>
+          <span>أفكار تيم بلان هاوس</span>
         </button>
       </div>
     </nav>
@@ -734,6 +760,46 @@
       return s;
     }
 
+    function computeGoalsProgress(goalsData) {
+      const g = goalsData || {};
+      const weekly = Array.isArray(g.weekly) ? g.weekly : [];
+      const monthly = Array.isArray(g.monthly) ? g.monthly : [];
+      const annual = Array.isArray(g.annual) ? g.annual : [];
+
+      const calcStatusScore = (arr) => {
+        if (!arr.length) return 0;
+        const sum = arr.reduce((acc, item) => {
+          if (item.status === 'تم') return acc + 100;
+          if (item.status === 'جاري العمل عليه') return acc + 50;
+          return acc;
+        }, 0);
+        return Math.round(sum / arr.length);
+      };
+
+      const weeklyRatio = weekly.length
+        ? weekly.reduce((acc, item) => {
+            if (item.status === 'تم') return acc + 1;
+            if (item.status === 'جاري العمل عليه') return acc + 0.5;
+            return acc;
+          }, 0) / weekly.length
+        : 0;
+
+      const weeklyPercent = Math.round(weeklyRatio * 100);
+      // إنجاز الأسبوع 100% يمنح 25% للشهر وتلقائياً يتدرج للسنوي
+      const monthlyFromWeekly = Number((weeklyRatio * 25).toFixed(1));
+      const monthlyBase = calcStatusScore(monthly);
+      const monthlyPercent = Math.min(100, Number(Math.max(monthlyFromWeekly, monthlyBase > 0 ? monthlyFromWeekly + monthlyBase * 0.25 : monthlyFromWeekly).toFixed(1)));
+      const annualBase = calcStatusScore(annual);
+      const annualPercent = Math.min(100, Number(((monthlyPercent * 0.6) + (annualBase * 0.4)).toFixed(1)));
+
+      return {
+        weeklyPercent,
+        monthlyPercent,
+        annualPercent,
+        monthlyFromWeekly
+      };
+    }
+
     function defaultSystemState() {
       return {
         staffUsers: [],
@@ -786,7 +852,12 @@
         dailyReports: [],
         photoSchedule: [],
         evaluations: {},
-        ideas: []
+        ideas: [],
+        goals: {
+          weekly: [],
+          monthly: [],
+          annual: []
+        }
       };
     }
 
@@ -801,7 +872,12 @@
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
         photoSchedule: Array.isArray(rawData.photoSchedule) ? rawData.photoSchedule : [],
         evaluations: (rawData.evaluations && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
-        ideas: Array.isArray(rawData.ideas) ? rawData.ideas : []
+        ideas: Array.isArray(rawData.ideas) ? rawData.ideas : [],
+        goals: {
+          weekly: Array.isArray(rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly : [],
+          monthly: Array.isArray(rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly : [],
+          annual: Array.isArray(rawData.goals && rawData.goals.annual) ? rawData.goals.annual : []
+        }
       };
       return expireSaturdayGoldBadges(merged);
     }
@@ -1020,6 +1096,14 @@
       showToast('مرحباً ' + found.fullName);
     }
 
+    function isWarning24hActive(ev) {
+      if (!ev || !ev.warning24h) return false;
+      if (ev.warning24h.expiresAt) {
+        return Date.now() < new Date(ev.warning24h.expiresAt).getTime();
+      }
+      return true;
+    }
+
     function renderProfileCard() {
       const card = document.getElementById('myProfileCard');
       const detailsEl = document.getElementById('myProfileDetails');
@@ -1043,11 +1127,19 @@
         logs: []
       };
 
-      const isGold = Boolean(ev.weekPointActive);
-      card.classList.toggle('staff-gold-card', isGold);
+      const isRed = isWarning24hActive(ev);
+      const isGold = !isRed && Boolean(ev.weekPointActive);
+
+      card.classList.remove('staff-gold-card', 'staff-red-card');
+      if (isRed) {
+        card.classList.add('staff-red-card');
+      } else if (isGold) {
+        card.classList.add('staff-gold-card');
+      }
+
       card.style.display = 'block';
       badgeEl.textContent = currentStaff.role;
-      sessionLabel.textContent = `الملف الشخصي: ${currentStaff.fullName} (${currentStaff.role})`;
+      sessionLabel.textContent = `ملف الأداء — ${currentStaff.role}`;
 
       if (currentStaff.profilePhoto) {
         avatarEl.src = currentStaff.profilePhoto;
@@ -1056,25 +1148,31 @@
         avatarEl.style.display = 'none';
       }
 
-      const recentLogs = (ev.logs || []).slice(0, 5).map((l) =>
-        `<li><strong>${escapeHtml(l.type)}:</strong> ${escapeHtml(l.reason)} <span class="card-sub">(${escapeHtml(l.date)})</span></li>`
-      ).join('');
+      const recentLogs = (ev.logs || []).map((l) => `
+        <div class="message-bubble-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <strong>${escapeHtml(l.type)}</strong>
+            <span class="card-sub">${escapeHtml(l.date)}</span>
+          </div>
+          <div>${escapeHtml(l.reason)}</div>
+          ${l.videoUrl ? `<div style="margin-top:6px;"><a href="${escapeAttr(l.videoUrl)}" target="_blank" class="btn btn-outline btn-sm">مشاهدة فيديو النصيحة</a></div>` : ''}
+        </div>
+      `).join('');
 
-      // التقييم والنجوم والذهبية والإجمالي ونقاط الأسبوع في أول شيء بالملف الشخصي
+      // إخفاء الاسم والعمر ورقم الجوال والبيانات والمعلومات وحالة الاعتماد عن عرض الموظف نفسه
+      // وتصدّر التقييم والنجوم والنجوم الذهبية والإجمالي ونقاط الأسبوع في أول شيء
       detailsEl.innerHTML = `
+        ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة</span></div>` : ''}
         ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى السبت (${escapeHtml(ev.goldUntilDate || '')})</span></div>` : ''}
         <div class="rating-hero-box">
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
           <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0}</div>
         </div>
-        <div><strong>الاسم الثلاثي:</strong> ${escapeHtml(currentStaff.fullName)}</div>
-        <div><strong>العمر والجنس:</strong> ${currentStaff.age} سنة — ${escapeHtml(currentStaff.gender)}</div>
-        <div><strong>رقم الجوال:</strong> ${escapeHtml(currentStaff.phone)}</div>
-        <div><strong>البيانات والمعلومات:</strong> ${escapeHtml(currentStaff.details || 'لا توجد إضافات')}</div>
-        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status)}</div>
-        ${ev.warning24h ? `<div style="color:var(--danger); font-size:12px;"><strong>تنبيه 24 ساعة:</strong> ${escapeHtml(ev.warning24h.reason)}</div>` : ''}
-        ${recentLogs ? `<div style="margin-top:6px;"><strong style="font-size:12px;">آخر السجلات والأسباب:</strong><ul style="padding-right:16px; font-size:12px;">${recentLogs}</ul></div>` : ''}
+        <div class="messages-panel-box">
+          <div class="card-title" style="font-size:16px; margin-bottom:10px;">آخر السجلات والأسباب والرسائل</div>
+          ${recentLogs || '<div class="card-sub">لا توجد رسائل أو سجلات إدارية حتى الآن.</div>'}
+        </div>
       `;
     }
 
@@ -1514,12 +1612,14 @@
         author: `${currentStaff.fullName} (${currentStaff.role})`,
         title,
         desc,
-        date: getLocalDateStr()
+        date: getLocalDateStr(),
+        starAwarded: false,
+        weekPointAwarded: false
       });
       saveState(state);
       e.target.reset();
       renderStaffIdeas();
-      showToast('تم حفظ الفكرة ومشاركتها');
+      showToast('تم حفظ الفكرة ومشاركتها وأرشفتها');
     }
 
     function renderStaffIdeas() {
@@ -1530,15 +1630,23 @@
         box.innerHTML = '<div class="card-sub">لا توجد أفكار مضافة بعد.</div>';
         return;
       }
-      box.innerHTML = list.map((item) => `
-        <div class="sub-box" style="margin-bottom:0;">
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <strong>${escapeHtml(item.title)}</strong>
-            <span class="card-sub">${escapeHtml(item.author)} — ${escapeHtml(item.date)}</span>
+      box.innerHTML = list.map((item) => {
+        const badges = [];
+        if (item.starAwarded) badges.push('<span class="badge badge-gold">حاصلة على نجمة 🌟</span>');
+        if (item.weekPointAwarded) badges.push('<span class="badge badge-ok">حاصلة على نقطة الأسبوع 🏆</span>');
+        return `
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                ${badges.join(' ')}
+              </div>
+              <span class="card-sub">${escapeHtml(item.author)} — ${escapeHtml(item.date)}</span>
+            </div>
+            <p style="font-size:13px; margin-top:6px;">${escapeHtml(item.desc)}</p>
           </div>
-          <p style="font-size:13px; margin-top:4px;">${escapeHtml(item.desc)}</p>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function buildIsolatedViewerUrl(prop) {
@@ -1795,28 +1903,76 @@
       }).join('');
     }
 
+    // تقدم بلان هاوس: الأهداف الأسبوعية والشهرية والسنوية التراكمية (بدون إنجازات الشقق والإكساء)
     function renderSummaries() {
       const container = document.getElementById('staffSummariesList');
       if (!container) return;
-      if (!state.properties.length) {
-        container.innerHTML = '<p class="card-sub">لا توجد إنجازات أو تحديثات مسجلة بعد.</p>';
-        return;
-      }
 
-      container.innerHTML = state.properties.map((p) => {
-        const wsCount = state.workshops.filter((w) => w.propertyId === p.id).length;
-        return `
-          <div style="border:1px solid var(--cream-line); border-radius:12px; padding:14px; background:#fff;">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <strong>${escapeHtml(p.title)}</strong>
-              <span class="badge badge-ok">الإنجاز: ${p.progress}% | الورشات: ${wsCount}</span>
+      const goals = state.goals || { weekly: [], monthly: [], annual: [] };
+      const calc = computeGoalsProgress(goals);
+
+      const renderGoalGroup = (title, list) => {
+        if (!list.length) {
+          return `<div class="card-sub">لا توجد أهداف مضافة في ${escapeHtml(title)} حالياً.</div>`;
+        }
+        return list.map((g) => {
+          const st = g.status || 'جاري العمل عليه';
+          const badgeCls = st === 'تم' ? 'badge-green' : (st === 'لم يتم' ? 'badge-red' : 'badge-yellow');
+          return `
+            <div style="border:1px solid var(--cream-line); border-radius:10px; padding:10px 12px; background:#fff; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+                <strong>${escapeHtml(g.title)}</strong>
+                <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+              </div>
+              ${g.progressNote ? `<div class="card-sub" style="margin-top:4px;">إلى أين وصلنا: ${escapeHtml(g.progressNote)}</div>` : ''}
             </div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
-            <p style="font-size:13px; margin-top:8px; color:var(--text-muted);"><strong>المرحلة:</strong> ${escapeHtml(p.stage)} — <strong>المدة:</strong> ${p.durationDays} يوم</p>
-            <p style="font-size:13px; margin-top:4px;">${escapeHtml(p.updateSummary)}</p>
+          `;
+        }).join('');
+      };
+
+      container.innerHTML = `
+        <div class="grid-3">
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>الأهداف الأسبوعية</strong>
+              <span class="badge badge-ok">${calc.weeklyPercent}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${calc.weeklyPercent}%"></div></div>
+            <div class="card-sub" style="margin-top:6px;">أثر الأسبوع على الشهر: +${calc.monthlyFromWeekly}% (الأسبوع الكامل = 25%)</div>
           </div>
-        `;
-      }).join('');
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>الأهداف الشهرية</strong>
+              <span class="badge badge-gold">${calc.monthlyPercent}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${calc.monthlyPercent}%"></div></div>
+            <div class="card-sub" style="margin-top:6px;">تراكمي مرتبط بإنجاز الأسابيع والمهام الشهرية</div>
+          </div>
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>الأهداف السنوية</strong>
+              <span class="badge badge-blue">${calc.annualPercent}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
+            <div class="card-sub" style="margin-top:6px;">تراكمي يعكس تقدم الأشهر والأهداف السنوية</div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف الأسبوعية</div>
+          ${renderGoalGroup('الأهداف الأسبوعية', goals.weekly || [])}
+        </div>
+
+        <div class="sub-box">
+          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف الشهرية</div>
+          ${renderGoalGroup('الأهداف الشهرية', goals.monthly || [])}
+        </div>
+
+        <div class="sub-box" style="margin-bottom:0;">
+          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف السنوية</div>
+          ${renderGoalGroup('الأهداف السنوية', goals.annual || [])}
+        </div>
+      `;
     }
 
     function checkIsolatedPropertyViewer() {
