@@ -293,6 +293,16 @@
       margin-bottom: 12px;
     }
 
+    .rating-hero-box {
+      background: #fbf8f1;
+      border: 1px solid var(--cream-line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
     .progress-bar {
       width: 100%;
       height: 10px;
@@ -468,7 +478,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">تسجيل بيانات الموظف وإنشاء ملف شخصي</div>
-                <div class="card-sub">بدون كود تحقق على الجوال — مع كلمة سر خاصة بالموظف</div>
+                <div class="card-sub">يُرسل الطلب إلى قائمة الانتظار بانتظار موافقة مدير بلان هاوس</div>
               </div>
             </div>
 
@@ -520,18 +530,29 @@
 
               <div class="grid-2">
                 <div class="field">
-                  <label for="regIdPhoto">صورة الهوية *</label>
-                  <input id="regIdPhoto" type="file" accept="image/*" required onchange="previewIdFile(event)" />
+                  <label for="regProfilePhoto">الصورة الشخصية للملف الشخصي *</label>
+                  <input id="regProfilePhoto" type="file" accept="image/*" required onchange="previewProfileFile(event)" />
                 </div>
                 <div class="field">
-                  <label for="regPassword">كلمة سر الموظف *</label>
-                  <input id="regPassword" type="password" minlength="4" required placeholder="أنشئ كلمة سر خاصة بك" />
+                  <label for="regIdPhoto">صورة الهوية (سرية للمالك فقط) *</label>
+                  <input id="regIdPhoto" type="file" accept="image/*" required onchange="previewIdFile(event)" />
                 </div>
               </div>
 
-              <div id="idPreviewBox" style="display:none; margin-bottom:12px; align-items:center; gap:10px;">
-                <img id="idPreviewImg" class="id-thumb" alt="معاينة الهوية" />
-                <span style="font-size:12px; color:var(--text-muted);">تم إرفاق صورة الهوية</span>
+              <div id="photosPreviewBox" style="display:none; margin-bottom:12px; gap:14px; flex-wrap:wrap;">
+                <div id="profilePreviewWrap" style="display:none; align-items:center; gap:8px;">
+                  <img id="profilePreviewImg" class="id-thumb" alt="الصورة الشخصية" />
+                  <span style="font-size:12px; color:var(--text-muted);">الصورة الشخصية</span>
+                </div>
+                <div id="idPreviewWrap" style="display:none; align-items:center; gap:8px;">
+                  <img id="idPreviewImg" class="id-thumb" alt="صورة الهوية" />
+                  <span style="font-size:12px; color:var(--text-muted);">صورة الهوية (سرية للمالك)</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="regPassword">كلمة سر الموظف *</label>
+                <input id="regPassword" type="password" minlength="4" required placeholder="أنشئ كلمة سر خاصة بك" />
               </div>
 
               <div class="field" style="background:#f6f2e8; padding:12px; border-radius:12px; border:1px solid var(--cream-line);">
@@ -545,8 +566,12 @@
                 </label>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width:100%;">حفظ البيانات وفتح الملف الشخصي</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">إرسال طلب التسجيل إلى قائمة الانتظار</button>
             </form>
+            <div id="pendingNoticeBox" class="sub-box" style="display:none; margin-top:12px;">
+              <span class="badge badge-warn">في قائمة الانتظار</span>
+              <p style="font-size:13px; margin-top:6px;">تم تسجيل بياناتك وهي الآن بانتظار موافقة مدير بلان هاوس؛ لن يتم فتح النظام قبل اعتماد حسابك.</p>
+            </div>
           </div>
 
           <!-- دخول الموظف بملفه -->
@@ -554,7 +579,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">دخول الموظف إلى ملفه الشخصي</div>
-                <div class="card-sub">ادخل رقم الجوال أو الاسم وكلمة السر الخاصة بالموظف</div>
+                <div class="card-sub">يُسمح بالدخول فقط بعد موافقة مدير بلان هاوس على حسابك</div>
               </div>
             </div>
             <form onsubmit="handleStaffLogin(event)">
@@ -574,9 +599,12 @@
         <!-- بطاقة الملف الشخصي بعد الدخول -->
         <div id="myProfileCard" class="card" style="display:none;">
           <div class="card-header">
-            <div>
-              <div class="card-title">ملفي الشخصي</div>
-              <div class="card-sub" id="profileStatusText">ملف الموظف المعتمد</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img id="myProfileAvatar" class="id-thumb" style="display:none;" alt="الصورة الشخصية" />
+              <div>
+                <div class="card-title">ملفي الشخصي</div>
+                <div class="card-sub" id="profileStatusText">ملف الموظف المعتمد</div>
+              </div>
             </div>
             <span class="badge badge-ok" id="profileRoleBadge">موظف</span>
           </div>
@@ -805,16 +833,18 @@
     let currentStaff = null;
     let fitoutUnlocked = false;
     let attachedIdBase64 = '';
+    let attachedProfileBase64 = '';
     let saadVipClientsDraft = [{ name: '', phone: '', request: '' }];
     let saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
 
     function applySessionGateUI() {
-      const isApprovedLoggedIn = Boolean(currentStaff && (currentStaff.status === 'معتمد' || !currentStaff.status));
+      const isApprovedLoggedIn = Boolean(currentStaff && currentStaff.status === 'معتمد');
       if (isApprovedLoggedIn) {
         document.body.classList.remove('pre-login-mode');
         document.getElementById('authFormsGrid').style.display = 'none';
         renderProfileCard();
       } else {
+        currentStaff = null;
         document.body.classList.add('pre-login-mode');
         document.getElementById('authFormsGrid').style.display = 'grid';
         document.getElementById('myProfileCard').style.display = 'none';
@@ -836,7 +866,7 @@
 
       applySessionGateUI();
 
-      if (currentStaff) {
+      if (currentStaff && currentStaff.status === 'معتمد') {
         renderMyDailyTasks();
         renderSummaries();
         renderStaffIdeas();
@@ -880,14 +910,41 @@
       showToast('تمت الموافقة على الشروط والأحكام');
     }
 
+    function updatePhotoPreviews() {
+      const box = document.getElementById('photosPreviewBox');
+      const pWrap = document.getElementById('profilePreviewWrap');
+      const iWrap = document.getElementById('idPreviewWrap');
+      if (attachedProfileBase64) {
+        document.getElementById('profilePreviewImg').src = attachedProfileBase64;
+        pWrap.style.display = 'flex';
+      }
+      if (attachedIdBase64) {
+        document.getElementById('idPreviewImg').src = attachedIdBase64;
+        iWrap.style.display = 'flex';
+      }
+      if (attachedProfileBase64 || attachedIdBase64) {
+        box.style.display = 'flex';
+      }
+    }
+
+    function previewProfileFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        attachedProfileBase64 = reader.result;
+        updatePhotoPreviews();
+      };
+      reader.readAsDataURL(file);
+    }
+
     function previewIdFile(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function () {
         attachedIdBase64 = reader.result;
-        document.getElementById('idPreviewImg').src = attachedIdBase64;
-        document.getElementById('idPreviewBox').style.display = 'flex';
+        updatePhotoPreviews();
       };
       reader.readAsDataURL(file);
     }
@@ -916,23 +973,23 @@
         role,
         details,
         password,
+        profilePhoto: attachedProfileBase64,
         idPhoto: attachedIdBase64,
         termsAccepted: true,
-        status: 'معتمد',
+        status: 'بانتظار الموافقة',
         createdAt: new Date().toLocaleDateString('ar')
       };
 
       state.staffUsers.push(user);
       saveState(state);
-      currentStaff = user;
       e.target.reset();
+      attachedProfileBase64 = '';
       attachedIdBase64 = '';
-      document.getElementById('idPreviewBox').style.display = 'none';
-      applySessionGateUI();
-      renderMyDailyTasks();
-      renderSummaries();
-      renderStaffIdeas();
-      showToast('تم إنشاء ملفك الشخصي واعتماده بنجاح');
+      document.getElementById('photosPreviewBox').style.display = 'none';
+      document.getElementById('profilePreviewWrap').style.display = 'none';
+      document.getElementById('idPreviewWrap').style.display = 'none';
+      document.getElementById('pendingNoticeBox').style.display = 'block';
+      showToast('تم إرسال طلبك إلى قائمة الانتظار بانتظار موافقة مدير بلان هاوس');
     }
 
     function handleStaffLogin(e) {
@@ -949,8 +1006,9 @@
         return;
       }
 
-      if (found.status && found.status !== 'معتمد') {
-        showToast('حسابك بانتظار موافقة المالك');
+      if (found.status !== 'معتمد') {
+        document.getElementById('pendingNoticeBox').style.display = 'block';
+        showToast('حسابك لا يزال في قائمة الانتظار ولم تتم الموافقة عليه من مدير بلان هاوس بعد');
         return;
       }
 
@@ -967,8 +1025,9 @@
       const detailsEl = document.getElementById('myProfileDetails');
       const badgeEl = document.getElementById('profileRoleBadge');
       const sessionLabel = document.getElementById('activeSessionLabel');
+      const avatarEl = document.getElementById('myProfileAvatar');
 
-      if (!currentStaff) {
+      if (!currentStaff || currentStaff.status !== 'معتمد') {
         card.style.display = 'none';
         return;
       }
@@ -990,25 +1049,32 @@
       badgeEl.textContent = currentStaff.role;
       sessionLabel.textContent = `الملف الشخصي: ${currentStaff.fullName} (${currentStaff.role})`;
 
+      if (currentStaff.profilePhoto) {
+        avatarEl.src = currentStaff.profilePhoto;
+        avatarEl.style.display = 'block';
+      } else {
+        avatarEl.style.display = 'none';
+      }
+
       const recentLogs = (ev.logs || []).slice(0, 5).map((l) =>
         `<li><strong>${escapeHtml(l.type)}:</strong> ${escapeHtml(l.reason)} <span class="card-sub">(${escapeHtml(l.date)})</span></li>`
       ).join('');
 
+      // التقييم والنجوم والذهبية والإجمالي ونقاط الأسبوع في أول شيء بالملف الشخصي
       detailsEl.innerHTML = `
         ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى السبت (${escapeHtml(ev.goldUntilDate || '')})</span></div>` : ''}
+        <div class="rating-hero-box">
+          <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
+          <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
+          <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0}</div>
+        </div>
         <div><strong>الاسم الثلاثي:</strong> ${escapeHtml(currentStaff.fullName)}</div>
         <div><strong>العمر والجنس:</strong> ${currentStaff.age} سنة — ${escapeHtml(currentStaff.gender)}</div>
         <div><strong>رقم الجوال:</strong> ${escapeHtml(currentStaff.phone)}</div>
         <div><strong>البيانات والمعلومات:</strong> ${escapeHtml(currentStaff.details || 'لا توجد إضافات')}</div>
-        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status || 'معتمد')}</div>
-        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--cream-line);">
-          <strong>التقييم:</strong> ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ |
-          <strong>النجوم الذهبية:</strong> ${ev.goldStarsCycle || 0}/5 🌟 (الإجمالي: ${ev.totalGoldStars || 0}) |
-          <strong>نقاط الأسبوع:</strong> ${ev.totalWeekPoints || 0}
-        </div>
+        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status)}</div>
         ${ev.warning24h ? `<div style="color:var(--danger); font-size:12px;"><strong>تنبيه 24 ساعة:</strong> ${escapeHtml(ev.warning24h.reason)}</div>` : ''}
         ${recentLogs ? `<div style="margin-top:6px;"><strong style="font-size:12px;">آخر السجلات والأسباب:</strong><ul style="padding-right:16px; font-size:12px;">${recentLogs}</ul></div>` : ''}
-        ${currentStaff.idPhoto ? `<div style="margin-top:6px;"><img src="${currentStaff.idPhoto}" class="id-thumb" alt="صورة الهوية" /></div>` : ''}
       `;
     }
 
@@ -1042,8 +1108,8 @@
     }
 
     function switchStaffTab(tabId, btnEl) {
-      if (!currentStaff) {
-        showToast('يرجى تسجيل الدخول أولاً');
+      if (!currentStaff || currentStaff.status !== 'معتمد') {
+        showToast('يرجى تسجيل الدخول بحساب معتمد أولاً');
         return;
       }
       document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
@@ -1088,7 +1154,7 @@
       const container = document.getElementById('myDailyTasksContainer');
       if (!container) return;
 
-      if (!currentStaff) {
+      if (!currentStaff || currentStaff.status !== 'معتمد') {
         container.innerHTML = '';
         return;
       }
@@ -1100,7 +1166,6 @@
         return;
       }
 
-      // عزل المهام تماماً حسب دور الموظف المعتمد فقط (بدون أي قائمة تبديل لأدوار الآخرين)
       const role = currentStaff.role;
       const existingReport = getTodayRoleReport(role);
       const ev = (state.evaluations && state.evaluations[role]) || {};
@@ -1364,7 +1429,6 @@
           (p) => (p.ownerName || '').trim() || (p.ownerPhone || '').trim() || (p.guidePhone || '').trim() || (p.locationOrLink || '').trim() || (p.specs || '').trim()
         );
 
-        // نقل بيانات الأشخاص الذين يريدون عرض عقاراتهم مباشرة إلى ينال (في جدول التصوير)
         state.photoSchedule = state.photoSchedule || [];
         offeredProperties.forEach((p, idx) => {
           state.photoSchedule.push({
@@ -1441,7 +1505,7 @@
 
     function submitStaffIdea(e) {
       e.preventDefault();
-      if (!currentStaff) return;
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
       state.ideas = state.ideas || [];
