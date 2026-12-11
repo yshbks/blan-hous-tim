@@ -31,6 +31,15 @@
       padding-bottom: 92px;
     }
 
+    body.pre-login-mode {
+      padding-bottom: 28px;
+    }
+
+    body.pre-login-mode header.topbar,
+    body.pre-login-mode nav.bottom-nav {
+      display: none !important;
+    }
+
     header.topbar {
       background: linear-gradient(135deg, var(--forest-dark), var(--forest));
       color: var(--cream);
@@ -404,7 +413,7 @@
     }
   </style>
 </head>
-<body>
+<body class="pre-login-mode">
   <div id="toast" class="toast"></div>
 
   <!-- نافذة الشروط والأحكام -->
@@ -439,7 +448,7 @@
         <div class="brand">
           <div class="brand-badge">BH</div>
           <div>
-            <h1>بلان هاوس — بوابة الموظف والإكساء</h1>
+            <h1>بلان هاوس — بوابة الموظف</h1>
             <p id="activeSessionLabel">وضع التصفح والتسجيل — أدخل بياناتك أو كلمة السر للوصول</p>
           </div>
         </div>
@@ -451,9 +460,9 @@
     </header>
 
     <main class="container">
-      <!-- القسم 1: التسجيل والملف الشخصي والدخول -->
+      <!-- القسم 1: التسجيل والدخول والملف الشخصي -->
       <section id="sec-profile" class="section-panel active">
-        <div class="grid-2">
+        <div id="authFormsGrid" class="grid-2">
           <!-- نموذج تسجيل موظف / متقدم جديد -->
           <div class="card">
             <div class="card-header">
@@ -540,312 +549,106 @@
             </form>
           </div>
 
-          <!-- دخول الموظف بملفه + دخول قسم الإكساء -->
-          <div style="display:flex; flex-direction:column; gap:18px;">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">دخول الموظف إلى ملفه الشخصي</div>
-                  <div class="card-sub">ادخل رقم الجوال أو الاسم وكلمة السر الخاصة بالموظف</div>
-                </div>
+          <!-- دخول الموظف بملفه -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">دخول الموظف إلى ملفه الشخصي</div>
+                <div class="card-sub">ادخل رقم الجوال أو الاسم وكلمة السر الخاصة بالموظف</div>
               </div>
-              <form onsubmit="handleStaffLogin(event)">
-                <div class="field">
-                  <label for="loginIdentifier">رقم الجوال أو الاسم الثلاثي</label>
-                  <input id="loginIdentifier" type="text" required placeholder="أدخل رقم الجوال أو الاسم" />
-                </div>
-                <div class="field">
-                  <label for="loginPassword">كلمة سر الموظف</label>
-                  <input id="loginPassword" type="password" required placeholder="أدخل كلمة السر" />
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">دخول إلى ملفي الشخصي</button>
-              </form>
             </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">دخول قسم الإكساء وإدارة الورشات</div>
-                  <div class="card-sub">مخصص لفريق الإكساء لإدخال العقارات وجدولة الورشات</div>
-                </div>
+            <form onsubmit="handleStaffLogin(event)">
+              <div class="field">
+                <label for="loginIdentifier">رقم الجوال أو الاسم الثلاثي</label>
+                <input id="loginIdentifier" type="text" required placeholder="أدخل رقم الجوال أو الاسم" />
               </div>
-              <form onsubmit="handleFitoutUnlock(event)">
-                <div class="field">
-                  <label for="fitoutPassInput">كلمة سر قسم الإكساء</label>
-                  <input id="fitoutPassInput" type="password" required placeholder="أدخل كلمة سر الإكساء" />
-                </div>
-                <button type="submit" class="btn btn-gold" style="width:100%;">فتح قسم الإكساء</button>
-              </form>
-            </div>
-
-            <!-- بطاقة الملف الشخصي -->
-            <div id="myProfileCard" class="card" style="display:none;">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">ملفي الشخصي</div>
-                  <div class="card-sub" id="profileStatusText">ملف الموظف المسجل</div>
-                </div>
-                <span class="badge badge-ok" id="profileRoleBadge">موظف</span>
+              <div class="field">
+                <label for="loginPassword">كلمة سر الموظف</label>
+                <input id="loginPassword" type="password" required placeholder="أدخل كلمة السر" />
               </div>
-              <div id="myProfileDetails" style="font-size:14px; display:flex; flex-direction:column; gap:6px;"></div>
-            </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">دخول إلى ملفي الشخصي</button>
+            </form>
           </div>
         </div>
-      </section>
 
-      <!-- القسم 2: قسم الإكساء وإدارة الورشات وروابط المشاهد المعزولة -->
-      <section id="sec-fitout" class="section-panel">
-        <div id="fitoutLockedBanner" class="card">
+        <!-- بطاقة الملف الشخصي بعد الدخول -->
+        <div id="myProfileCard" class="card" style="display:none;">
           <div class="card-header">
             <div>
-              <div class="card-title">قسم الإكساء محمي بكلمة سر</div>
-              <div class="card-sub">يرجى إدخال كلمة سر قسم الإكساء لإدخال العقارات وإدارة الورشات وإنشاء روابط المشاهد</div>
+              <div class="card-title">ملفي الشخصي</div>
+              <div class="card-sub" id="profileStatusText">ملف الموظف المعتمد</div>
             </div>
+            <span class="badge badge-ok" id="profileRoleBadge">موظف</span>
           </div>
-          <form onsubmit="handleFitoutUnlock(event)" class="grid-2" style="align-items:end;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="fitoutPassBanner">كلمة سر الإكساء</label>
-              <input id="fitoutPassBanner" type="password" required placeholder="أدخل كلمة سر الإكساء" />
-            </div>
-            <button type="submit" class="btn btn-primary">تفعيل قسم الإكساء</button>
-          </form>
-        </div>
-
-        <div id="fitoutWorkspace" style="display:none;">
-          <!-- إدخال / تعديل بيانات عقار أو شقة الإكساء -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title" id="propertyFormTitle">إدخال بيانات عقار / شقة للإكساء</div>
-                <div class="card-sub">يُرسل الملخص تلقائياً إلى لوحة المالك مع إمكانية إنشاء رابط مشاهد خاص بهذا العقار فقط</div>
-              </div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="resetPropertyForm()">عقار جديد</button>
-            </div>
-
-            <form id="propertyForm" onsubmit="savePropertyRecord(event)">
-              <input type="hidden" id="propEditId" />
-              <div class="grid-3">
-                <div class="field">
-                  <label for="propTitle">اسم / رقم العقار أو الشقة *</label>
-                  <input id="propTitle" type="text" required placeholder="مثال: شقة 4B — برج الواحة" />
-                </div>
-                <div class="field">
-                  <label for="propArea">المساحة (م²) *</label>
-                  <input id="propArea" type="number" min="20" max="5000" required placeholder="مثال: 165" />
-                </div>
-                <div class="field">
-                  <label for="propDuration">مدة الإنجاز بالأيام (حتى 1000 يوم) *</label>
-                  <input id="propDuration" type="number" min="1" max="1000" required placeholder="مثال: 180" />
-                </div>
-              </div>
-
-              <div class="grid-3">
-                <div class="field">
-                  <label for="propClientCost">التكلفة المقدرة للعقار / العميل *</label>
-                  <input id="propClientCost" type="number" min="0" step="100" required placeholder="مثال: 120000" />
-                </div>
-                <div class="field">
-                  <label for="propProgress">نسبة الإنجاز الحالية (%) *</label>
-                  <input id="propProgress" type="number" min="0" max="100" required placeholder="مثال: 35" />
-                </div>
-                <div class="field">
-                  <label for="propStage">الوضع الراهن / المرحلة الحالية *</label>
-                  <select id="propStage" required>
-                    <option value="تأسيس وطيان">تأسيس وطيان</option>
-                    <option value="تمديدات كهرباء وسباكة">تمديدات كهرباء وسباكة</option>
-                    <option value="بلاط وأرضيات">بلاط وأرضيات</option>
-                    <option value="دهان وجبس وأخشاب">دهان وجبس وأخشاب</option>
-                    <option value="تشطيب نهائي وتسليم">تشطيب نهائي وتسليم</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="propUpdateSummary">التحديثات والملخص المرسل للمالك والمشاهد *</label>
-                  <textarea id="propUpdateSummary" required placeholder="ملخص سير العمل، الأعمال المنجزة، والخطوات القادمة..."></textarea>
-                </div>
-                <div class="field">
-                  <label for="propInternalNotes">ملاحظات داخلية سرية (تظهر للمالك والموظف فقط ولا تظهر للمشاهد)</label>
-                  <textarea id="propInternalNotes" placeholder="تفاصيل داخلية، حسابات الورشات، أو ملاحظات خاصة..."></textarea>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary">حفظ بيانات العقار وإرسال الملخص للمالك</button>
-            </form>
-          </div>
-
-          <!-- جدول العقارات + رابط المشاهد المعزول الخاص بكل عقار -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">العقارات المسجلة وروابط المشاهد المخصصة لكل عقار</div>
-                <div class="card-sub">كل رابط مشاهد يفتح بيانات العقار المحدد فقط ولا يمنح أي وصول لبقية العقارات أو النظام</div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>العقار / الشقة</th>
-                    <th>المساحة والمدة</th>
-                    <th>الإنجاز والمرحلة</th>
-                    <th>الملخص</th>
-                    <th>رابط المشاهد المعزول للعقار</th>
-                    <th>إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="propertiesTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- خانة ملفات بيانات أصحاب الورشات وجدولتها (إضافة وتعديل وتعدد الورشات لنفس التخصص مثل الطيان) -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">ملفات بيانات أصحاب الورشات — نظام مجدول مرن</div>
-                <div class="card-sub">أضف أو عدّل أي عدد من الورشات، ويمكن إضافة أكثر من ورشة لنفس التخصص (مثل عدة ورشات للطيان)</div>
-              </div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="resetWorkshopForm()">+ ورشة جديدة</button>
-            </div>
-
-            <form id="workshopForm" onsubmit="saveWorkshopRecord(event)">
-              <input type="hidden" id="wsEditId" />
-              <div class="grid-3">
-                <div class="field">
-                  <label for="wsPropertyId">العقار المرتبط بالورشة *</label>
-                  <select id="wsPropertyId" required></select>
-                </div>
-                <div class="field">
-                  <label for="wsTrade">تخصص الورشة (مثال: طيان) *</label>
-                  <input id="wsTrade" type="text" list="tradeSuggestions" required placeholder="مثال: طيان" />
-                  <datalist id="tradeSuggestions">
-                    <option value="طيان"></option>
-                    <option value="كهرباء"></option>
-                    <option value="سباكة"></option>
-                    <option value="دهان"></option>
-                    <option value="جبس وديكور"></option>
-                    <option value="نجارة وألمنيوم"></option>
-                    <option value="بلاط ورخام"></option>
-                  </datalist>
-                </div>
-                <div class="field">
-                  <label for="wsOwnerName">اسم صاحب الورشة / المقاول *</label>
-                  <input id="wsOwnerName" type="text" required placeholder="مثال: ورشة أبو سامر للطيان" />
-                </div>
-              </div>
-
-              <div class="grid-3">
-                <div class="field">
-                  <label for="wsPhone">رقم جوال صاحب الورشة *</label>
-                  <input id="wsPhone" type="tel" required placeholder="مثال: 05xxxxxxxx" />
-                </div>
-                <div class="field">
-                  <label for="wsCost">قيمة الاتفاق / التكلفة *</label>
-                  <input id="wsCost" type="number" min="0" step="50" required placeholder="مثال: 18500" />
-                </div>
-                <div class="field">
-                  <label for="wsStatus">حالة العمل *</label>
-                  <select id="wsStatus" required>
-                    <option value="قيد التنفيذ">قيد التنفيذ</option>
-                    <option value="بانتظار المباشرة">بانتظار المباشرة</option>
-                    <option value="مكتمل">مكتمل</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="wsNotes">ملف بيانات الورشة (الطاقم، الشروط، المواعيد، الملاحظات)</label>
-                <textarea id="wsNotes" placeholder="تفاصيل ملف الورشة، عدد العمال، موعد التسليم، ملاحظات المتابعة..."></textarea>
-              </div>
-
-              <button type="submit" class="btn btn-primary">حفظ / تحديث بيانات الورشة في الجدول</button>
-            </form>
-
-            <div style="margin-top:18px;" class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>العقار</th>
-                    <th>التخصص</th>
-                    <th>صاحب الورشة</th>
-                    <th>الجوال</th>
-                    <th>التكلفة</th>
-                    <th>الحالة</th>
-                    <th>ملف البيانات</th>
-                    <th>تحكم</th>
-                  </tr>
-                </thead>
-                <tbody id="workshopsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
+          <div id="myProfileDetails" style="font-size:14px; display:flex; flex-direction:column; gap:6px;"></div>
         </div>
       </section>
 
-      <!-- القسم 3: مهامي اليومية وجدول التصوير والملخصات -->
-      <section id="sec-summaries" class="section-panel">
+      <!-- القسم 2: مهامه (المهام اليومية الخاصة بالموظف فقط بدون تدخل) -->
+      <section id="sec-tasks" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">قائمة مهامي اليومية</div>
-              <div class="card-sub">الألوان: أصفر (قيد التنفيذ) ⬅️ أزرق (بانتظار موافقة المالك) ⬅️ أخضر (معتمد ويتكرر يومياً) | الأحد عطلة</div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <select id="activeStaffRoleSelect" onchange="renderMyDailyTasks()" style="width:auto; padding:7px 12px; font-size:13px;">
-                <option value="سعد (التواصل مع العملاء)">سعد — التواصل مع العملاء</option>
-                <option value="ينال (إدخال البيانات وتصميم البوستات)">ينال — إدخال البيانات وتصميم البوستات</option>
-                <option value="علي (المونتاج)">علي — المونتاج</option>
-                <option value="مجد (التصوير والجدولة)">مجد — التصوير والجدولة</option>
-              </select>
+              <div class="card-title">مهامي اليومية</div>
+              <div class="card-sub">مهامك الخاصة فقط — الألوان: أصفر (قيد التنفيذ) ⬅️ أزرق (بانتظار موافقة المالك) ⬅️ أخضر (معتمد ويتكرر يومياً) | الأحد عطلة</div>
             </div>
           </div>
           <div id="myDailyTasksContainer"></div>
         </div>
+      </section>
 
+      <!-- القسم 3: إنجازات أو تقدم بلان هاوس -->
+      <section id="sec-progress" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">الملخصات المرسلة إلى لوحة المالك</div>
-              <div class="card-sub">متابعة شاملة لحالة العقارات والورشات المرفوعة للإدارة</div>
+              <div class="card-title">إنجازات وتقدم بلان هاوس</div>
+              <div class="card-sub">متابعة سير العمل والإنجازات المعتمدة للشركة</div>
             </div>
           </div>
           <div id="staffSummariesList" style="display:flex; flex-direction:column; gap:12px;"></div>
         </div>
       </section>
 
-      <!-- القسم 4: التنقل السريع إلى لوحة المالك -->
-      <section id="sec-portal" class="section-panel">
+      <!-- القسم 4: الأفكار التي يطرحها والأشياء التي نعملها -->
+      <section id="sec-ideas" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">الوصول إلى لوحة المالك (`owner.html`)</div>
-              <div class="card-sub">مراقبة كافة البيانات، تعديل أي شيء في النظام، وإدارة الفريق والملخصات</div>
+              <div class="card-title">أفكار ومبادرات فريق بلان هاوس</div>
+              <div class="card-sub">اطرح أفكارك وما نقترح تنفيذه لتطوير العمل</div>
             </div>
           </div>
-          <p style="font-size:14px; margin-bottom:14px; color:var(--text-muted);">
-            تتم مشاركة البيانات عبر قاعدة البيانات السحابية الفورية والنسخة المحلية في المتصفح، ويمكنك الانتقال إلى لوحة المالك لتعديل أي عقار أو ورشة أو موظف أو صفقة.
-          </p>
-          <a class="btn btn-primary" href="owner.html">الانتقال إلى لوحة المالك (owner.html)</a>
+          <form onsubmit="submitStaffIdea(event)">
+            <div class="field">
+              <label for="staffIdeaTitle">عنوان الفكرة أو المبادرة *</label>
+              <input id="staffIdeaTitle" type="text" required placeholder="مثال: تحسين طريقة عرض العقارات للعملاء" />
+            </div>
+            <div class="field">
+              <label for="staffIdeaDesc">تفاصيل الفكرة وما نريد عمله *</label>
+              <textarea id="staffIdeaDesc" required placeholder="اشرح الفكرة والخطوات المقترحة..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ وإرسال الفكرة</button>
+          </form>
+          <div id="staffIdeasList" style="margin-top:16px; display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </section>
     </main>
 
-    <!-- أزرار التنقل الرئيسية في الأسفل -->
+    <!-- أزرار التنقل الرئيسية الأربعة في الأسفل (تظهر بعد الدخول والاعتماد فقط) -->
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">
       <div class="bottom-nav-inner">
         <button class="nav-btn active" data-tab="sec-profile" onclick="switchStaffTab('sec-profile', this)">
-          <span>الملف والتسجيل</span>
+          <span>الملف الشخصي</span>
         </button>
-        <button class="nav-btn" data-tab="sec-fitout" onclick="switchStaffTab('sec-fitout', this)">
-          <span>الإكساء والورشات</span>
+        <button class="nav-btn" data-tab="sec-tasks" onclick="switchStaffTab('sec-tasks', this)">
+          <span>مهامي</span>
         </button>
-        <button class="nav-btn" data-tab="sec-summaries" onclick="switchStaffTab('sec-summaries', this)">
-          <span>مهامي والملخصات</span>
+        <button class="nav-btn" data-tab="sec-progress" onclick="switchStaffTab('sec-progress', this)">
+          <span>تقدم بلان هاوس</span>
         </button>
-        <button class="nav-btn" data-tab="sec-portal" onclick="switchStaffTab('sec-portal', this)">
-          <span>لوحة المالك</span>
+        <button class="nav-btn" data-tab="sec-ideas" onclick="switchStaffTab('sec-ideas', this)">
+          <span>الأفكار والعمل</span>
         </button>
       </div>
     </nav>
@@ -879,14 +682,6 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
-    }
-
-    function getUpcomingSaturdayEndStr(fromDate = new Date()) {
-      const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 23, 59, 59);
-      const day = d.getDay();
-      const daysUntilSat = (6 - day + 7) % 7;
-      d.setDate(d.getDate() + daysUntilSat);
-      return getLocalDateStr(d);
     }
 
     function expireSaturdayGoldBadges(s) {
@@ -962,7 +757,8 @@
         ],
         dailyReports: [],
         photoSchedule: [],
-        evaluations: {}
+        evaluations: {},
+        ideas: []
       };
     }
 
@@ -976,7 +772,8 @@
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
         photoSchedule: Array.isArray(rawData.photoSchedule) ? rawData.photoSchedule : [],
-        evaluations: (rawData.evaluations && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {}
+        evaluations: (rawData.evaluations && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
+        ideas: Array.isArray(rawData.ideas) ? rawData.ideas : []
       };
       return expireSaturdayGoldBadges(merged);
     }
@@ -1008,8 +805,24 @@
     let currentStaff = null;
     let fitoutUnlocked = false;
     let attachedIdBase64 = '';
-    let saadVipClientsDraft = [{ name: '', request: '' }];
-    let saadOfferedPropsDraft = [{ owner: '', specs: '' }];
+    let saadVipClientsDraft = [{ name: '', phone: '', request: '' }];
+    let saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
+
+    function applySessionGateUI() {
+      const isApprovedLoggedIn = Boolean(currentStaff && (currentStaff.status === 'معتمد' || !currentStaff.status));
+      if (isApprovedLoggedIn) {
+        document.body.classList.remove('pre-login-mode');
+        document.getElementById('authFormsGrid').style.display = 'none';
+        renderProfileCard();
+      } else {
+        document.body.classList.add('pre-login-mode');
+        document.getElementById('authFormsGrid').style.display = 'grid';
+        document.getElementById('myProfileCard').style.display = 'none';
+        document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById('sec-profile').classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+      }
+    }
 
     function refreshActiveViews() {
       if (checkIsolatedPropertyViewer()) return;
@@ -1018,19 +831,18 @@
         const updatedUser = state.staffUsers.find((u) => u.id === currentStaff.id);
         if (updatedUser) {
           currentStaff = updatedUser;
-          renderProfileCard();
         }
       }
 
-      if (fitoutUnlocked) {
-        renderAllFitoutViews();
-      } else {
-        populateWorkshopPropertySelect();
-        renderSummaries();
-      }
+      applySessionGateUI();
 
-      if (document.getElementById('sec-summaries').classList.contains('active')) {
+      if (currentStaff) {
         renderMyDailyTasks();
+        renderSummaries();
+        renderStaffIdeas();
+        if (fitoutUnlocked) {
+          renderAllFitoutViews();
+        }
       }
     }
 
@@ -1113,15 +925,14 @@
       state.staffUsers.push(user);
       saveState(state);
       currentStaff = user;
-      const roleSel = document.getElementById('activeStaffRoleSelect');
-      if (roleSel && Array.from(roleSel.options).some((o) => o.value === role)) {
-        roleSel.value = role;
-      }
-      renderProfileCard();
       e.target.reset();
       attachedIdBase64 = '';
       document.getElementById('idPreviewBox').style.display = 'none';
-      showToast('تم إنشاء ملفك الشخصي وحفظ بياناتك بنجاح');
+      applySessionGateUI();
+      renderMyDailyTasks();
+      renderSummaries();
+      renderStaffIdeas();
+      showToast('تم إنشاء ملفك الشخصي واعتماده بنجاح');
     }
 
     function handleStaffLogin(e) {
@@ -1138,12 +949,16 @@
         return;
       }
 
-      currentStaff = found;
-      const roleSel = document.getElementById('activeStaffRoleSelect');
-      if (roleSel && Array.from(roleSel.options).some((o) => o.value === found.role)) {
-        roleSel.value = found.role;
+      if (found.status && found.status !== 'معتمد') {
+        showToast('حسابك بانتظار موافقة المالك');
+        return;
       }
-      renderProfileCard();
+
+      currentStaff = found;
+      applySessionGateUI();
+      renderMyDailyTasks();
+      renderSummaries();
+      renderStaffIdeas();
       showToast('مرحباً ' + found.fullName);
     }
 
@@ -1185,7 +1000,7 @@
         <div><strong>العمر والجنس:</strong> ${currentStaff.age} سنة — ${escapeHtml(currentStaff.gender)}</div>
         <div><strong>رقم الجوال:</strong> ${escapeHtml(currentStaff.phone)}</div>
         <div><strong>البيانات والمعلومات:</strong> ${escapeHtml(currentStaff.details || 'لا توجد إضافات')}</div>
-        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status)}</div>
+        <div><strong>حالة الاعتماد:</strong> ${escapeHtml(currentStaff.status || 'معتمد')}</div>
         <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--cream-line);">
           <strong>التقييم:</strong> ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ |
           <strong>النجوم الذهبية:</strong> ${ev.goldStarsCycle || 0}/5 🌟 (الإجمالي: ${ev.totalGoldStars || 0}) |
@@ -1199,18 +1014,19 @@
 
     function handleFitoutUnlock(e) {
       e.preventDefault();
-      const input1 = document.getElementById('fitoutPassInput').value.trim();
-      const input2 = document.getElementById('fitoutPassBanner').value.trim();
-      const pass = input1 || input2;
-
-      if (pass !== FITOUT_PASS) {
+      const input2 = document.getElementById('fitoutPassBanner') ? document.getElementById('fitoutPassBanner').value.trim() : '';
+      if (input2 !== FITOUT_PASS) {
         showToast('كلمة سر قسم الإكساء غير صحيحة');
         return;
       }
 
       fitoutUnlocked = true;
-      document.getElementById('fitoutLockedBanner').style.display = 'none';
-      document.getElementById('fitoutWorkspace').style.display = 'block';
+      if (document.getElementById('fitoutLockedBanner')) {
+        document.getElementById('fitoutLockedBanner').style.display = 'none';
+      }
+      if (document.getElementById('fitoutWorkspace')) {
+        document.getElementById('fitoutWorkspace').style.display = 'block';
+      }
       document.getElementById('onlineBadge').textContent = 'قسم الإكساء نشط';
       renderAllFitoutViews();
       showToast('تم فتح قسم الإكساء');
@@ -1219,26 +1035,30 @@
     function logoutSession() {
       currentStaff = null;
       fitoutUnlocked = false;
-      document.getElementById('myProfileCard').style.display = 'none';
-      document.getElementById('fitoutWorkspace').style.display = 'none';
-      document.getElementById('fitoutLockedBanner').style.display = 'block';
       document.getElementById('activeSessionLabel').textContent = 'وضع التصفح والتسجيل — أدخل بياناتك أو كلمة السر للوصول';
       document.getElementById('onlineBadge').textContent = 'الدوام: 10:00 ص - 9:00 م';
+      applySessionGateUI();
       showToast('تم تسجيل الخروج');
     }
 
     function switchStaffTab(tabId, btnEl) {
+      if (!currentStaff) {
+        showToast('يرجى تسجيل الدخول أولاً');
+        return;
+      }
       document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
 
-      if (tabId === 'sec-summaries') {
+      if (tabId === 'sec-tasks') {
         renderMyDailyTasks();
+      } else if (tabId === 'sec-progress') {
         renderSummaries();
-      }
-      if (tabId === 'sec-fitout' && fitoutUnlocked) {
-        renderAllFitoutViews();
+      } else if (tabId === 'sec-ideas') {
+        renderStaffIdeas();
+      } else if (tabId === 'sec-profile') {
+        renderProfileCard();
       }
     }
 
@@ -1248,33 +1068,44 @@
     }
 
     function addSaadVipRow() {
-      saadVipClientsDraft.push({ name: '', request: '' });
+      saadVipClientsDraft.push({ name: '', phone: '', request: '' });
       renderMyDailyTasks();
     }
 
     function addSaadPropRow() {
-      saadOfferedPropsDraft.push({ owner: '', specs: '' });
+      saadOfferedPropsDraft.push({ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' });
       renderMyDailyTasks();
+    }
+
+    function saveSaadPropDraftRow(idx) {
+      const row = saadOfferedPropsDraft[idx];
+      if (!row) return;
+      saveState(state);
+      showToast(`تم حفظ بيانات العقار رقم ${idx + 1} (${row.ownerName || 'بدون اسم'})`);
     }
 
     function renderMyDailyTasks() {
       const container = document.getElementById('myDailyTasksContainer');
       if (!container) return;
 
+      if (!currentStaff) {
+        container.innerHTML = '';
+        return;
+      }
+
       const todayStr = getLocalDateStr();
-      const dayOfWeek = new Date().getDay(); // 0 = Sunday, 1 = Monday, 3 = Wednesday
+      const dayOfWeek = new Date().getDay();
       if (dayOfWeek === 0) {
         container.innerHTML = `<div class="sub-box"><span class="badge badge-gold">يوم الأحد عطلة رسمية</span><p class="card-sub" style="margin-top:6px;">لا توجد مهام أو إشعارات اليوم؛ يُستأنف العمل يوم الاثنين من 10:00 صباحاً حتى 9:00 مساءً.</p></div>`;
         return;
       }
 
-      const roleSel = document.getElementById('activeStaffRoleSelect');
-      const role = roleSel ? roleSel.value : 'سعد (التواصل مع العملاء)';
+      // عزل المهام تماماً حسب دور الموظف المعتمد فقط (بدون أي قائمة تبديل لأدوار الآخرين)
+      const role = currentStaff.role;
       const existingReport = getTodayRoleReport(role);
       const ev = (state.evaluations && state.evaluations[role]) || {};
       const isGold = Boolean(ev.weekPointActive);
 
-      // أخضر بعد موافقة المالك، أزرق عند إرسال الملخص، أصفر قيد التنفيذ
       let colorClass = 'tasks-box-yellow';
       let statusBadge = '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
       if (existingReport) {
@@ -1299,16 +1130,31 @@
 
       if (role.startsWith('سعد')) {
         const vipRowsHtml = saadVipClientsDraft.map((row, idx) => `
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="saadVipName_${idx}" value="${escapeAttr(row.name)}" placeholder="اسم أو رقم العميل المهم" oninput="saadVipClientsDraft[${idx}].name = this.value" />
-            <input type="text" id="saadVipReq_${idx}" value="${escapeAttr(row.request)}" placeholder="طلب العميل المهم باختصار" oninput="saadVipClientsDraft[${idx}].request = this.value" />
+          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+            <div style="font-size:12px; font-weight:700; color:var(--forest); margin-bottom:6px;">عميل مهم #${idx + 1}</div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input type="text" id="saadVipName_${idx}" value="${escapeAttr(row.name)}" placeholder="1. اسم الشخص العميل المهم" oninput="saadVipClientsDraft[${idx}].name = this.value" />
+              <input type="tel" id="saadVipPhone_${idx}" value="${escapeAttr(row.phone)}" placeholder="2. رقم العميل المهم" oninput="saadVipClientsDraft[${idx}].phone = this.value" />
+            </div>
+            <input type="text" id="saadVipReq_${idx}" value="${escapeAttr(row.request)}" placeholder="3. وصف العقار أو وصف الطلب الذي يريده العميل المهم" oninput="saadVipClientsDraft[${idx}].request = this.value" />
           </div>
         `).join('');
 
         const propRowsHtml = saadOfferedPropsDraft.map((row, idx) => `
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="saadPropOwner_${idx}" value="${escapeAttr(row.owner)}" placeholder="اسم/رقم صاحب العقار أو الدليل" oninput="saadOfferedPropsDraft[${idx}].owner = this.value" />
-            <input type="text" id="saadPropSpecs_${idx}" value="${escapeAttr(row.specs)}" placeholder="مواصفات العقار واللوكيشن والسعر" oninput="saadOfferedPropsDraft[${idx}].specs = this.value" />
+          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:12px; font-weight:700; color:var(--forest);">عرض عقار #${idx + 1}</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="saveSaadPropDraftRow(${idx})">حفظ (سيف)</button>
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input type="text" id="saadPropOwner_${idx}" value="${escapeAttr(row.ownerName)}" placeholder="1. اسم الشخص الذي يريد عرض عقاره" oninput="saadOfferedPropsDraft[${idx}].ownerName = this.value" />
+              <input type="tel" id="saadPropPhone_${idx}" value="${escapeAttr(row.ownerPhone)}" placeholder="2. رقم المالك الأساسي" oninput="saadOfferedPropsDraft[${idx}].ownerPhone = this.value" />
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <input type="tel" id="saadPropGuide_${idx}" value="${escapeAttr(row.guidePhone)}" placeholder="3. رقم الشخص الذي سيبعثه المالك ليدلنا على العقار (اختياري)" oninput="saadOfferedPropsDraft[${idx}].guidePhone = this.value" />
+              <input type="text" id="saadPropLoc_${idx}" value="${escapeAttr(row.locationOrLink)}" placeholder="4. رابط اللوكيشن أو وصف كتابي لعنوان العقار" oninput="saadOfferedPropsDraft[${idx}].locationOrLink = this.value" />
+            </div>
+            <textarea id="saadPropSpecs_${idx}" placeholder="5. مواصفات العقار كاملة (وصفه، سعره، مساحته، وكل ما يخص العقار)..." oninput="saadOfferedPropsDraft[${idx}].specs = this.value">${escapeHtml(row.specs)}</textarea>
           </div>
         `).join('');
 
@@ -1329,7 +1175,7 @@
           </div>
           <div class="sub-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <label style="margin:0;">الأشخاص الذين يريدون عرض عقاراتهم</label>
+              <label style="margin:0;">إضافة شخص بده يعرض عقاره (تنتقل بيانات العارضين مباشرة إلى ينال عند إرسال الملخص)</label>
               <button type="button" class="btn btn-outline btn-sm" onclick="addSaadPropRow()">+ إضافة شخص يعرض عقاراً</button>
             </div>
             ${propRowsHtml}
@@ -1344,12 +1190,18 @@
         const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
         const scheduleListHtml = incomingFromSaad.length
           ? incomingFromSaad.map((item, idx) => `
-              <div class="grid-2" style="margin-bottom:8px; align-items:center;">
-                <div style="font-size:13px;"><strong>${escapeHtml(item.propertyTitle || 'عقار')}</strong> — <span class="card-sub">${escapeHtml(item.specs || '')}</span></div>
-                <input type="text" id="yenalSlot_${idx}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="حدد اليوم والساعة (مثال: الإثنين 12:30 ظهراً)" />
+              <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+                <div style="font-size:13px; margin-bottom:6px;">
+                  <strong>${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong>
+                  ${item.ownerPhone ? ` — <span class="card-sub">مالك: ${escapeHtml(item.ownerPhone)}</span>` : ''}
+                  ${item.guidePhone ? ` — <span class="card-sub">الدليل: ${escapeHtml(item.guidePhone)}</span>` : ''}
+                  ${item.locationOrLink ? `<div class="card-sub">العنوان / اللوكيشن: ${escapeHtml(item.locationOrLink)}</div>` : ''}
+                  ${item.specs ? `<div style="font-size:12px; margin-top:4px;"><strong>المواصفات:</strong> ${escapeHtml(item.specs)}</div>` : ''}
+                </div>
+                <input type="text" id="yenalSlot_${idx}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="حدد اليوم والساعة للتصوير (مثال: الإثنين 12:30 ظهراً)" />
               </div>
             `).join('') + `<button type="button" class="btn btn-gold btn-sm" onclick="yenalSavePhotoTimes()">حفظ مواعيد وساعات التصوير وإرسال الجدول</button>`
-          : '<div class="card-sub">لا توجد عقارات محولة من سعد في جدول التصوير حالياً.</div>';
+          : '<div class="card-sub">لا توجد عقارات معروضة محولة من سعد في جدول التصوير حالياً.</div>';
 
         innerHtml += `
           <div class="sub-box">
@@ -1397,7 +1249,7 @@
             <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('ينال (إدخال البيانات وتصميم البوستات)')">إرسال الملخص اليومي</button>
           </div>
           <div class="sub-box">
-            <div class="card-title" style="font-size:15px; margin-bottom:8px;">القسم الثاني: جدول التصوير</div>
+            <div class="card-title" style="font-size:15px; margin-bottom:8px;">القسم الثاني: جدول التصوير (العقارات الواردة من سعد)</div>
             ${scheduleListHtml}
           </div>
         `;
@@ -1428,7 +1280,7 @@
           </div>
         `;
       } else if (role.startsWith('مجد')) {
-        const showPhotoField = (dayOfWeek === 1 || dayOfWeek === 3); // الاثنين والأربعاء فقط
+        const showPhotoField = (dayOfWeek === 1 || dayOfWeek === 3);
         innerHtml += `
           <div class="sub-box">
             ${showPhotoField ? `
@@ -1465,6 +1317,16 @@
             <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('مجد (التصوير والجدولة)')">إرسال الجدول اليومي</button>
           </div>
         `;
+      } else {
+        innerHtml += `
+          <div class="sub-box">
+            <div class="field">
+              <label for="dailyNoteInput">ملاحظة العمل اليومي</label>
+              <textarea id="dailyNoteInput" placeholder="اكتب ملخص إنجازك اليومي..."></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport(currentStaff.role)">إرسال ملخص اليوم</button>
+          </div>
+        `;
       }
 
       container.innerHTML = `<div class="card ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
@@ -1495,19 +1357,28 @@
       if (role.startsWith('سعد')) {
         const repliedVal = document.getElementById('saadRepliedAll') ? document.getElementById('saadRepliedAll').value : 'تم / موافق';
         items.push({ label: 'هل قمت بالرد على جميع العملاء؟', value: repliedVal });
-        vipClients = saadVipClientsDraft.filter((c) => (c.name || '').trim() || (c.request || '').trim());
-        offeredProperties = saadOfferedPropsDraft.filter((p) => (p.owner || '').trim() || (p.specs || '').trim());
+        vipClients = saadVipClientsDraft.filter(
+          (c) => (c.name || '').trim() || (c.phone || '').trim() || (c.request || '').trim()
+        );
+        offeredProperties = saadOfferedPropsDraft.filter(
+          (p) => (p.ownerName || '').trim() || (p.ownerPhone || '').trim() || (p.guidePhone || '').trim() || (p.locationOrLink || '').trim() || (p.specs || '').trim()
+        );
 
+        // نقل بيانات الأشخاص الذين يريدون عرض عقاراتهم مباشرة إلى ينال (في جدول التصوير)
         state.photoSchedule = state.photoSchedule || [];
         offeredProperties.forEach((p, idx) => {
           state.photoSchedule.push({
             id: 'ps-' + Date.now() + '-' + idx,
             source: 'سعد',
-            propertyTitle: p.owner || `عقار جديد #${idx + 1}`,
+            ownerName: p.ownerName || '',
+            ownerPhone: p.ownerPhone || '',
+            guidePhone: p.guidePhone || '',
+            locationOrLink: p.locationOrLink || '',
+            propertyTitle: p.ownerName || `عقار معروض #${idx + 1}`,
             specs: p.specs || '',
             shootDay: 'الإثنين / الأربعاء',
             scheduledTime: '',
-            status: 'بانتظار جدولة ينال'
+            status: 'وارد من سعد — بانتظار جدولة ينال'
           });
         });
       } else if (role.startsWith('ينال')) {
@@ -1529,6 +1400,8 @@
         }
         items.push({ label: 'هل عملت جدولة للعقار؟', value: document.getElementById('majdScheduleStatus').value });
         items.push({ label: 'هل أرسلت البيانات لموظف إدخال البيانات (ينال)؟', value: document.getElementById('majdSendYenelStatus').value });
+      } else {
+        items.push({ label: 'ملخص اليوم', value: note || 'تم الإرسال' });
       }
 
       state.dailyReports = state.dailyReports || [];
@@ -1536,6 +1409,7 @@
       const reportObj = {
         id: existingIdx !== -1 ? state.dailyReports[existingIdx].id : ('rep-' + Date.now()),
         role,
+        staffName: currentStaff ? currentStaff.fullName : '',
         date: today,
         status: 'blue',
         items,
@@ -1552,13 +1426,55 @@
       }
 
       if (role.startsWith('سعد')) {
-        saadVipClientsDraft = [{ name: '', request: '' }];
-        saadOfferedPropsDraft = [{ owner: '', specs: '' }];
+        saadVipClientsDraft = [{ name: '', phone: '', request: '' }];
+        saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
       }
 
       saveState(state);
       renderMyDailyTasks();
-      showToast('تم إرسال الملخص للوحة المالك وأصبحت الحالة باللون الأزرق');
+      showToast(
+        role.startsWith('سعد')
+          ? 'تم إرسال ملخص اليوم للمالك ونقل بيانات العارضين مباشرة إلى ينال'
+          : 'تم إرسال الملخص للوحة المالك وأصبحت الحالة باللون الأزرق'
+      );
+    }
+
+    function submitStaffIdea(e) {
+      e.preventDefault();
+      if (!currentStaff) return;
+      const title = document.getElementById('staffIdeaTitle').value.trim();
+      const desc = document.getElementById('staffIdeaDesc').value.trim();
+      state.ideas = state.ideas || [];
+      state.ideas.unshift({
+        id: 'idea-' + Date.now(),
+        author: `${currentStaff.fullName} (${currentStaff.role})`,
+        title,
+        desc,
+        date: getLocalDateStr()
+      });
+      saveState(state);
+      e.target.reset();
+      renderStaffIdeas();
+      showToast('تم حفظ الفكرة ومشاركتها');
+    }
+
+    function renderStaffIdeas() {
+      const box = document.getElementById('staffIdeasList');
+      if (!box) return;
+      const list = state.ideas || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد أفكار مضافة بعد.</div>';
+        return;
+      }
+      box.innerHTML = list.map((item) => `
+        <div class="sub-box" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span class="card-sub">${escapeHtml(item.author)} — ${escapeHtml(item.date)}</span>
+          </div>
+          <p style="font-size:13px; margin-top:4px;">${escapeHtml(item.desc)}</p>
+        </div>
+      `).join('');
     }
 
     function buildIsolatedViewerUrl(prop) {
@@ -1734,6 +1650,7 @@
 
     function populateWorkshopPropertySelect() {
       const sel = document.getElementById('wsPropertyId');
+      if (!sel) return;
       sel.innerHTML = state.properties.map(
         (p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.title)}</option>`
       ).join('');
@@ -1748,6 +1665,7 @@
 
     function renderPropertiesTable() {
       const tbody = document.getElementById('propertiesTableBody');
+      if (!tbody) return;
       if (!state.properties.length) {
         tbody.innerHTML = '<tr><td colspan="6">لا توجد عقارات مسجلة بعد.</td></tr>';
         return;
@@ -1785,6 +1703,7 @@
 
     function renderWorkshopsTable() {
       const tbody = document.getElementById('workshopsTableBody');
+      if (!tbody) return;
       if (!state.workshops.length) {
         tbody.innerHTML = '<tr><td colspan="8">لم تتم إضافة ورشات بعد.</td></tr>';
         return;
@@ -1814,8 +1733,9 @@
 
     function renderSummaries() {
       const container = document.getElementById('staffSummariesList');
+      if (!container) return;
       if (!state.properties.length) {
-        container.innerHTML = '<p class="card-sub">لا توجد ملخصات عقارات بعد.</p>';
+        container.innerHTML = '<p class="card-sub">لا توجد إنجازات أو تحديثات مسجلة بعد.</p>';
         return;
       }
 
@@ -1827,14 +1747,14 @@
               <strong>${escapeHtml(p.title)}</strong>
               <span class="badge badge-ok">الإنجاز: ${p.progress}% | الورشات: ${wsCount}</span>
             </div>
-            <p style="font-size:13px; margin-top:6px; color:var(--text-muted);"><strong>المرحلة:</strong> ${escapeHtml(p.stage)} — <strong>المدة:</strong> ${p.durationDays} يوم</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+            <p style="font-size:13px; margin-top:8px; color:var(--text-muted);"><strong>المرحلة:</strong> ${escapeHtml(p.stage)} — <strong>المدة:</strong> ${p.durationDays} يوم</p>
             <p style="font-size:13px; margin-top:4px;">${escapeHtml(p.updateSummary)}</p>
           </div>
         `;
       }).join('');
     }
 
-    // فحص إذا كان الدخول عبر رابط مشاهد معزول لعقار محدد فقط
     function checkIsolatedPropertyViewer() {
       const params = new URLSearchParams(window.location.search);
       const token = params.get('viewer');
@@ -1917,8 +1837,7 @@
     }
 
     if (!checkIsolatedPropertyViewer()) {
-      renderAllFitoutViews();
-      renderMyDailyTasks();
+      applySessionGateUI();
     }
     initRealtimeSync();
   </script>
