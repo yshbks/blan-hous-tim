@@ -209,6 +209,14 @@
       margin-bottom: 12px;
     }
 
+    .id-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--cream-line);
+    }
+
     .toast {
       position: fixed;
       top: 78px;
@@ -321,7 +329,6 @@
 
       <!-- تبويب 1: الملخصات والتعديل الشامل على العقارات والورشات -->
       <section id="tab-overview" class="owner-panel active">
-        <!-- متابعة الملخصات اليومية واعتماد المهام وجدول التصوير -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -446,6 +453,16 @@
         <div class="card">
           <div class="card-header">
             <div>
+              <div class="card-title">قائمة الانتظار واعتماد الموظفين الجدد</div>
+              <div class="card-sub">لا يمكن لأي موظف الدخول إلى النظام قبل موافقتك عليه من هنا</div>
+            </div>
+          </div>
+          <div id="ownerPendingStaffContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
               <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، والإنذارات</div>
               <div class="card-sub">كل 5 نجوم ذهبية تمنح تلقائياً "نقطة الأسبوع" بلون ذهبي حتى نهاية يوم السبت، مع حفظ الرصيد والسبب</div>
             </div>
@@ -456,8 +473,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">بيانات الموظفين والملفات الشخصية المسجلة</div>
-              <div class="card-sub">عرض وتعديل حالة أو بيانات الموظفين</div>
+              <div class="card-title">بيانات الموظفين والملفات الشخصية المسجلة (مع صور الهوية السرية للمالك)</div>
+              <div class="card-sub">صورة الهوية سرية خاصة بالمالك ولا تظهر للآخرين</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -469,6 +486,7 @@
                   <th>الجوال</th>
                   <th>التخصص</th>
                   <th>بيانات إضافية</th>
+                  <th>الصورة الشخصية / الهوية (سري)</th>
                   <th>الحالة</th>
                   <th>إجراء</th>
                 </tr>
@@ -608,7 +626,7 @@
 
     function getUpcomingSaturdayEndStr(fromDate = new Date()) {
       const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 23, 59, 59);
-      const day = d.getDay(); // 0 = Sunday, 6 = Saturday
+      const day = d.getDay();
       const daysUntilSat = (6 - day + 7) % 7;
       d.setDate(d.getDate() + daysUntilSat);
       return getLocalDateStr(d);
@@ -780,10 +798,49 @@
       renderOwnerPhotoSchedule();
       renderOwnerProperties();
       renderOwnerWorkshops();
+      renderOwnerPendingStaff();
       renderOwnerEvaluations();
       renderOwnerStaff();
       renderOwnerArchive();
       renderOwnerDeals();
+    }
+
+    function ownerApproveStaffUser(id) {
+      const user = (state.staffUsers || []).find((u) => u.id === id);
+      if (!user) return;
+      user.status = 'معتمد';
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تمت الموافقة على الموظف ${user.fullName} ويمكنه الآن الدخول للنظام`);
+    }
+
+    function renderOwnerPendingStaff() {
+      const box = document.getElementById('ownerPendingStaffContainer');
+      if (!box) return;
+      const pending = (state.staffUsers || []).filter((u) => u.status === 'بانتظار الموافقة');
+      if (!pending.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد طلبات تسجيل في قائمة الانتظار حالياً.</div>';
+        return;
+      }
+
+      box.innerHTML = pending.map((u) => `
+        <div class="staff-card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(u.fullName)}</strong> — <span class="badge badge-warn">بانتظار الموافقة</span>
+              <div class="card-sub" style="margin-top:4px;">التخصص: ${escapeHtml(u.role)} | الجوال: ${escapeHtml(u.phone)} | العمر: ${escapeHtml(u.age)}</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">موافقة واعتماد</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">رفض وحذف</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+            ${u.profilePhoto ? `<div><div class="card-sub">صورة شخصية</div><img src="${u.profilePhoto}" class="id-thumb" alt="صورة شخصية" /></div>` : ''}
+            ${u.idPhoto ? `<div><div class="card-sub">صورة الهوية (سري للمالك)</div><img src="${u.idPhoto}" class="id-thumb" alt="صورة الهوية" /></div>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     function getWorkflowColorLabel(status) {
@@ -830,10 +887,10 @@
 
           const extraBlocks = [];
           if (Array.isArray(rep.vipClients) && rep.vipClients.length) {
-            extraBlocks.push(`<div><strong>العملاء المهمون (${rep.vipClients.length}):</strong> ${rep.vipClients.map((c) => `${escapeHtml(c.name || c.phone || '')} (${escapeHtml(c.request || '')})`).join(' | ')}</div>`);
+            extraBlocks.push(`<div><strong>العملاء المهمون (${rep.vipClients.length}):</strong> ${rep.vipClients.map((c) => `${escapeHtml(c.name || '')} (${escapeHtml(c.phone || '')}) — ${escapeHtml(c.request || '')}`).join(' | ')}</div>`);
           }
           if (Array.isArray(rep.offeredProperties) && rep.offeredProperties.length) {
-            extraBlocks.push(`<div><strong>العقارات المعروضة (${rep.offeredProperties.length}):</strong> ${rep.offeredProperties.map((p) => `${escapeHtml(p.owner || '')} — ${escapeHtml(p.specs || '')}`).join(' | ')}</div>`);
+            extraBlocks.push(`<div><strong>الأشخاص العارضون للعقارات (${rep.offeredProperties.length}):</strong> ${rep.offeredProperties.map((p) => `${escapeHtml(p.ownerName || '')} (${escapeHtml(p.ownerPhone || '')}) — ${escapeHtml(p.locationOrLink || '')} — ${escapeHtml(p.specs || '')}`).join(' | ')}</div>`);
           }
           if (rep.note) {
             extraBlocks.push(`<div style="margin-top:4px;"><strong>ملاحظة:</strong> ${escapeHtml(rep.note)}</div>`);
@@ -900,8 +957,8 @@
             <tbody>
               ${list.map((item) => `
                 <tr>
-                  <td><strong>${escapeHtml(item.propertyTitle || item.owner || 'عقار')}</strong></td>
-                  <td>${escapeHtml(item.specs || item.location || '—')}</td>
+                  <td><strong>${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong>${item.ownerPhone ? `<br><span class="card-sub">${escapeHtml(item.ownerPhone)}</span>` : ''}</td>
+                  <td>${escapeHtml(item.locationOrLink || '')}<br><span class="card-sub">${escapeHtml(item.specs || '')}</span></td>
                   <td>${escapeHtml(item.shootDay || 'الإثنين / الأربعاء')}</td>
                   <td>${escapeHtml(item.scheduledTime || 'غير محددة بعد')}</td>
                   <td><span class="badge badge-ok">${escapeHtml(item.status || 'مجدول')}</span></td>
@@ -1247,20 +1304,35 @@
     function renderOwnerStaff() {
       const tbody = document.getElementById('ownerStaffBody');
       if (!state.staffUsers.length) {
-        tbody.innerHTML = '<tr><td colspan="7">لا يوجد موظفون مسجلون بعد.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون بعد.</td></tr>';
         return;
       }
-      tbody.innerHTML = state.staffUsers.map((u) => `
-        <tr>
-          <td><strong>${escapeHtml(u.fullName)}</strong></td>
-          <td>${u.age} سنة / ${escapeHtml(u.gender)}</td>
-          <td>${escapeHtml(u.phone)}</td>
-          <td>${escapeHtml(u.role)}</td>
-          <td>${escapeHtml(u.details || '—')}</td>
-          <td><span class="badge badge-ok">${escapeHtml(u.status || 'معتمد')}</span></td>
-          <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = state.staffUsers.map((u) => {
+        const st = u.status || 'بانتظار الموافقة';
+        const badgeCls = st === 'معتمد' ? 'badge-ok' : 'badge-warn';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u.fullName)}</strong></td>
+            <td>${u.age} سنة / ${escapeHtml(u.gender)}</td>
+            <td>${escapeHtml(u.phone)}</td>
+            <td>${escapeHtml(u.role)}</td>
+            <td>${escapeHtml(u.details || '—')}</td>
+            <td>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${u.profilePhoto ? `<div><div class="card-sub">شخصية</div><img src="${u.profilePhoto}" class="id-thumb" alt="شخصية" /></div>` : ''}
+                ${u.idPhoto ? `<div><div class="card-sub">هوية (سري)</div><img src="${u.idPhoto}" class="id-thumb" alt="هوية" /></div>` : ''}
+              </div>
+            </td>
+            <td><span class="badge ${badgeCls}">${escapeHtml(st)}</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${st !== 'معتمد' ? `<button class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">موافقة</button>` : ''}
+                <button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function ownerDeleteStaff(id) {
