@@ -280,6 +280,21 @@
       border: 2px solid #48bb78;
     }
 
+    .task-strip-green {
+      background: #ecfdf3 !important;
+      border: 2px solid #16a34a !important;
+    }
+
+    .task-strip-yellow {
+      background: #fefce8 !important;
+      border: 2px solid #eab308 !important;
+    }
+
+    .task-strip-red {
+      background: #fef2f2 !important;
+      border: 2px solid #dc2626 !important;
+    }
+
     .staff-gold-card {
       background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
       border: 2px solid #d4a017 !important;
@@ -356,7 +371,7 @@
 
     .toast {
       position: fixed;
-      top: 78px;
+      top: 24px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--forest-dark);
@@ -592,11 +607,12 @@
                 </label>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width:100%;">إرسال طلب التسجيل إلى قائمة الانتظار</button>
+              <button type="submit" id="staffRegisterSubmitBtn" class="btn btn-primary" style="width:100%;">إرسال طلب التسجيل إلى قائمة الانتظار</button>
             </form>
-            <div id="pendingNoticeBox" class="sub-box" style="display:none; margin-top:12px;">
+
+            <div id="pendingNoticeBox" class="sub-box" style="display:none; margin-top:12px; background:#fffbeb; border:2px solid #eab308;">
               <span class="badge badge-warn">في قائمة الانتظار</span>
-              <p style="font-size:13px; margin-top:6px;">تم تسجيل بياناتك وهي الآن بانتظار موافقة مدير بلان هاوس؛ لن يتم فتح النظام قبل اعتماد حسابك.</p>
+              <p style="font-size:13px; margin-top:6px; font-weight:600;">تم إرسال طلبك بنجاح وهو الآن في قائمة الانتظار بانتظار موافقة مدير بلان هاوس؛ لن يتم فتح النظام قبل اعتماد حسابك.</p>
             </div>
           </div>
 
@@ -656,13 +672,19 @@
         </div>
       </section>
 
-      <!-- القسم 3: تقدم بلان هاوس (الأهداف الأسبوعية والشهرية والسنوية التراكمية) -->
+      <!-- القسم 3: تقدم بلان هاوس (الأهداف والمهام الأسبوعية والشهرية والسنوية — فتح مستقل عند الضغط) -->
       <section id="sec-progress" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">تقدم بلان هاوس — الأهداف الأسبوعية والشهرية والسنوية</div>
-              <div class="card-sub">متابعة نسبة الإنجاز والوصول في الأهداف الأسبوعية والشهرية والسنوية (تراكمية)</div>
+              <div class="card-title">تقدم بلان هاوس — المهام الأسبوعية والشهرية والسنوية</div>
+              <div class="card-sub">اضغط على (المهام الأسبوعية) أو (المهام الشهرية) أو (المهام السنوية) لفتح القسم كاملاً والدخول والخروج بينها</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnOpenWeeklyTasks" class="btn btn-primary btn-sm" onclick="openPeriodTasksView('weekly')">المهام الأسبوعية</button>
+              <button type="button" id="btnOpenMonthlyTasks" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('monthly')">المهام الشهرية</button>
+              <button type="button" id="btnOpenAnnualTasks" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('annual')">المهام السنوية</button>
+              <button type="button" id="btnOpenAllOverview" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('overview')">ملخص المخططات</button>
             </div>
           </div>
           <div id="staffSummariesList" style="display:flex; flex-direction:column; gap:12px;"></div>
@@ -782,42 +804,96 @@
       return s;
     }
 
+    function normalizeGoalItem(raw) {
+      const item = raw && typeof raw === 'object' ? raw : {};
+      const status = ['تمت', 'جاري العمل عليها', 'ما تمت'].includes(item.status)
+        ? item.status
+        : (item.status === 'تم' ? 'تمت' : (item.status === 'لم يتم' ? 'ما تمت' : 'جاري العمل عليها'));
+      const priority = ['مهمة جداً', 'مهمة', 'عادية'].includes(item.priority) ? item.priority : 'عادية';
+      return {
+        id: item.id || ('task-' + Math.random().toString(36).slice(2, 9)),
+        title: String(item.title || ''),
+        status,
+        priority,
+        progressNote: String(item.progressNote || ''),
+        updatedAt: item.updatedAt || getLocalDateStr()
+      };
+    }
+
+    function getPriorityWeight(priority) {
+      if (priority === 'مهمة جداً') return 3;
+      if (priority === 'مهمة') return 2;
+      return 1;
+    }
+
+    function getStatusFactor(status) {
+      if (status === 'تمت' || status === 'تم') return 1;
+      if (status === 'جاري العمل عليها') return 0.5;
+      return 0;
+    }
+
+    function calcWeightedPeriodStats(arr) {
+      const list = Array.isArray(arr) ? arr : [];
+      if (!list.length) {
+        return { percent: 0, score: 0, maxScore: 0, doneCount: 0, inProgressCount: 0, missedCount: 0, totalCount: 0 };
+      }
+      let earned = 0;
+      let totalWeight = 0;
+      let doneCount = 0;
+      let inProgressCount = 0;
+      let missedCount = 0;
+
+      list.forEach((raw) => {
+        const item = normalizeGoalItem(raw);
+        const w = getPriorityWeight(item.priority);
+        const factor = getStatusFactor(item.status);
+        totalWeight += w;
+        earned += w * factor;
+        if (item.status === 'تمت') doneCount += 1;
+        else if (item.status === 'جاري العمل عليها') inProgressCount += 1;
+        else missedCount += 1;
+      });
+
+      const percent = totalWeight > 0 ? Math.round((earned / totalWeight) * 100) : 0;
+      const score = Number((earned * 10).toFixed(1));
+      const maxScore = Number((totalWeight * 10).toFixed(1));
+
+      return {
+        percent,
+        score,
+        maxScore,
+        doneCount,
+        inProgressCount,
+        missedCount,
+        totalCount: list.length
+      };
+    }
+
     function computeGoalsProgress(goalsData) {
       const g = goalsData || {};
-      const weekly = Array.isArray(g.weekly) ? g.weekly : [];
-      const monthly = Array.isArray(g.monthly) ? g.monthly : [];
-      const annual = Array.isArray(g.annual) ? g.annual : [];
+      const weeklyStats = calcWeightedPeriodStats(g.weekly);
+      const monthlyOwnStats = calcWeightedPeriodStats(g.monthly);
+      const annualOwnStats = calcWeightedPeriodStats(g.annual);
 
-      const calcStatusScore = (arr) => {
-        if (!arr.length) return 0;
-        const sum = arr.reduce((acc, item) => {
-          if (item.status === 'تم') return acc + 100;
-          if (item.status === 'جاري العمل عليه') return acc + 50;
-          return acc;
-        }, 0);
-        return Math.round(sum / arr.length);
-      };
-
-      const weeklyRatio = weekly.length
-        ? weekly.reduce((acc, item) => {
-            if (item.status === 'تم') return acc + 1;
-            if (item.status === 'جاري العمل عليه') return acc + 0.5;
-            return acc;
-          }, 0) / weekly.length
-        : 0;
-
-      const weeklyPercent = Math.round(weeklyRatio * 100);
+      const weeklyRatio = weeklyStats.percent / 100;
+      const weeklyPercent = weeklyStats.percent;
       const monthlyFromWeekly = Number((weeklyRatio * 25).toFixed(1));
-      const monthlyBase = calcStatusScore(monthly);
-      const monthlyPercent = Math.min(100, Number(Math.max(monthlyFromWeekly, monthlyBase > 0 ? monthlyFromWeekly + monthlyBase * 0.25 : monthlyFromWeekly).toFixed(1)));
-      const annualBase = calcStatusScore(annual);
-      const annualPercent = Math.min(100, Number(((monthlyPercent * 0.6) + (annualBase * 0.4)).toFixed(1)));
+      const monthlyPercent = monthlyOwnStats.totalCount > 0
+        ? Math.min(100, Math.round((monthlyOwnStats.percent * 0.75) + (weeklyPercent * 0.25)))
+        : Math.min(100, Math.round(weeklyRatio * 25));
+
+      const annualPercent = annualOwnStats.totalCount > 0
+        ? Math.min(100, Math.round((annualOwnStats.percent * 0.6) + (monthlyPercent * 0.4)))
+        : Math.min(100, Math.round(monthlyPercent * 0.6));
 
       return {
         weeklyPercent,
         monthlyPercent,
         annualPercent,
-        monthlyFromWeekly
+        monthlyFromWeekly,
+        weeklyStats,
+        monthlyOwnStats,
+        annualOwnStats
       };
     }
 
@@ -897,9 +973,9 @@
         ideas: Array.isArray(rawData.ideas) ? rawData.ideas : [],
         groupMessages: Array.isArray(rawData.groupMessages) ? rawData.groupMessages : [],
         goals: {
-          weekly: Array.isArray(rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly : [],
-          monthly: Array.isArray(rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly : [],
-          annual: Array.isArray(rawData.goals && rawData.goals.annual) ? rawData.goals.annual : []
+          weekly: Array.isArray(rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly.map(normalizeGoalItem) : [],
+          monthly: Array.isArray(rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly.map(normalizeGoalItem) : [],
+          annual: Array.isArray(rawData.goals && rawData.goals.annual) ? rawData.goals.annual.map(normalizeGoalItem) : []
         }
       };
       return expireSaturdayGoldBadges(merged);
@@ -910,7 +986,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           const initial = defaultSystemState();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(initial)); } catch (e) {}
           return initial;
         }
         return normalizeSystemState(JSON.parse(raw));
@@ -919,12 +995,17 @@
       }
     }
 
-    function saveState(nextState) {
+    function saveState(nextState, onDone) {
       const clean = normalizeSystemState(nextState);
       state = clean;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
-      db.ref(DB_PATH).set(clean).catch(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      } catch (e) {}
+      db.ref(DB_PATH).set(clean).then(() => {
+        if (typeof onDone === 'function') onDone(true);
+      }).catch(() => {
         showToast('تم الحفظ محلياً؛ تعذر المزامنة السحابية الآن');
+        if (typeof onDone === 'function') onDone(false);
       });
     }
 
@@ -936,6 +1017,7 @@
     let saadVipClientsDraft = [{ name: '', phone: '', request: '' }];
     let saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
     let activeTasksSubView = 'daily';
+    let activePeriodView = 'weekly';
 
     function updateMessageCounterBadges() {
       const count = (state.groupMessages || []).length;
@@ -963,10 +1045,12 @@
       const prev = (() => {
         try { return JSON.parse(localStorage.getItem(STAFF_SESSION_KEY) || 'null'); } catch (e) { return null; }
       })();
-      localStorage.setItem(STAFF_SESSION_KEY, JSON.stringify({
-        userId: user.id,
-        activeTab: activeTab || (prev && prev.userId === user.id ? prev.activeTab : 'sec-profile')
-      }));
+      try {
+        localStorage.setItem(STAFF_SESSION_KEY, JSON.stringify({
+          userId: user.id,
+          activeTab: activeTab || (prev && prev.userId === user.id ? prev.activeTab : 'sec-profile')
+        }));
+      } catch (e) {}
     }
 
     function restoreStaffSessionOnLoad() {
@@ -1042,7 +1126,9 @@
       db.ref(DB_PATH).on('value', (snapshot) => {
         if (snapshot.exists()) {
           state = normalizeSystemState(snapshot.val());
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
         } else {
           db.ref(DB_PATH).set(normalizeSystemState(state)).catch(() => {});
         }
@@ -1055,7 +1141,7 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+      window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
 
     function openTermsModal() {
@@ -1070,6 +1156,33 @@
       document.getElementById('regTermsCheck').checked = true;
       closeTermsModal();
       showToast('تمت الموافقة على الشروط والأحكام');
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim, quality, cb) {
+      const img = new Image();
+      img.onload = function () {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = function () {
+        cb(dataUrl);
+      };
+      img.src = dataUrl;
     }
 
     function updatePhotoPreviews() {
@@ -1094,8 +1207,10 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function () {
-        attachedProfileBase64 = reader.result;
-        updatePhotoPreviews();
+        compressImageDataUrl(reader.result, 480, 0.72, (compressed) => {
+          attachedProfileBase64 = compressed;
+          updatePhotoPreviews();
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -1105,8 +1220,10 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function () {
-        attachedIdBase64 = reader.result;
-        updatePhotoPreviews();
+        compressImageDataUrl(reader.result, 640, 0.72, (compressed) => {
+          attachedIdBase64 = compressed;
+          updatePhotoPreviews();
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -1146,6 +1263,12 @@
         return;
       }
 
+      const submitBtn = document.getElementById('staffRegisterSubmitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري إرسال الطلب...';
+      }
+
       const user = {
         id: 'emp-' + Date.now(),
         fullName,
@@ -1163,16 +1286,25 @@
         createdAt: new Date().toLocaleDateString('ar')
       };
 
+      state.staffUsers = state.staffUsers || [];
       state.staffUsers.push(user);
-      saveState(state);
-      e.target.reset();
-      attachedProfileBase64 = '';
-      attachedIdBase64 = '';
-      document.getElementById('photosPreviewBox').style.display = 'none';
-      document.getElementById('profilePreviewWrap').style.display = 'none';
-      document.getElementById('idPreviewWrap').style.display = 'none';
-      document.getElementById('pendingNoticeBox').style.display = 'block';
-      showToast('تم إرسال طلبك إلى قائمة الانتظار بانتظار موافقة مدير بلان هاوس');
+
+      saveState(state, () => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'إرسال طلب التسجيل إلى قائمة الانتظار';
+        }
+        e.target.reset();
+        attachedProfileBase64 = '';
+        attachedIdBase64 = '';
+        document.getElementById('photosPreviewBox').style.display = 'none';
+        document.getElementById('profilePreviewWrap').style.display = 'none';
+        document.getElementById('idPreviewWrap').style.display = 'none';
+        const pendingBox = document.getElementById('pendingNoticeBox');
+        pendingBox.style.display = 'block';
+        pendingBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('تم إرسال طلبك إلى قائمة الانتظار بانتظار موافقة مدير بلان هاوس');
+      });
     }
 
     function handleStaffLogin(e) {
@@ -1343,6 +1475,21 @@
       } else if (tabId === 'sec-profile') {
         renderProfileCard();
       }
+    }
+
+    function openPeriodTasksView(mode) {
+      activePeriodView = ['weekly', 'monthly', 'annual', 'overview'].includes(mode) ? mode : 'weekly';
+      const mapButtons = {
+        weekly: 'btnOpenWeeklyTasks',
+        monthly: 'btnOpenMonthlyTasks',
+        annual: 'btnOpenAnnualTasks',
+        overview: 'btnOpenAllOverview'
+      };
+      Object.entries(mapButtons).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.className = key === activePeriodView ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      });
+      renderSummaries();
     }
 
     function switchTasksSubView(mode) {
@@ -2190,6 +2337,12 @@
       }).join('');
     }
 
+    function getTaskStripClass(status) {
+      if (status === 'تمت') return 'task-strip-green';
+      if (status === 'ما تمت') return 'task-strip-red';
+      return 'task-strip-yellow';
+    }
+
     function renderSummaries() {
       const container = document.getElementById('staffSummariesList');
       if (!container) return;
@@ -2197,66 +2350,83 @@
       const goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(goals);
 
-      const renderGoalGroup = (title, list) => {
-        if (!list.length) {
-          return `<div class="card-sub">لا توجد أهداف مضافة في ${escapeHtml(title)} حالياً.</div>`;
-        }
-        return list.map((g) => {
-          const st = g.status || 'جاري العمل عليه';
-          const badgeCls = st === 'تم' ? 'badge-green' : (st === 'لم يتم' ? 'badge-red' : 'badge-yellow');
-          return `
-            <div style="border:1px solid var(--cream-line); border-radius:10px; padding:10px 12px; background:#fff; margin-bottom:8px;">
-              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-                <strong>${escapeHtml(g.title)}</strong>
-                <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+      const renderPeriodTasksFullList = (title, list, statsObj, effectivePercent) => {
+        const items = (list || []).map(normalizeGoalItem);
+        const rowsHtml = items.length
+          ? items.map((g, idx) => `
+              <div class="sub-box ${getTaskStripClass(g.status)}" style="margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <strong>#${idx + 1} — ${escapeHtml(g.title || 'مهمة بدون عنوان')}</strong>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <span class="badge ${g.priority === 'مهمة جداً' ? 'badge-red' : (g.priority === 'مهمة' ? 'badge-gold' : 'badge-blue')}">${escapeHtml(g.priority)}</span>
+                    <span class="badge ${g.status === 'تمت' ? 'badge-green' : (g.status === 'ما تمت' ? 'badge-red' : 'badge-yellow')}">${escapeHtml(g.status)}</span>
+                  </div>
+                </div>
+                ${g.progressNote ? `<div class="card-sub" style="margin-top:6px;">ملاحظة / تقدم: ${escapeHtml(g.progressNote)}</div>` : ''}
               </div>
-              ${g.progressNote ? `<div class="card-sub" style="margin-top:4px;">إلى أين وصلنا: ${escapeHtml(g.progressNote)}</div>` : ''}
+            `).join('')
+          : '<div class="card-sub">لا توجد مهام مضافة في هذا القسم حالياً.</div>';
+
+        return `
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <div class="card-title" style="font-size:16px;">${escapeHtml(title)} (${items.length} مهمة)</div>
+                <div class="card-sub">الإنجاز: ${effectivePercent}% | السكور: ${statsObj.score} / ${statsObj.maxScore} | تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('overview')">خروج إلى المخططات</button>
             </div>
-          `;
-        }).join('');
+            <div class="progress-bar" style="margin-bottom:12px;">
+              <div class="progress-fill" style="width:${effectivePercent}%"></div>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
       };
+
+      if (activePeriodView === 'weekly') {
+        container.innerHTML = renderPeriodTasksFullList('المهام الأسبوعية الكاملة', goals.weekly, calc.weeklyStats, calc.weeklyPercent);
+        return;
+      }
+
+      if (activePeriodView === 'monthly') {
+        container.innerHTML = renderPeriodTasksFullList('المهام الشهرية الكاملة', goals.monthly, calc.monthlyOwnStats, calc.monthlyPercent);
+        return;
+      }
+
+      if (activePeriodView === 'annual') {
+        container.innerHTML = renderPeriodTasksFullList('المهام السنوية الكاملة', goals.annual, calc.annualOwnStats, calc.annualPercent);
+        return;
+      }
 
       container.innerHTML = `
         <div class="grid-3">
-          <div class="sub-box" style="margin-bottom:0;">
+          <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('weekly')">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>الأهداف الأسبوعية</strong>
+              <strong>المهام الأسبوعية</strong>
               <span class="badge badge-ok">${calc.weeklyPercent}%</span>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.weeklyPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">أثر الأسبوع على الشهر: +${calc.monthlyFromWeekly}% (الأسبوع الكامل = 25%)</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.weeklyStats.score} / ${calc.weeklyStats.maxScore} — اضغط للدخول</div>
           </div>
-          <div class="sub-box" style="margin-bottom:0;">
+          <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('monthly')">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>الأهداف الشهرية</strong>
+              <strong>المهام الشهرية</strong>
               <span class="badge badge-gold">${calc.monthlyPercent}%</span>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.monthlyPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">تراكمي مرتبط بإنجاز الأسابيع والمهام الشهرية</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.monthlyOwnStats.score} / ${calc.monthlyOwnStats.maxScore} — اضغط للدخول</div>
           </div>
-          <div class="sub-box" style="margin-bottom:0;">
+          <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('annual')">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>الأهداف السنوية</strong>
+              <strong>المهام السنوية</strong>
               <span class="badge badge-blue">${calc.annualPercent}%</span>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">تراكمي يعكس تقدم الأشهر والأهداف السنوية</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.annualOwnStats.score} / ${calc.annualOwnStats.maxScore} — اضغط للدخول</div>
           </div>
-        </div>
-
-        <div class="sub-box">
-          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف الأسبوعية</div>
-          ${renderGoalGroup('الأهداف الأسبوعية', goals.weekly || [])}
-        </div>
-
-        <div class="sub-box">
-          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف الشهرية</div>
-          ${renderGoalGroup('الأهداف الشهرية', goals.monthly || [])}
-        </div>
-
-        <div class="sub-box" style="margin-bottom:0;">
-          <div class="card-title" style="font-size:15px; margin-bottom:8px;">تفاصيل الأهداف السنوية</div>
-          ${renderGoalGroup('الأهداف السنوية', goals.annual || [])}
         </div>
       `;
     }
