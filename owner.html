@@ -31,46 +31,17 @@
       padding-bottom: 92px;
     }
 
-    header.topbar {
-      background: linear-gradient(135deg, var(--forest-dark), var(--forest));
-      color: var(--cream);
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 16px rgba(15, 39, 28, 0.22);
-    }
-
-    .topbar-inner {
+    .minimal-portal-bar {
       max-width: 1220px;
-      margin: 0 auto;
+      margin: 14px auto 0;
+      padding: 0 16px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      justify-content: flex-end;
     }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(247, 243, 234, 0.14);
-      border: 1px solid rgba(247, 243, 234, 0.28);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #f4dfb4;
-    }
-
-    .brand h1 { font-size: 18px; font-weight: 700; }
-    .brand p { font-size: 12px; color: #dce7e0; }
 
     main.container {
       max-width: 1220px;
-      margin: 22px auto;
+      margin: 14px auto 22px;
       padding: 0 16px;
     }
 
@@ -144,6 +115,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn-primary { background: var(--forest); color: #fff; }
@@ -215,6 +187,14 @@
       margin-bottom: 12px;
     }
 
+    .sub-box {
+      background: #faf7f0;
+      border: 1px solid var(--cream-line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
     .action-composer-box {
       background: #f9f6ef;
       border: 1px solid #d7cbb4;
@@ -271,7 +251,7 @@
 
     .toast {
       position: fixed;
-      top: 78px;
+      top: 24px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--forest-dark);
@@ -323,22 +303,9 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">BH</div>
-        <div>
-          <h1>بلان هاوس — لوحة المالك</h1>
-          <p>إدارة شاملة للملخصات، التعديلات، الموظفين، الأهداف، والأفكار</p>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <span id="ownerScheduleBanner" class="badge badge-warn">الدوام: 10:00 ص - 9:00 م</span>
-        <a class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" href="staff.html">بوابة الموظف</a>
-        <button id="ownerLockBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="lockOwner()">قفل اللوحة</button>
-      </div>
-    </div>
-  </header>
+  <div class="minimal-portal-bar">
+    <a class="btn btn-outline btn-sm" href="staff.html">بوابة الموظف</a>
+  </div>
 
   <main class="container">
     <!-- شاشة دخول المالك (بدون عرض كلمة السر في الواجهة) -->
@@ -371,7 +338,7 @@
         </div>
         <div class="kpi-box">
           <div class="kpi-num" id="kpiStaff">0</div>
-          <div class="kpi-label">الموظفون المسجلون</div>
+          <div class="kpi-label">الموظفون النشطون</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-num" id="kpiDeals">0</div>
@@ -440,7 +407,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">أفكار تيم بلان هاوس (المحادثة والأفكار المؤرشفة)</div>
-              <div class="card-sub">امنح نجمة للفكرة المميزة أو نقطة الأسبوع لفكرة جذرية تغيّر بلان هاوس ليظهر للجميع</div>
+              <div class="card-sub">امنح نجمة ذهبية، نقطة الأسبوع، أو زيادة في التقييم لصاحب الفكرة أو المبادرة</div>
             </div>
           </div>
           <div id="ownerIdeasContainer"></div>
@@ -449,8 +416,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">جدول التصوير المعتمد ومواعيد العقارات</div>
-              <div class="card-sub">العقارات المحولة من التواصل إلى الجدولة ومواعيد وساعات التصوير</div>
+              <div class="card-title">قسم ينال — العقارات المجدولة للتصوير (الاثنين والأربعاء)</div>
+              <div class="card-sub">العقارات المحولة من سعد إلى ينال والمرتبة والمجدولة بالأوقات والمواعيد</div>
             </div>
           </div>
           <div id="ownerPhotoScheduleContainer"></div>
@@ -567,7 +534,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
-              <div class="card-sub">اضغط على الإجراء المطلوب لفتح مربع السبب واعتماد الإرسال فوراً</div>
+              <div class="card-sub">اضغط على الإجراء المطلوب أو احذف/تراجع عن الإنذار والخصم إذا تم إضافتهما عن طريق الخطأ</div>
             </div>
           </div>
           <div id="ownerEvaluationsContainer"></div>
@@ -714,6 +681,7 @@
 
     const db = firebase.database();
     const STORAGE_KEY = 'blan_house_system_v2';
+    const OWNER_SESSION_KEY = 'blan_house_owner_unlocked_v1';
     const OWNER_PASS = 'OWNER2026';
     const DB_PATH = STORAGE_KEY;
 
@@ -785,6 +753,7 @@
         photoSchedule: Array.isArray(rawData && rawData.photoSchedule) ? rawData.photoSchedule : [],
         evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData && rawData.ideas) ? rawData.ideas : [],
+        groupMessages: Array.isArray(rawData && rawData.groupMessages) ? rawData.groupMessages : [],
         goals: {
           weekly: Array.isArray(rawData && rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly : [],
           monthly: Array.isArray(rawData && rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly : [],
@@ -838,11 +807,32 @@
     }
 
     let state = loadState();
-    // حالة مربع الإجراء المفتوح لكل موظف: { roleKey, actionType }
     let activeComposer = { roleKey: '', actionType: '' };
     let selectedArchiveRole = '';
+    let activeReviewKey = '';
+
+    function isOwnerUnlocked() {
+      return localStorage.getItem(OWNER_SESSION_KEY) === 'true';
+    }
+
+    function openOwnerDashboardView(notify) {
+      document.getElementById('ownerAuthGate').style.display = 'none';
+      document.getElementById('ownerDashboardContent').style.display = 'block';
+      if (!document.getElementById('ownerReportDateFilter').value) {
+        document.getElementById('ownerReportDateFilter').value = getLocalDateStr();
+      }
+      if (!document.getElementById('ownerArchiveDateInput').value) {
+        document.getElementById('ownerArchiveDateInput').value = getLocalDateStr();
+      }
+      renderOwnerAll();
+      if (notify) showToast('تم فتح لوحة المالك');
+    }
 
     function initRealtimeSync() {
+      if (isOwnerUnlocked()) {
+        openOwnerDashboardView(false);
+      }
+
       db.ref(DB_PATH).on('value', (snapshot) => {
         if (snapshot.exists()) {
           state = normalizeState(snapshot.val());
@@ -871,24 +861,8 @@
         showToast('كلمة سر المالك غير صحيحة');
         return;
       }
-      document.getElementById('ownerAuthGate').style.display = 'none';
-      document.getElementById('ownerDashboardContent').style.display = 'block';
-      document.getElementById('ownerLockBtn').style.display = 'inline-flex';
-      if (!document.getElementById('ownerReportDateFilter').value) {
-        document.getElementById('ownerReportDateFilter').value = getLocalDateStr();
-      }
-      if (!document.getElementById('ownerArchiveDateInput').value) {
-        document.getElementById('ownerArchiveDateInput').value = getLocalDateStr();
-      }
-      renderOwnerAll();
-      showToast('تم فتح لوحة المالك');
-    }
-
-    function lockOwner() {
-      document.getElementById('ownerDashboardContent').style.display = 'none';
-      document.getElementById('ownerAuthGate').style.display = 'block';
-      document.getElementById('ownerLockBtn').style.display = 'none';
-      document.getElementById('ownerPassInput').value = '';
+      localStorage.setItem(OWNER_SESSION_KEY, 'true');
+      openOwnerDashboardView(true);
     }
 
     function switchOwnerTab(tabId, btn) {
@@ -904,23 +878,18 @@
       renderOwnerDailyOperations();
     }
 
+    function getActiveLoggedInStaffUsers() {
+      return (state.staffUsers || []).filter((u) => u.status === 'معتمد' && u.isLoggedIn === true);
+    }
+
     function renderOwnerAll() {
       state = loadState();
+      const activeStaff = getActiveLoggedInStaffUsers();
+
       document.getElementById('kpiProperties').textContent = (state.properties || []).length;
       document.getElementById('kpiWorkshops').textContent = (state.workshops || []).length;
-      document.getElementById('kpiStaff').textContent = (state.staffUsers || []).length;
+      document.getElementById('kpiStaff').textContent = activeStaff.length;
       document.getElementById('kpiDeals').textContent = (state.deals || []).length;
-
-      const banner = document.getElementById('ownerScheduleBanner');
-      if (banner) {
-        if (new Date().getDay() === 0) {
-          banner.className = 'badge badge-gold';
-          banner.textContent = 'اليوم الأحد: عطلة رسمية';
-        } else {
-          banner.className = 'badge badge-ok';
-          banner.textContent = 'الدوام: 10:00 ص - 9:00 م (الإثنين - السبت)';
-        }
-      }
 
       renderOwnerDailyOperations();
       renderOwnerGoals();
@@ -1071,9 +1040,30 @@
       const idea = (state.ideas || []).find((i) => i.id === ideaId);
       if (!idea) return;
       idea.starAwarded = !idea.starAwarded;
+
+      const matchedRole = CORE_ROLES.find((r) => (idea.author || '').includes(r.split(' ')[0]));
+      if (matchedRole) {
+        const ev = ensureStaffEval(matchedRole);
+        ev.logs = ev.logs || [];
+        if (idea.starAwarded) {
+          ev.goldStarsCycle = Number(ev.goldStarsCycle || 0) + 1;
+          ev.totalGoldStars = Number(ev.totalGoldStars || 0) + 1;
+          ev.logs.unshift({ date: getLocalDateStr(), type: 'نجمة ذهبية (فكرة) 🌟', reason: `فكرة مميزة: ${idea.title}` });
+          if (ev.goldStarsCycle >= 5) {
+            ev.goldStarsCycle = 0;
+            ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
+            ev.weekPointActive = true;
+            ev.goldUntilDate = getUpcomingSaturdayEndStr();
+          }
+        } else {
+          ev.totalGoldStars = Math.max(0, Number(ev.totalGoldStars || 0) - 1);
+          if (Number(ev.goldStarsCycle || 0) > 0) ev.goldStarsCycle = Number(ev.goldStarsCycle) - 1;
+        }
+      }
+
       saveState(state);
-      renderOwnerIdeas();
-      showToast(idea.starAwarded ? 'تم منح الفكرة نجمة ومشاركتها للجميع' : 'تم إلغاء النجمة عن الفكرة');
+      renderOwnerAll();
+      showToast(idea.starAwarded ? 'تم منح الفكرة نجمة ذهبية ومشاركتها للجميع' : 'تم إلغاء النجمة الذهبية عن الفكرة');
     }
 
     function ownerAwardIdeaWeekPoint(ideaId) {
@@ -1108,19 +1098,43 @@
       showToast(idea.weekPointAwarded ? 'تم منح الفكرة نقطة الأسبوع وسيظهر للجميع' : 'تم إلغاء نقطة الأسبوع عن الفكرة');
     }
 
+    function ownerBoostIdeaRating(ideaId, delta) {
+      const idea = (state.ideas || []).find((i) => i.id === ideaId);
+      if (!idea) return;
+      idea.ratingBonus = Number(((Number(idea.ratingBonus || 0) + delta)).toFixed(1));
+
+      const matchedRole = CORE_ROLES.find((r) => (idea.author || '').includes(r.split(' ')[0]));
+      if (matchedRole) {
+        const ev = ensureStaffEval(matchedRole);
+        ev.baseStars = Math.max(0, Math.min(5, Number((Number(ev.baseStars ?? 5) + delta).toFixed(1))));
+        ev.logs = ev.logs || [];
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: `زيادة تقييم الملف (+${delta} نجمة)`,
+          reason: `تقدير فكرة: ${idea.title}`
+        });
+      }
+
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تمت زيادة تقييم صاحب الفكرة بمقدار +${delta} نجمة`);
+    }
+
     function renderOwnerIdeas() {
       const box = document.getElementById('ownerIdeasContainer');
       if (!box) return;
       const list = state.ideas || [];
-      if (!list.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد أفكار مقدمة من الفريق حتى الآن.</div>';
+      const msgs = state.groupMessages || [];
+      if (!list.length && !msgs.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد أفكار أو مراسلات مقدمة من الفريق حتى الآن.</div>';
         return;
       }
 
-      box.innerHTML = list.map((item) => {
+      const ideasHtml = list.map((item) => {
         const badges = [];
-        if (item.starAwarded) badges.push('<span class="badge badge-gold">نجمة 🌟</span>');
+        if (item.starAwarded) badges.push('<span class="badge badge-gold">نجمة ذهبية 🌟</span>');
         if (item.weekPointAwarded) badges.push('<span class="badge badge-ok">نقطة الأسبوع 🏆</span>');
+        if (Number(item.ratingBonus || 0) > 0) badges.push(`<span class="badge badge-blue">+${Number(item.ratingBonus).toFixed(1)} تقييم</span>`);
         return `
           <div class="staff-card-box">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -1130,14 +1144,29 @@
                 <div class="card-sub">بواسطة: ${escapeHtml(item.author)} — ${escapeHtml(item.date)}</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-gold btn-sm" onclick="ownerAwardIdeaStar('${escapeAttr(item.id)}')">${item.starAwarded ? 'إلغاء النجمة' : 'منح نجمة'}</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAwardIdeaWeekPoint('${escapeAttr(item.id)}')">${item.weekPointAwarded ? 'إلغاء نقطة الأسبوع' : 'منح نقطة الأسبوع'}</button>
+                <button type="button" class="btn btn-gold btn-sm" onclick="ownerAwardIdeaStar('${escapeAttr(item.id)}')">${item.starAwarded ? 'إلغاء النجمة الذهبية' : 'نجمة ذهبية'}</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAwardIdeaWeekPoint('${escapeAttr(item.id)}')">${item.weekPointAwarded ? 'إلغاء نقطة الأسبوع' : 'نقطة الأسبوع'}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ownerBoostIdeaRating('${escapeAttr(item.id)}', 0.5)">+0.5 تقييم</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ownerBoostIdeaRating('${escapeAttr(item.id)}', 1.0)">+1.0 تقييم</button>
               </div>
             </div>
             <p style="font-size:13px; margin-top:8px;">${escapeHtml(item.desc)}</p>
           </div>
         `;
       }).join('');
+
+      const recentMsgsHtml = msgs.slice(0, 8).map((m) => `
+        <div class="sub-box" style="margin-bottom:8px;">
+          <strong>${escapeHtml(m.senderName || '')}</strong> — <span class="badge badge-ok">${escapeHtml(m.role || '')}</span>
+          <span class="card-sub" style="float:left;">${escapeHtml(m.time || '')}</span>
+          <div style="margin-top:6px; font-size:13px;">${escapeHtml(m.text || '')}</div>
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        ${ideasHtml}
+        ${msgs.length ? `<div class="sub-box" style="margin-top:12px;"><div style="font-weight:700; color:var(--forest); margin-bottom:8px;">آخر رسائل المحادثة الجماعية (${msgs.length})</div>${recentMsgsHtml}</div>` : ''}
+      `;
     }
 
     function ownerApproveStaffUser(id) {
@@ -1188,6 +1217,55 @@
       return '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
     }
 
+    function toggleTaskReviewPanel(key) {
+      activeReviewKey = activeReviewKey === key ? '' : key;
+      renderOwnerDailyOperations();
+    }
+
+    function ownerSaveTaskNoteAndStatus(reportId, itemIndex, decision) {
+      const rep = (state.dailyReports || []).find((r) => r.id === reportId);
+      if (!rep || !Array.isArray(rep.items) || !rep.items[itemIndex]) return;
+      const noteInput = document.getElementById(`taskNote_${reportId}_${itemIndex}`);
+      const noteText = noteInput ? noteInput.value.trim() : '';
+      rep.items[itemIndex].ownerNote = noteText;
+      if (decision === 'approve') {
+        rep.items[itemIndex].taskReviewStatus = 'موافق عليها';
+      } else if (decision === 'reject') {
+        rep.items[itemIndex].taskReviewStatus = 'مرفوضة - بانتظار الإنجاز';
+      } else if (noteText) {
+        rep.items[itemIndex].taskReviewStatus = rep.items[itemIndex].taskReviewStatus || 'ملاحظة مرسلة';
+      }
+      saveState(state);
+      renderOwnerDailyOperations();
+      showToast('تم حفظ ملاحظة المهمة وحالتها');
+    }
+
+    function ownerRejectWholeReport(reportId) {
+      const rep = (state.dailyReports || []).find((r) => r.id === reportId);
+      if (!rep) return;
+      rep.status = 'yellow';
+      rep.rejectedWholeDay = true;
+      rep.reviewedAt = new Date().toISOString();
+      (rep.items || []).forEach((it) => {
+        if (!it.taskReviewStatus || it.taskReviewStatus === 'موافق عليها') {
+          it.taskReviewStatus = 'مرفوضة - بانتظار التعديل';
+        }
+      });
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم رفض الجدول اليومي الكلي وإرجاعه للموظف لتعديله');
+    }
+
+    function ownerResendReportWithNotes(reportId) {
+      const rep = (state.dailyReports || []).find((r) => r.id === reportId);
+      if (!rep) return;
+      rep.status = 'blue';
+      rep.resentWithNotesAt = new Date().toISOString();
+      saveState(state);
+      renderOwnerAll();
+      showToast('تمت إعادة إرسال الجدول اليومي بالملاحظات قبل الاعتماد النهائي');
+    }
+
     function renderOwnerDailyOperations() {
       const box = document.getElementById('ownerDailySummaryContainer');
       if (!box) return;
@@ -1202,22 +1280,33 @@
       const reportsForDate = (state.dailyReports || []).filter((r) => r.date === selectedDate);
       const isToday = selectedDate === getLocalDateStr();
 
-      box.innerHTML = CORE_ROLES.map((roleLabel) => {
+      box.innerHTML = CORE_ROLES.map((roleLabel, rIdx) => {
         const rep = reportsForDate.find((r) => r.role === roleLabel);
         const ev = ensureStaffEval(roleLabel);
         const lateAlert = (!rep && isToday && isPastEndOfWorkDay())
           ? '<span class="badge badge-late">لم يُرسل بعد (تجاوز 9:00 م)</span>'
           : (!rep ? '<span class="badge badge-warn">لم يُرسل بعد</span>' : '');
 
+        const reviewKey = `${selectedDate}_${rIdx}`;
+        const isReviewOpen = activeReviewKey === reviewKey;
+
         let detailsHtml = '<div class="card-sub">لا يوجد ملخص مرسل لهذا التاريخ بعد.</div>';
         if (rep) {
           const items = Array.isArray(rep.items) ? rep.items : [];
-          const itemsList = items.map((it) => `
-            <li style="margin-bottom:4px;">
-              <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}
-              ${it.link ? ` — <span class="card-sub">رابط: ${escapeHtml(it.link)}</span>` : ''}
-            </li>
-          `).join('');
+          const itemsList = items.map((it) => {
+            const stBadge = it.taskReviewStatus === 'موافق عليها'
+              ? '<span class="badge badge-green">موافق عليها</span>'
+              : (String(it.taskReviewStatus || '').includes('مرفوضة')
+                ? '<span class="badge badge-late">مرفوضة — بانتظار الإنجاز</span>'
+                : '');
+            return `
+              <li style="margin-bottom:4px;">
+                <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)} ${stBadge}
+                ${it.link ? ` — <span class="card-sub">رابط: ${escapeHtml(it.link)}</span>` : ''}
+                ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest);">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
+              </li>
+            `;
+          }).join('');
 
           const extraBlocks = [];
           if (Array.isArray(rep.vipClients) && rep.vipClients.length) {
@@ -1230,9 +1319,40 @@
             extraBlocks.push(`<div style="margin-top:4px;"><strong>ملاحظة:</strong> ${escapeHtml(rep.note)}</div>`);
           }
 
+          const interactiveTasksReviewHtml = isReviewOpen
+            ? `
+              <div class="sub-box" style="margin-top:10px; background:#fffdf9;">
+                <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">تفاصيل المهام اليومية ومراجعة كل مهمة</div>
+                ${items.map((it, iIdx) => `
+                  <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                      <div><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</div>
+                      <div>${it.taskReviewStatus ? `<span class="badge badge-warn">${escapeHtml(it.taskReviewStatus)}</span>` : ''}</div>
+                    </div>
+                    <div class="field" style="margin-bottom:8px;">
+                      <label>ملاحظة تحت هذه المهمة</label>
+                      <input type="text" id="taskNote_${escapeAttr(rep.id)}_${iIdx}" value="${escapeAttr(it.ownerNote || '')}" placeholder="اكتب ملاحظتك حول هذه المهمة..." />
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'note')">حفظ الملاحظة</button>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'approve')">موافقة على المهمة</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'reject')">رفض المهمة</button>
+                    </div>
+                  </div>
+                `).join('')}
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--cream-line);">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="ownerApproveDailyReport('${escapeAttr(rep.id)}')">موافقة على المهام الكلية (أخضر)</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="ownerRejectWholeReport('${escapeAttr(rep.id)}')">رفض الجدول الكلي وإرجاعه</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="ownerResendReportWithNotes('${escapeAttr(rep.id)}')">إعادة إرسال الجدول اليومي قبل التأكيد</button>
+                </div>
+              </div>
+            `
+            : '';
+
           detailsHtml = `
             <ul style="padding-right:18px; margin-bottom:8px; font-size:13px;">${itemsList}</ul>
             <div style="font-size:12px;">${extraBlocks.join('')}</div>
+            ${interactiveTasksReviewHtml}
           `;
         }
 
@@ -1251,6 +1371,7 @@
                 ${lateAlert}
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${rep ? `<button type="button" class="btn btn-outline btn-sm" onclick="toggleTaskReviewPanel('${escapeAttr(reviewKey)}')">${isReviewOpen ? 'إغلاق المهام اليومية' : 'المهام اليومية والمراجعة'}</button>` : ''}
                 ${rep && workflowStatus !== 'green' ? `<button type="button" class="btn btn-primary btn-sm" onclick="ownerApproveDailyReport('${escapeAttr(rep.id)}')">اعتماد وموافقة (أخضر)</button>` : ''}
               </div>
             </div>
@@ -1264,10 +1385,16 @@
       const rep = (state.dailyReports || []).find((r) => r.id === reportId);
       if (!rep) return;
       rep.status = 'green';
+      rep.rejectedWholeDay = false;
       rep.approvedAt = new Date().toISOString();
+      (rep.items || []).forEach((it) => {
+        if (!it.taskReviewStatus || String(it.taskReviewStatus).includes('مرفوضة')) {
+          it.taskReviewStatus = 'موافق عليها';
+        }
+      });
       saveState(state);
       renderOwnerAll();
-      showToast('تم اعتماد الملخص باللون الأخضر وتهيئة تكرار اليوم التالي');
+      showToast('تم اعتماد الملخص باللون الأخضر ونقل المهام المعتمدة إلى المهام السابقة');
     }
 
     function renderOwnerPhotoSchedule() {
@@ -1278,31 +1405,54 @@
         box.innerHTML = '<div class="card-sub">لا توجد عقارات مجدولة للتصوير حالياً.</div>';
         return;
       }
-      box.innerHTML = `
+
+      const mondayItems = list.filter((it) => String(it.shootDay || '').includes('الاثنين') || String(it.shootDay || '').includes('الإثنين') || String(it.scheduledTime || '').includes('الاثنين') || String(it.scheduledTime || '').includes('الإثنين'));
+      const wednesdayItems = list.filter((it) => String(it.shootDay || '').includes('الأربعاء') || String(it.shootDay || '').includes('الاربعاء') || String(it.scheduledTime || '').includes('الأربعاء') || String(it.scheduledTime || '').includes('الاربعاء'));
+
+      const renderScheduleTable = (rows) => `
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>العقار / المالك</th>
-                <th>المواصفات / الموقع</th>
-                <th>يوم التصوير</th>
-                <th>الساعة المحددة</th>
-                <th>حالة الجدول</th>
+                <th>الترتيب / العارض</th>
+                <th>الأرقام والموقع والمواصفات</th>
+                <th>اليوم</th>
+                <th>الوقت / الساعة</th>
+                <th>الحالة</th>
               </tr>
             </thead>
             <tbody>
-              ${list.map((item) => `
+              ${rows.map((item, idx) => `
                 <tr>
-                  <td><strong>${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong>${item.ownerPhone ? `<br><span class="card-sub">${escapeHtml(item.ownerPhone)}</span>` : ''}</td>
-                  <td>${escapeHtml(item.locationOrLink || '')}<br><span class="card-sub">${escapeHtml(item.specs || '')}</span></td>
+                  <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong></td>
+                  <td>
+                    ${item.ownerPhone ? `<div>مالك: ${escapeHtml(item.ownerPhone)}</div>` : ''}
+                    ${item.guidePhone ? `<div>دليل: ${escapeHtml(item.guidePhone)}</div>` : ''}
+                    ${item.locationOrLink ? `<div>عنوان/لوكيشن: ${escapeHtml(item.locationOrLink)}</div>` : ''}
+                    ${item.specs ? `<div class="card-sub">${escapeHtml(item.specs)}</div>` : ''}
+                  </td>
                   <td>${escapeHtml(item.shootDay || 'الإثنين / الأربعاء')}</td>
-                  <td>${escapeHtml(item.scheduledTime || 'غير محددة بعد')}</td>
+                  <td><strong>${escapeHtml(item.scheduledTime || 'غير محددة بعد')}</strong></td>
                   <td><span class="badge badge-ok">${escapeHtml(item.status || 'مجدول')}</span></td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
+      `;
+
+      box.innerHTML = `
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">عقارات تصوير يوم الاثنين (${mondayItems.length})</div>
+            ${mondayItems.length ? mondayItems.map((m) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(m.ownerName || m.propertyTitle || 'عقار')}</strong> — ${escapeHtml(m.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الاثنين بعد.</div>'}
+          </div>
+          <div class="sub-box" style="margin-bottom:0;">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">عقارات تصوير يوم الأربعاء (${wednesdayItems.length})</div>
+            ${wednesdayItems.length ? wednesdayItems.map((w) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(w.ownerName || w.propertyTitle || 'عقار')}</strong> — ${escapeHtml(w.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الأربعاء بعد.</div>'}
+          </div>
+        </div>
+        ${renderScheduleTable(list)}
       `;
     }
 
@@ -1313,6 +1463,21 @@
         activeComposer = { roleKey, actionType };
       }
       renderOwnerEvaluations();
+    }
+
+    function ownerUndoWarningAndDeduction(roleLabel) {
+      const ev = ensureStaffEval(roleLabel);
+      ev.warning24h = null;
+      ev.deductionTotal = Math.max(0, Number(ev.deductionTotal || 0) - 100);
+      ev.logs = ev.logs || [];
+      ev.logs.unshift({
+        date: getLocalDateStr(),
+        type: 'تراجع / حذف الإنذار والخصم ($100 + 24 ساعة)',
+        reason: 'تم حذف الإنذار والخصم وإعادة الرصيد بواسطة المالك'
+      });
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف الإنذار والخصم والتراجع عنهما بنجاح');
     }
 
     function getComposerMeta(actionType) {
@@ -1372,6 +1537,7 @@
         const safeId = roleLabel.replace(/[^a-zA-Z0-9]/g, '_');
         const isRed = isWarning24hActive(ev);
         const isGold = !isRed && Boolean(ev.weekPointActive);
+        const hasDeductionOrWarning = isRed || Number(ev.deductionTotal || 0) > 0;
 
         const isOpenForRole = activeComposer.roleKey === safeId && activeComposer.actionType;
         const meta = isOpenForRole ? getComposerMeta(activeComposer.actionType) : null;
@@ -1398,6 +1564,7 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="openActionComposer('${safeId}', 'grant_week_point')">نقطة الأسبوع</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${safeId}', 'revoke_week_point')">إلغاء نقطة الأسبوع</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${safeId}', 'warning_24h_deduct')">إنذار وخصم</button>
+              ${hasDeductionOrWarning ? `<button type="button" class="btn btn-outline btn-sm" onclick="ownerUndoWarningAndDeduction('${escapeAttr(roleLabel)}')">حذف / تراجع عن الإنذار والخصم</button>` : ''}
               <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${safeId}', 'adjust_stars')">تعديل / نزول التقييم</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${safeId}', 'advice')">نصيحة إدارية</button>
             </div>
@@ -1591,7 +1758,7 @@
       html += ranked.map((item, idx) => {
         const isOpen = selectedArchiveRole === item.roleLabel;
         const warningsAndDeductions = (item.ev.logs || []).filter((l) =>
-          String(l.type || '').includes('إنذار') || String(l.type || '').includes('خصم') || String(l.type || '').includes('إلغاء')
+          String(l.type || '').includes('إنذار') || String(l.type || '').includes('خصم') || String(l.type || '').includes('إلغاء') || String(l.type || '').includes('تراجع')
         );
 
         const dateItemsHtml = item.dateReport && Array.isArray(item.dateReport.items)
@@ -1759,11 +1926,12 @@
 
     function renderOwnerStaff() {
       const tbody = document.getElementById('ownerStaffBody');
-      if (!state.staffUsers.length) {
-        tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون بعد.</td></tr>';
+      const activeStaff = getActiveLoggedInStaffUsers();
+      if (!activeStaff.length) {
+        tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون دخول حالياً.</td></tr>';
         return;
       }
-      tbody.innerHTML = state.staffUsers.map((u) => {
+      tbody.innerHTML = activeStaff.map((u) => {
         const st = u.status || 'بانتظار الموافقة';
         const badgeCls = st === 'معتمد' ? 'badge-ok' : 'badge-warn';
         return `
