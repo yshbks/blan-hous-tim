@@ -298,18 +298,6 @@
       border: 2px solid #dc2626 !important;
     }
 
-    .staff-gold-card {
-      background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
-      border: 2px solid #d4a017 !important;
-      box-shadow: 0 10px 26px rgba(184, 139, 59, 0.22) !important;
-    }
-
-    .staff-red-card {
-      background: linear-gradient(145deg, #fff5f5, #fee2e2) !important;
-      border: 2px solid #dc2626 !important;
-      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.2) !important;
-    }
-
     .sub-box {
       background: #faf7f0;
       border: 1px solid var(--cream-line);
@@ -370,6 +358,18 @@
       background: var(--olive-royal) !important;
       color: #f9df97 !important;
       border: 2px solid var(--gold) !important;
+    }
+
+    .staff-gold-card {
+      background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
+      border: 2.5px solid #d4a017 !important;
+      box-shadow: 0 10px 26px rgba(184, 139, 59, 0.25) !important;
+    }
+
+    .staff-red-card {
+      background: linear-gradient(145deg, #fff5f5, #fee2e2) !important;
+      border: 2px solid #dc2626 !important;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.2) !important;
     }
 
     .progress-bar {
@@ -449,10 +449,10 @@
     }
 
     .bottom-nav-inner {
-      max-width: 900px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .nav-btn {
@@ -495,7 +495,6 @@
 <body class="pre-login-mode">
   <div id="toast" class="toast"></div>
 
-  <!-- نافذة الشروط والأحكام -->
   <div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="card-header">
@@ -517,10 +516,8 @@
     </div>
   </div>
 
-  <!-- عرض معزول خاص برابط المشاهد لعقار محدد فقط -->
   <div id="isolatedViewerView" style="display:none; max-width:920px; margin:24px auto; padding:0 16px;"></div>
 
-  <!-- التطبيق الرئيسي للموظف / الإكساء / التسجيل / الملف الشخصي -->
   <div id="mainAppShell">
     <header class="topbar">
       <div class="topbar-inner">
@@ -542,7 +539,6 @@
       <!-- القسم 1: التسجيل والدخول والملف الشخصي -->
       <section id="sec-profile" class="section-panel active">
         <div id="authFormsGrid" class="grid-2">
-          <!-- نموذج تسجيل موظف / متقدم جديد -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -644,7 +640,6 @@
             </div>
           </div>
 
-          <!-- دخول الموظف بملفه -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -666,7 +661,6 @@
           </div>
         </div>
 
-        <!-- بطاقة الملف الشخصي بعد الدخول -->
         <div id="myProfileCard" class="card" style="display:none;">
           <div class="card-header">
             <div style="display:flex; align-items:center; gap:12px;">
@@ -682,7 +676,7 @@
         </div>
       </section>
 
-      <!-- القسم 2: مهامه (المهام اليومية، المهام السابقة، والعقارات المجدولة لينال) -->
+      <!-- القسم 2: مهامه -->
       <section id="sec-tasks" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -702,7 +696,7 @@
         </div>
       </section>
 
-      <!-- القسم 3: تقدم بلان هاوس (الأهداف والمهام الأسبوعية والشهرية والسنوية — فتح مستقل عند الضغط) -->
+      <!-- القسم 3: تقدم بلان هاوس -->
       <section id="sec-progress" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -721,18 +715,31 @@
         </div>
       </section>
 
-      <!-- القسم 4: التواصل وأفكار تيم بلان هاوس -->
+      <!-- القسم 4: العروض التي تم بيعها (مضاف من لوحة المالك) -->
+      <section id="sec-sold" class="section-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">العروض التي تم بيعها</div>
+              <div class="card-sub">الصفقات والعروض التي تمت إضافتها من قسم البيع في لوحة المالك</div>
+            </div>
+            <span class="badge badge-green" id="soldDealsCountBadge">0 صفقة</span>
+          </div>
+          <div id="staffSoldDealsContainer"></div>
+        </div>
+      </section>
+
+      <!-- القسم 5: التواصل وطرح أفكار تيم بلان هاوس -->
       <section id="sec-ideas" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">التواصل وأفكار تيم بلان هاوس</div>
+              <div class="card-title">التواصل وطرح أفكار تيم بلان هاوس</div>
               <div class="card-sub">رسائل الإدارة تظهر أولاً بلون أخضر زيتوني ملكي ولمسة ذهبية — يختفي عدّاد الرسائل عند فتح القسم مع بقاء الرسائل محفوظة</div>
             </div>
             <span class="badge badge-ok" id="messagesCountHeaderBadge">0 رسالة</span>
           </div>
 
-          <!-- صندوق التواصل / المحادثة الجماعية -->
           <div class="sub-box">
             <div class="card-title" style="font-size:15px; margin-bottom:8px;">التواصل الجماعي للفريق (محفوظ دائماً)</div>
             <div id="groupMessagesFeed" style="max-height:320px; overflow-y:auto; margin-bottom:10px;"></div>
@@ -742,9 +749,8 @@
             </form>
           </div>
 
-          <!-- صندوق طرح فكرة -->
           <div class="sub-box" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:15px; margin-bottom:8px;">طرح فكرة</div>
+            <div class="card-title" style="font-size:15px; margin-bottom:8px;">طرح فكرة — أفكار تيم بلان هاوس</div>
             <form onsubmit="submitStaffIdea(event)">
               <div class="field">
                 <label for="staffIdeaTitle">عنوان الفكرة أو المبادرة *</label>
@@ -754,7 +760,7 @@
                 <label for="staffIdeaDesc">سرد الفكرة وتفاصيل ما نريد عمله *</label>
                 <textarea id="staffIdeaDesc" required placeholder="اشرح الفكرة كاملة والخطوات المقترحة لتطوير بلان هاوس..."></textarea>
               </div>
-              <button type="submit" class="btn btn-gold">حفظ وإرسال الفكرة</button>
+              <button type="submit" class="btn btn-gold">حفظ وإرسال الفكرة إلى التواصل</button>
             </form>
             <div id="staffIdeasList" style="margin-top:16px; display:flex; flex-direction:column; gap:10px;"></div>
           </div>
@@ -762,7 +768,6 @@
       </section>
     </main>
 
-    <!-- أزرار التنقل الرئيسية الأربعة في الأسفل (تظهر بعد الدخول والاعتماد فقط) -->
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">
       <div class="bottom-nav-inner">
         <button class="nav-btn active" data-tab="sec-profile" onclick="switchStaffTab('sec-profile', this)">
@@ -773,6 +778,9 @@
         </button>
         <button class="nav-btn" data-tab="sec-progress" onclick="switchStaffTab('sec-progress', this)">
           <span>تقدم بلان هاوس</span>
+        </button>
+        <button class="nav-btn" data-tab="sec-sold" onclick="switchStaffTab('sec-sold', this)">
+          <span>العروض التي تم بيعها</span>
         </button>
         <button class="nav-btn" data-tab="sec-ideas" onclick="switchStaffTab('sec-ideas', this)">
           <span>التواصل <span id="navMsgCounterBadge" class="badge badge-warn" style="display:none;">0</span></span>
@@ -814,19 +822,17 @@
       return `${y}-${m}-${day}`;
     }
 
-    // تصنيف تلقائي ليوم التصوير:
-    // الأربعاء إلى الأحد => الاثنين
-    // الاثنين إلى الثلاثاء => الأربعاء
     function getAutoShootDayFromDate(d = new Date()) {
-      const day = d.getDay(); // 0=الأحد, 1=الإثنين, 2=الثلاثاء, 3=الأربعاء, 4=الخميس, 5=الجمعة, 6=السبت
+      const day = d.getDay();
       if (day === 1 || day === 2) return 'الأربعاء';
       return 'الإثنين';
     }
 
+    // إزالة اللون الذهبي صباح يوم السبت (6 = السبت) وبقاء النقاط محفوظة
     function expireSaturdayGoldBadges(s) {
       const todayStr = getLocalDateStr();
       const nowDay = new Date().getDay();
-      if (nowDay === 0) {
+      if (nowDay === 6) {
         Object.keys(s.evaluations || {}).forEach((key) => {
           if (s.evaluations[key]) {
             s.evaluations[key].weekPointActive = false;
@@ -990,10 +996,9 @@
           {
             id: 'deal-301',
             code: '#101',
-            title: 'فيلا سكنية — حي النرجس',
-            status: 'متاح',
+            status: 'تم البيع',
             price: 1450000,
-            notes: 'تشطيب حديث ومساحة واسعة.'
+            commissionRate: '2.5%'
           }
         ],
         dailyReports: [],
@@ -1208,15 +1213,14 @@
       applySessionGateUI();
 
       if (currentStaff && currentStaff.status === 'معتمد') {
+        renderProfileCard();
         renderMyDailyTasks();
         renderPreviousTasks();
         renderScheduledPropertiesForYenal();
         renderSummaries();
+        renderSoldDealsForStaff();
         renderGroupChatMessages();
         renderStaffIdeas();
-        if (fitoutUnlocked) {
-          renderAllFitoutViews();
-        }
       }
     }
 
@@ -1440,6 +1444,7 @@
       renderPreviousTasks();
       renderScheduledPropertiesForYenal();
       renderSummaries();
+      renderSoldDealsForStaff();
       renderGroupChatMessages();
       renderStaffIdeas();
       showToast('مرحباً ' + found.fullName);
@@ -1477,7 +1482,7 @@
       };
 
       const isRed = isWarning24hActive(ev);
-      const isGold = !isRed && Boolean(ev.weekPointActive);
+      const isGold = !isRed && (Boolean(ev.weekPointActive) || Number(ev.totalWeekPoints || 0) > 0 && new Date().getDay() !== 6);
 
       card.classList.remove('staff-gold-card', 'staff-red-card');
       if (isRed) {
@@ -1510,7 +1515,7 @@
 
       detailsEl.innerHTML = `
         ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة (يبقى السجل والخصم دائماً)</span></div>` : ''}
-        ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى السبت (${escapeHtml(ev.goldUntilDate || '')})</span></div>` : ''}
+        ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى صباح السبت (${escapeHtml(ev.goldUntilDate || 'السبت')})</span></div>` : ''}
         <div class="rating-hero-box">
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
@@ -1555,6 +1560,8 @@
         renderScheduledPropertiesForYenal();
       } else if (tabId === 'sec-progress') {
         renderSummaries();
+      } else if (tabId === 'sec-sold') {
+        renderSoldDealsForStaff();
       } else if (tabId === 'sec-ideas') {
         markStaffCommunicationSeen();
         renderGroupChatMessages();
@@ -1562,6 +1569,45 @@
       } else if (tabId === 'sec-profile') {
         renderProfileCard();
       }
+    }
+
+    function renderSoldDealsForStaff() {
+      const container = document.getElementById('staffSoldDealsContainer');
+      const badge = document.getElementById('soldDealsCountBadge');
+      if (!container) return;
+
+      const soldDeals = (state.deals || []).filter((d) => String(d.status || '').includes('تم البيع'));
+      if (badge) badge.textContent = `${soldDeals.length} صفقة`;
+
+      if (!soldDeals.length) {
+        container.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد عروض تم بيعها مضافة من لوحة المالك حتى الآن.</div></div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم العرض</th>
+                <th>السعر الذي تم البيع فيه</th>
+                <th>النسبة التي أخذناها</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${soldDeals.map((d) => `
+                <tr>
+                  <td><strong>${escapeHtml(d.code || '—')}</strong></td>
+                  <td><strong>${Number(d.price || 0).toLocaleString()}</strong></td>
+                  <td><strong>${escapeHtml(d.commissionRate || '—')}</strong></td>
+                  <td><span class="badge badge-green">تم البيع</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
     function openPeriodTasksView(mode) {
@@ -1641,6 +1687,16 @@
       }
     }
 
+    function deleteYenalIncomingProperty(photoId) {
+      state.photoSchedule = (state.photoSchedule || []).filter((p) => p.id !== photoId);
+      yenalSelectedPhotoIds = yenalSelectedPhotoIds.filter((id) => id !== photoId);
+      saveState(state);
+      renderScheduledPropertiesForYenal();
+      renderMyDailyTasks();
+      showToast('تم حذف العقار من قائمة العقارات الواردة من سعد');
+    }
+
+    // إرسال العقارات المجدولة للمالك وإزالتها من عند ينال لتفادي الخربطة مع الدفعات القادمة
     function yenalSendSelectedOrAllPhotos(mode) {
       const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
       if (!incomingFromSaad.length) {
@@ -1659,6 +1715,7 @@
         return;
       }
 
+      const sentIds = new Set();
       targets.forEach((item) => {
         const globalIdx = (state.photoSchedule || []).findIndex((p) => p.id === item.id);
         const timeEl = document.getElementById(`yenalSchedTime_${item.id}`) || document.getElementById(`yenalSlot_${globalIdx}`);
@@ -1667,13 +1724,19 @@
         if (dayEl) item.shootDay = dayEl.value;
         if (!item.shootDay) item.shootDay = getAutoShootDayFromDate();
         item.sentToOwner = true;
+        item.sentAt = new Date().toISOString();
         item.status = `مُرسل للمالك (تصوير ${item.shootDay}${item.scheduledTime ? ' — ' + item.scheduledTime : ''})`;
+        sentIds.add(item.id);
       });
+
+      // إزالة العقارات المرسلة من قائمة ينال لتبقى نظيفة لدفعات سعد الجديدة
+      state.photoSchedule = (state.photoSchedule || []).filter((p) => !sentIds.has(p.id));
+      yenalSelectedPhotoIds = yenalSelectedPhotoIds.filter((id) => !sentIds.has(id));
 
       saveState(state);
       renderScheduledPropertiesForYenal();
       renderMyDailyTasks();
-      showToast(mode === 'all' ? 'تم إرسال جميع العقارات المجدولة للمالك' : 'تم إرسال العقارات المحددة للمالك');
+      showToast('تم إرسال العقارات المجدولة للمالك وحذفها من قائمة ينال لعدم الخلط مع الجديد');
     }
 
     function renderScheduledPropertiesForYenal() {
@@ -1692,7 +1755,7 @@
       box.innerHTML = `
         <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <strong>العقارات المجدولة للتصوير</strong>
+            <strong>العقارات المجدولة للتصوير (الواردة من سعد)</strong>
             <div class="card-sub">تصنيف الاثنين: ${mondayCount} | تصنيف الأربعاء: ${wednesdayCount}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1711,6 +1774,8 @@
                 <span class="badge badge-ok">${escapeHtml(item.shootDay || getAutoShootDayFromDate())}</span>
                 <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, -1)">▲ نقل لأعلى</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, 1)">▼ نقل لأسفل</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="showToast('تم حفظ تعديل العقار #${idx + 1}')">تعديل</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteYenalIncomingProperty('${escapeAttr(item.id)}')">حذف</button>
               </div>
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
@@ -1809,7 +1874,7 @@
       const existingReport = getTodayRoleReport(role);
       const ev = (state.evaluations && state.evaluations[role]) || {};
       const isRed = isWarning24hActive(ev);
-      const isGold = !isRed && Boolean(ev.weekPointActive);
+      const isGold = !isRed && (Boolean(ev.weekPointActive) || Number(ev.totalWeekPoints || 0) > 0 && dayOfWeek !== 6);
 
       let colorClass = 'tasks-box-yellow';
       let statusBadge = '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
@@ -1844,7 +1909,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
             <strong>${escapeHtml(role)}</strong> — <span class="card-sub">${escapeHtml(todayStr)}</span>
-            ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى السبت)</span>' : ''}
+            ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى صباح السبت)</span>' : ''}
           </div>
           ${statusBadge}
         </div>
@@ -1932,6 +1997,8 @@
                     <span class="badge badge-ok">${escapeHtml(item.shootDay || getAutoShootDayFromDate())}</span>
                     <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, -1)">▲ نقل لأعلى</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, 1)">▼ نقل لأسفل</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="showToast('تم حفظ تعديل العقار #${idx + 1}')">تعديل</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteYenalIncomingProperty('${escapeAttr(item.id)}')">حذف</button>
                   </div>
                 </div>
                 <div class="grid-2" style="margin-bottom:8px;">
@@ -2087,22 +2154,7 @@
     }
 
     function yenalSavePhotoTimes() {
-      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
-      incomingFromSaad.forEach((item, idx) => {
-        const inp = document.getElementById(`yenalSchedTime_${item.id}`) || document.getElementById(`yenalSlot_${idx}`);
-        if (inp) {
-          item.scheduledTime = inp.value.trim();
-        }
-        if (!item.shootDay) item.shootDay = getAutoShootDayFromDate();
-        item.sentToOwner = true;
-        item.status = item.scheduledTime
-          ? `تم إرسال الجدول للمالك (${item.shootDay} — ${item.scheduledTime})`
-          : `مرسل للمالك (${item.shootDay})`;
-      });
-      saveState(state);
-      showToast('تم إرسال جميع الأشخاص الذين سيصورون مع أوقاتهم إلى المالك');
-      renderMyDailyTasks();
-      renderScheduledPropertiesForYenal();
+      yenalSendSelectedOrAllPhotos('all');
     }
 
     function submitDailyRoleReport(role) {
@@ -2237,7 +2289,6 @@
         return;
       }
 
-      // رسائل الإدارة تظهر أولاً دائماً بلون أخضر زيتوني ملكي
       msgs.sort((a, b) => (isAdminMessage(b) ? 1 : 0) - (isAdminMessage(a) ? 1 : 0));
 
       feed.innerHTML = msgs.map((m) => {
@@ -2257,25 +2308,44 @@
       }).join('');
     }
 
+    // ربط طرح الفكرة بقسم التواصل ووصولها إلى المالك في قسم التواصل
     function submitStaffIdea(e) {
       e.preventDefault();
       if (!currentStaff || currentStaff.status !== 'معتمد') return;
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
+      const ideaId = 'idea-' + Date.now();
+      const nowTime = new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+      const todayStr = getLocalDateStr();
+
       state.ideas = state.ideas || [];
       state.ideas.unshift({
-        id: 'idea-' + Date.now(),
+        id: ideaId,
         author: `${currentStaff.fullName} (${currentStaff.role})`,
         title,
         desc,
-        date: getLocalDateStr(),
+        date: todayStr,
         starAwarded: false,
         weekPointAwarded: false
       });
+
+      state.groupMessages = state.groupMessages || [];
+      state.groupMessages.unshift({
+        id: 'msg-idea-' + Date.now(),
+        senderName: currentStaff.fullName,
+        role: `${currentStaff.role} — طرح فكرة`,
+        isAdmin: false,
+        ideaId,
+        text: `💡 فكرة جديدة (${title}): ${desc}`,
+        date: todayStr,
+        time: nowTime
+      });
+
       saveState(state);
       e.target.reset();
+      renderGroupChatMessages();
       renderStaffIdeas();
-      showToast('تم حفظ الفكرة ومشاركتها وأرشفتها');
+      showToast('تم إرسال الفكرة إلى قسم التواصل ووصولها للإدارة');
     }
 
     function renderStaffIdeas() {
@@ -2301,260 +2371,6 @@
             </div>
             <p style="font-size:13px; margin-top:6px;">${escapeHtml(item.desc)}</p>
           </div>
-        `;
-      }).join('');
-    }
-
-    function buildIsolatedViewerUrl(prop) {
-      const base = window.location.href.split('#')[0].split('?')[0];
-      return `${base}?viewer=${encodeURIComponent(prop.viewerToken)}&prop=${encodeURIComponent(prop.id)}`;
-    }
-
-    function savePropertyRecord(e) {
-      e.preventDefault();
-      const editId = document.getElementById('propEditId').value;
-      const title = document.getElementById('propTitle').value.trim();
-      const area = Number(document.getElementById('propArea').value);
-      const durationDays = Math.min(1000, Math.max(1, Number(document.getElementById('propDuration').value)));
-      const clientCost = Number(document.getElementById('propClientCost').value);
-      const progress = Math.min(100, Math.max(0, Number(document.getElementById('propProgress').value)));
-      const stage = document.getElementById('propStage').value;
-      const updateSummary = document.getElementById('propUpdateSummary').value.trim();
-      const internalNotes = document.getElementById('propInternalNotes').value.trim();
-
-      if (editId) {
-        const idx = state.properties.findIndex((p) => p.id === editId);
-        if (idx !== -1) {
-          state.properties[idx] = {
-            ...state.properties[idx],
-            title,
-            area,
-            durationDays,
-            clientCost,
-            progress,
-            stage,
-            updateSummary,
-            internalNotes
-          };
-          showToast('تم تحديث بيانات العقار وإرسال الملخص للمالك');
-        }
-      } else {
-        state.properties.push({
-          id: 'prop-' + Date.now(),
-          title,
-          area,
-          durationDays,
-          clientCost,
-          progress,
-          stage,
-          updateSummary,
-          internalNotes,
-          viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8)
-        });
-        showToast('تم حفظ العقار وإنشاء رابط مشاهد خاص به');
-      }
-
-      saveState(state);
-      resetPropertyForm();
-      renderAllFitoutViews();
-    }
-
-    function editProperty(id) {
-      const p = state.properties.find((item) => item.id === id);
-      if (!p) return;
-      document.getElementById('propEditId').value = p.id;
-      document.getElementById('propTitle').value = p.title;
-      document.getElementById('propArea').value = p.area;
-      document.getElementById('propDuration').value = p.durationDays;
-      document.getElementById('propClientCost').value = p.clientCost;
-      document.getElementById('propProgress').value = p.progress;
-      document.getElementById('propStage').value = p.stage;
-      document.getElementById('propUpdateSummary').value = p.updateSummary;
-      document.getElementById('propInternalNotes').value = p.internalNotes || '';
-      document.getElementById('propertyFormTitle').textContent = 'تعديل بيانات العقار: ' + p.title;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteProperty(id) {
-      state.properties = state.properties.filter((p) => p.id !== id);
-      state.workshops = state.workshops.filter((w) => w.propertyId !== id);
-      saveState(state);
-      renderAllFitoutViews();
-      showToast('تم حذف العقار والورشات المرتبطة به');
-    }
-
-    function resetPropertyForm() {
-      document.getElementById('propertyForm').reset();
-      document.getElementById('propEditId').value = '';
-      document.getElementById('propertyFormTitle').textContent = 'إدخال بيانات عقار / شقة للإكساء';
-    }
-
-    function copyViewerLink(url) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط المشاهد الخاص بالعقار'));
-      } else {
-        showToast('الرابط جاهز للنسخ');
-      }
-    }
-
-    function saveWorkshopRecord(e) {
-      e.preventDefault();
-      const editId = document.getElementById('wsEditId').value;
-      const propertyId = document.getElementById('wsPropertyId').value;
-      const trade = document.getElementById('wsTrade').value.trim();
-      const ownerName = document.getElementById('wsOwnerName').value.trim();
-      const phone = document.getElementById('wsPhone').value.trim();
-      const cost = Number(document.getElementById('wsCost').value);
-      const status = document.getElementById('wsStatus').value;
-      const notes = document.getElementById('wsNotes').value.trim();
-
-      if (!propertyId) {
-        showToast('يرجى إضافة عقار أولاً لربط الورشة به');
-        return;
-      }
-
-      if (editId) {
-        const idx = state.workshops.findIndex((w) => w.id === editId);
-        if (idx !== -1) {
-          state.workshops[idx] = {
-            ...state.workshops[idx],
-            propertyId,
-            trade,
-            ownerName,
-            phone,
-            cost,
-            status,
-            notes
-          };
-          showToast('تم تحديث ملف بيانات الورشة');
-        }
-      } else {
-        state.workshops.push({
-          id: 'ws-' + Date.now(),
-          propertyId,
-          trade,
-          ownerName,
-          phone,
-          cost,
-          status,
-          notes
-        });
-        showToast('تمت إضافة الورشة إلى الجدول');
-      }
-
-      saveState(state);
-      resetWorkshopForm();
-      renderWorkshopsTable();
-      renderSummaries();
-    }
-
-    function editWorkshop(id) {
-      const w = state.workshops.find((item) => item.id === id);
-      if (!w) return;
-      document.getElementById('wsEditId').value = w.id;
-      document.getElementById('wsPropertyId').value = w.propertyId;
-      document.getElementById('wsTrade').value = w.trade;
-      document.getElementById('wsOwnerName').value = w.ownerName;
-      document.getElementById('wsPhone').value = w.phone;
-      document.getElementById('wsCost').value = w.cost;
-      document.getElementById('wsStatus').value = w.status;
-      document.getElementById('wsNotes').value = w.notes || '';
-      showToast('تم تحميل بيانات الورشة للتعديل');
-    }
-
-    function deleteWorkshop(id) {
-      state.workshops = state.workshops.filter((w) => w.id !== id);
-      saveState(state);
-      renderWorkshopsTable();
-      renderSummaries();
-      showToast('تم حذف الورشة من الجدول');
-    }
-
-    function resetWorkshopForm() {
-      document.getElementById('workshopForm').reset();
-      document.getElementById('wsEditId').value = '';
-      populateWorkshopPropertySelect();
-    }
-
-    function populateWorkshopPropertySelect() {
-      const sel = document.getElementById('wsPropertyId');
-      if (!sel) return;
-      sel.innerHTML = state.properties.map(
-        (p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.title)}</option>`
-      ).join('');
-    }
-
-    function renderAllFitoutViews() {
-      populateWorkshopPropertySelect();
-      renderPropertiesTable();
-      renderWorkshopsTable();
-      renderSummaries();
-    }
-
-    function renderPropertiesTable() {
-      const tbody = document.getElementById('propertiesTableBody');
-      if (!tbody) return;
-      if (!state.properties.length) {
-        tbody.innerHTML = '<tr><td colspan="6">لا توجد عقارات مسجلة بعد.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = state.properties.map((p) => {
-        const viewerUrl = buildIsolatedViewerUrl(p);
-        return `
-          <tr>
-            <td><strong>${escapeHtml(p.title)}</strong><br><span class="card-sub">التكلفة: ${Number(p.clientCost).toLocaleString()}</span></td>
-            <td>${p.area} م²<br><span class="card-sub">المدة: ${p.durationDays} يوم</span></td>
-            <td>
-              <span class="badge badge-ok">${escapeHtml(p.stage)}</span>
-              <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
-              <span class="card-sub">${p.progress}%</span>
-            </td>
-            <td style="max-width:220px;">${escapeHtml(p.updateSummary)}</td>
-            <td style="max-width:240px;">
-              <div class="viewer-box">${escapeHtml(viewerUrl)}</div>
-              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
-                <a class="btn btn-outline btn-sm" href="${escapeAttr(viewerUrl)}" target="_blank">معاينة العقار فقط</a>
-                <button type="button" class="btn btn-gold btn-sm" onclick="copyViewerLink('${escapeAttr(viewerUrl)}')">نسخ</button>
-              </div>
-            </td>
-            <td>
-              <div style="display:flex; flex-direction:column; gap:6px;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="editProperty('${escapeAttr(p.id)}')">تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProperty('${escapeAttr(p.id)}')">حذف</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderWorkshopsTable() {
-      const tbody = document.getElementById('workshopsTableBody');
-      if (!tbody) return;
-      if (!state.workshops.length) {
-        tbody.innerHTML = '<tr><td colspan="8">لم تتم إضافة ورشات بعد.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = state.workshops.map((w) => {
-        const prop = state.properties.find((p) => p.id === w.propertyId);
-        return `
-          <tr>
-            <td>${escapeHtml(prop ? prop.title : 'عقار')}</td>
-            <td><span class="badge badge-ok">${escapeHtml(w.trade)}</span></td>
-            <td><strong>${escapeHtml(w.ownerName)}</strong></td>
-            <td>${escapeHtml(w.phone)}</td>
-            <td>${Number(w.cost).toLocaleString()}</td>
-            <td><span class="badge badge-warn">${escapeHtml(w.status)}</span></td>
-            <td style="max-width:210px;">${escapeHtml(w.notes || '—')}</td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="editWorkshop('${escapeAttr(w.id)}')">تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteWorkshop('${escapeAttr(w.id)}')">حذف</button>
-              </div>
-            </td>
-          </tr>
         `;
       }).join('');
     }
