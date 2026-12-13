@@ -9,6 +9,8 @@
       --forest: #163828;
       --forest-dark: #0f271c;
       --forest-soft: #23533d;
+      --olive-royal: #4a5d23;
+      --olive-bg: #eef2e2;
       --cream: #f7f3ea;
       --cream-card: #fffdf9;
       --cream-line: #e3dac8;
@@ -102,6 +104,24 @@
       font-family: inherit;
     }
 
+    .owner-note-input {
+      font-size: 15px !important;
+      font-weight: 600;
+      padding: 11px 14px !important;
+    }
+
+    .vip-task-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--forest-dark);
+    }
+
+    .seller-large-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
     textarea { min-height: 76px; resize: vertical; }
 
     .btn {
@@ -166,6 +186,7 @@
     .badge-green { background: #dff5ea; color: #166534; border: 1px solid #86efac; }
     .badge-gold { background: #fef0c7; color: #92400e; border: 1px solid #d4a017; }
     .badge-late { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-royal { background: var(--olive-bg); color: var(--olive-royal); border: 1px solid var(--gold); }
 
     .staff-gold-card {
       background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
@@ -193,6 +214,18 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .admin-royal-msg {
+      background: linear-gradient(145deg, #f3f6e8, #e6edd2) !important;
+      border: 2px solid var(--olive-royal) !important;
+      box-shadow: 0 8px 20px rgba(74, 93, 35, 0.16) !important;
+    }
+
+    .admin-royal-avatar {
+      background: var(--olive-royal) !important;
+      color: #f9df97 !important;
+      border: 2px solid var(--gold) !important;
     }
 
     .task-strip-green {
@@ -289,10 +322,10 @@
     }
 
     .bottom-nav-inner {
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .nav-btn {
@@ -306,12 +339,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      position: relative;
     }
 
     .nav-btn.active {
       color: var(--forest);
       background: rgba(22, 56, 40, 0.08);
       border-top: 3px solid var(--forest);
+    }
+
+    .unread-pill {
+      display: inline-block;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-top: 2px;
     }
   </style>
 </head>
@@ -367,7 +412,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">متابعة المهام اليومية واعتمادها (أصفر ⬅️ أزرق ⬅️ أخضر)</div>
-              <div class="card-sub">الدوام الرسمي: الإثنين – السبت من 10:00 صباحاً حتى 9:00 مساءً | يوم الأحد: عطلة رسمية</div>
+              <div class="card-sub">الدوام الرسمي: الإثنين – السبت من 10:00 صباحاً حتى 9:00 مساءً | يوم الأحد: عطلة رسمية (الإرسال اختياري ولا يُسجَّل تأخير)</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <input id="ownerReportDateFilter" type="date" onchange="renderOwnerDailyOperations()" style="width:auto; padding:6px 10px; font-size:12px;" />
@@ -377,12 +422,12 @@
           <div id="ownerDailySummaryContainer"></div>
         </div>
 
-        <!-- المهام والأهداف الأسبوعية والشهرية والسنوية (بوكسات فارغة + أولوية + ألوان + مخطط ونتيجة/سكور) -->
+        <!-- المهام والأهداف الأسبوعية والشهرية والسنوية (بوكسات فارغة + زر حفظ لكل مهمة + أولوية + نسبة + ألوان + مخطط ونتيجة/سكور) -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">المهام والأهداف الأسبوعية والشهرية والسنوية (سكور ومخططات الإنجاز)</div>
-              <div class="card-sub">أضف المهام في أشرطة متسلسلة (+100 مهمة)، وحدد الأهمية (مهمة جداً / مهمة / عادية) والحالة (تمت أخضر / جاري العمل عليها أصفر / ما تمت أحمر)</div>
+              <div class="card-title">مخطط المهام الأسبوعية والشهرية والسنوية (سكور ومخططات الإنجاز)</div>
+              <div class="card-sub">أضف المهام وثبّتها بزر (حفظ) لكل مهمة، وحدد الأهمية (مهمة جداً / مهمة / عادية)، والحالة (تمت / جاري العمل عليها / ما تمت)، ونسبة الإنجاز (25% / 50% / 75% / 100%)</div>
             </div>
           </div>
 
@@ -521,7 +566,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
-              <div class="card-sub">اضغط على الإجراء المطلوب أو احذف/تراجع عن الإنذار والخصم إذا تم إضافتهما عن طريق الخطأ</div>
+              <div class="card-sub">القرارات والنجوم ونقاط الأسبوع والتقييم والخصومات تبقى دائمة حتى تزيلها يدوياً، بينما ألوان البروفايل تتبع مدتها (24 ساعة للأحمر ونهاية الأسبوع للذهبي)</div>
             </div>
           </div>
           <div id="ownerEvaluationsContainer"></div>
@@ -636,6 +681,29 @@
           <textarea id="jsonDumpArea" style="margin-top:14px; min-height:150px;" placeholder="ستظهر هنا نسخة البيانات عند التصدير..."></textarea>
         </div>
       </section>
+
+      <!-- تبويب 5: التواصل -->
+      <section id="tab-communication" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">التواصل</div>
+              <div class="card-sub">رسائل الإدارة تظهر أولاً بلون أخضر زيتوني ملكي ولمسة ذهبية — عند فتح القسم يختفي عدّاد الرسائل الجديدة مع بقاء الرسائل محفوظة</div>
+            </div>
+            <span class="badge badge-royal">إبراهيم حويش — المالك</span>
+          </div>
+
+          <form onsubmit="ownerSendCommunicationMessage(event)" style="margin-bottom:18px;">
+            <div class="field">
+              <label for="ownerCommInput">رسالة إدارية من إبراهيم حويش (المالك)</label>
+              <textarea id="ownerCommInput" required placeholder="اكتب رسالتك أو توجيهك للفريق ليظهر بلون مميز في الأعلى..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">إرسال رسالة الإدارة</button>
+          </form>
+
+          <div id="ownerCommunicationList"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -645,6 +713,10 @@
       <button class="nav-btn" onclick="switchOwnerTab('tab-staff', this)">الموظفون والتقييم</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-deals', this)">البيع والشراء</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-system', this)">البيانات</button>
+      <button class="nav-btn" id="navCommBtn" onclick="switchOwnerTab('tab-communication', this)">
+        <span>التواصل</span>
+        <span id="ownerCommBadge" class="unread-pill" style="display:none;">0</span>
+      </button>
     </div>
   </nav>
 
@@ -669,7 +741,9 @@
     const db = firebase.database();
     const STORAGE_KEY = 'blan_house_system_v2';
     const OWNER_SESSION_KEY = 'blan_house_owner_unlocked_v1';
+    const OWNER_COMM_SEEN_KEY = 'blan_house_owner_comm_seen_count_v1';
     const OWNER_PASS = 'OWNER2026';
+    const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
     const WORK_START_HOUR = 10; // 10:00 صباحاً
@@ -708,6 +782,7 @@
       return new Date().getHours() >= WORK_END_HOUR;
     }
 
+    // إنهاء لون البروفايل الذهبي بعد انتهاء الأسبوع (السبت) مع إبقاء النقاط والنجوم دائمة في السجل
     function expireSaturdayGoldBadges(s) {
       const todayStr = getLocalDateStr();
       const nowDay = new Date().getDay();
@@ -736,12 +811,17 @@
         ? item.status
         : (item.status === 'تم' ? 'تمت' : (item.status === 'لم يتم' ? 'ما تمت' : 'جاري العمل عليها'));
       const priority = ['مهمة جداً', 'مهمة', 'عادية'].includes(item.priority) ? item.priority : 'عادية';
+      const pct = [0, 25, 50, 75, 100].includes(Number(item.completionPct))
+        ? Number(item.completionPct)
+        : (status === 'تمت' ? 100 : (status === 'جاري العمل عليها' ? 50 : 0));
       return {
         id: item.id || ('task-' + Math.random().toString(36).slice(2, 9)),
         title: String(item.title || ''),
         status,
         priority,
+        completionPct: pct,
         progressNote: String(item.progressNote || ''),
+        saved: item.saved !== false,
         updatedAt: item.updatedAt || getLocalDateStr()
       };
     }
@@ -757,13 +837,36 @@
         evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData && rawData.ideas) ? rawData.ideas : [],
         groupMessages: Array.isArray(rawData && rawData.groupMessages) ? rawData.groupMessages : [],
+        deletedIds: (rawData && typeof rawData.deletedIds === 'object' && !Array.isArray(rawData.deletedIds)) ? rawData.deletedIds : {
+          properties: [],
+          workshops: [],
+          deals: [],
+          staffUsers: []
+        },
         goals: {
           weekly: Array.isArray(rawData && rawData.goals && rawData.goals.weekly) ? rawData.goals.weekly.map(normalizeGoalItem) : [],
           monthly: Array.isArray(rawData && rawData.goals && rawData.goals.monthly) ? rawData.goals.monthly.map(normalizeGoalItem) : [],
           annual: Array.isArray(rawData && rawData.goals && rawData.goals.annual) ? rawData.goals.annual.map(normalizeGoalItem) : []
         }
       };
+
+      const delProp = new Set(base.deletedIds.properties || []);
+      const delWork = new Set(base.deletedIds.workshops || []);
+      const delDeal = new Set(base.deletedIds.deals || []);
+      const delStaff = new Set(base.deletedIds.staffUsers || []);
+
+      if (delProp.size) base.properties = base.properties.filter((x) => !delProp.has(x.id));
+      if (delWork.size) base.workshops = base.workshops.filter((x) => !delWork.has(x.id));
+      if (delDeal.size) base.deals = base.deals.filter((x) => !delDeal.has(x.id));
+      if (delStaff.size) base.staffUsers = base.staffUsers.filter((x) => !delStaff.has(x.id));
+
       return expireSaturdayGoldBadges(base);
+    }
+
+    function recordDeletedId(bucket, id) {
+      if (!id) return;
+      state.deletedIds = state.deletedIds || { properties: [], workshops: [], deals: [], staffUsers: [] };
+      state.deletedIds[bucket] = Array.from(new Set([...(state.deletedIds[bucket] || []), id]));
     }
 
     function ensureStaffEval(roleName) {
@@ -800,14 +903,17 @@
       }
     }
 
+    let pendingWriteSeq = 0;
+
     function saveState(s, onDone) {
       const clean = normalizeState(s);
       state = clean;
+      const seq = ++pendingWriteSeq;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
       } catch (e) {}
       db.ref(DB_PATH).set(clean).then(() => {
-        if (typeof onDone === 'function') onDone(true);
+        if (seq === pendingWriteSeq && typeof onDone === 'function') onDone(true);
       }).catch(() => {
         showToast('تم الحفظ محلياً؛ تعذر المزامنة السحابية الآن');
         if (typeof onDone === 'function') onDone(false);
@@ -818,6 +924,7 @@
     let activeComposer = { roleKey: '', actionType: '' };
     let selectedArchiveRole = '';
     let activeReviewKey = '';
+    let activeOwnerTabId = 'tab-overview';
 
     function isOwnerUnlocked() {
       return localStorage.getItem(OWNER_SESSION_KEY) === 'true';
@@ -843,7 +950,21 @@
 
       db.ref(DB_PATH).on('value', (snapshot) => {
         if (snapshot.exists()) {
-          state = normalizeState(snapshot.val());
+          const remote = normalizeState(snapshot.val());
+          const local = normalizeState(state);
+          const mergedDeleted = {
+            properties: Array.from(new Set([...(local.deletedIds.properties || []), ...(remote.deletedIds.properties || [])])),
+            workshops: Array.from(new Set([...(local.deletedIds.workshops || []), ...(remote.deletedIds.workshops || [])])),
+            deals: Array.from(new Set([...(local.deletedIds.deals || []), ...(remote.deletedIds.deals || [])])),
+            staffUsers: Array.from(new Set([...(local.deletedIds.staffUsers || []), ...(remote.deletedIds.staffUsers || [])]))
+          };
+          remote.deletedIds = mergedDeleted;
+          if (mergedDeleted.properties.length) remote.properties = remote.properties.filter((x) => !mergedDeleted.properties.includes(x.id));
+          if (mergedDeleted.workshops.length) remote.workshops = remote.workshops.filter((x) => !mergedDeleted.workshops.includes(x.id));
+          if (mergedDeleted.deals.length) remote.deals = remote.deals.filter((x) => !mergedDeleted.deals.includes(x.id));
+          if (mergedDeleted.staffUsers.length) remote.staffUsers = remote.staffUsers.filter((x) => !mergedDeleted.staffUsers.includes(x.id));
+
+          state = remote;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } catch (e) {}
@@ -875,11 +996,36 @@
       openOwnerDashboardView(true);
     }
 
+    function markCommunicationAsSeen() {
+      const totalMsgs = (state.groupMessages || []).length;
+      localStorage.setItem(OWNER_COMM_SEEN_KEY, String(totalMsgs));
+      updateCommunicationBadge();
+    }
+
+    function updateCommunicationBadge() {
+      const badge = document.getElementById('ownerCommBadge');
+      if (!badge) return;
+      const totalMsgs = (state.groupMessages || []).length;
+      const seenCount = Number(localStorage.getItem(OWNER_COMM_SEEN_KEY) || '0');
+      const unread = Math.max(0, totalMsgs - seenCount);
+      if (activeOwnerTabId === 'tab-communication' || unread <= 0) {
+        badge.style.display = 'none';
+        badge.textContent = '0';
+      } else {
+        badge.style.display = 'inline-block';
+        badge.textContent = String(unread);
+      }
+    }
+
     function switchOwnerTab(tabId, btn) {
+      activeOwnerTabId = tabId;
       document.querySelectorAll('.owner-panel').forEach((p) => p.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      if (tabId === 'tab-communication') {
+        markCommunicationAsSeen();
+      }
       renderOwnerAll();
     }
 
@@ -893,7 +1039,6 @@
     }
 
     function renderOwnerAll() {
-      state = loadState();
       const activeStaff = getActiveLoggedInStaffUsers();
 
       document.getElementById('kpiProperties').textContent = (state.properties || []).length;
@@ -912,6 +1057,8 @@
       renderOwnerStaff();
       renderOwnerArchive();
       renderOwnerDeals();
+      renderOwnerCommunication();
+      updateCommunicationBadge();
     }
 
     function getPriorityWeight(priority) {
@@ -920,10 +1067,14 @@
       return 1;
     }
 
-    function getStatusFactor(status) {
-      if (status === 'تمت' || status === 'تم') return 1;
-      if (status === 'جاري العمل عليها') return 0.5;
-      return 0;
+    function getStatusFactor(item) {
+      const rawItem = normalizeGoalItem(item);
+      if (rawItem.status === 'تمت' || rawItem.status === 'تم') return 1;
+      if (rawItem.status === 'ما تمت') return 0;
+      if (typeof rawItem.completionPct === 'number') {
+        return Math.max(0, Math.min(1, rawItem.completionPct / 100));
+      }
+      return 0.5;
     }
 
     function calcWeightedPeriodStats(arr) {
@@ -940,7 +1091,7 @@
       list.forEach((raw) => {
         const item = normalizeGoalItem(raw);
         const w = getPriorityWeight(item.priority);
-        const factor = getStatusFactor(item.status);
+        const factor = getStatusFactor(item);
         totalWeight += w;
         earned += w * factor;
         if (item.status === 'تمت') doneCount += 1;
@@ -972,7 +1123,6 @@
       const weeklyRatio = weeklyStats.percent / 100;
       const weeklyPercent = weeklyStats.percent;
 
-      // تأثير المهام الأسبوعية على الشهري والسنوي مع مراعاة مهام الشهري والسنوي نفسها
       const monthlyFromWeekly = Number((weeklyRatio * 25).toFixed(1));
       const monthlyPercent = monthlyOwnStats.totalCount > 0
         ? Math.min(100, Math.round((monthlyOwnStats.percent * 0.75) + (weeklyPercent * 0.25)))
@@ -1005,7 +1155,9 @@
         title: '',
         status: 'جاري العمل عليها',
         priority: 'عادية',
+        completionPct: 25,
         progressNote: '',
+        saved: false,
         updatedAt: getLocalDateStr()
       }));
       saveState(state);
@@ -1016,10 +1168,99 @@
       const list = (state.goals && state.goals[period]) || [];
       const item = list.find((g) => g.id === goalId);
       if (!item) return;
-      item[field] = value;
+      if (field === 'completionPct') {
+        const pct = Number(value);
+        item.completionPct = pct;
+        if (pct === 100) item.status = 'تمت';
+        else if (pct === 0) item.status = 'ما تمت';
+        else item.status = 'جاري العمل عليها';
+      } else if (field === 'status') {
+        item.status = value;
+        if (value === 'تمت') item.completionPct = 100;
+        else if (value === 'ما تمت') item.completionPct = 0;
+        else if (![25, 50, 75].includes(Number(item.completionPct))) item.completionPct = 50;
+      } else {
+        item[field] = value;
+      }
       item.updatedAt = getLocalDateStr();
       saveState(state);
       renderOwnerGoals();
+    }
+
+    function ownerSaveSingleTask(period, goalId) {
+      const list = (state.goals && state.goals[period]) || [];
+      const item = list.find((g) => g.id === goalId);
+      if (!item) return;
+      const titleEl = document.getElementById(`goalTitle_${goalId}`);
+      const noteEl = document.getElementById(`goalNote_${goalId}`);
+      if (titleEl) item.title = titleEl.value;
+      if (noteEl) item.progressNote = noteEl.value;
+      item.saved = true;
+      item.updatedAt = getLocalDateStr();
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم حفظ المهمة وتثبيتها بنجاح');
+    }
+
+    function ownerCompleteAllWeeklyTasks() {
+      const list = (state.goals && state.goals.weekly) || [];
+      if (!list.length) {
+        showToast('لا توجد مهام أسبوعية لإتمامها');
+        return;
+      }
+      list.forEach((g) => {
+        g.status = 'تمت';
+        g.completionPct = 100;
+        g.saved = true;
+        g.updatedAt = getLocalDateStr();
+      });
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم اعتماد إتمام المهام الأسبوعية');
+    }
+
+    function ownerUpdateWeeklyScheduleAndReset() {
+      state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
+      const calc = computeGoalsProgress(state.goals);
+      const earnedScore = calc.weeklyStats.score;
+      const earnedPercent = calc.weeklyPercent;
+
+      state.goals.monthly = state.goals.monthly || [];
+      state.goals.monthly.push(normalizeGoalItem({
+        id: 'wk-score-' + Date.now(),
+        title: `سكور ترحيل الأسبوع (${earnedPercent}% — ${earnedScore} نقطة)`,
+        status: earnedPercent >= 50 ? 'جاري العمل عليها' : 'ما تمت',
+        priority: 'مهمة',
+        completionPct: earnedPercent >= 75 ? 75 : (earnedPercent >= 25 ? 25 : 0),
+        progressNote: `مرحّل من الجدول الأسبوعي بتاريخ ${getLocalDateStr()}`,
+        saved: true,
+        updatedAt: getLocalDateStr()
+      }));
+
+      state.goals.weekly = [];
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم ترحيل السكور إلى الشهري وإعادة ضبط الجدول الأسبوعي لبداية أسبوع جديد');
+    }
+
+    function ownerResetMonthlyPlanManual() {
+      state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
+      const calc = computeGoalsProgress(state.goals);
+      state.goals.annual = state.goals.annual || [];
+      state.goals.annual.push(normalizeGoalItem({
+        id: 'mo-score-' + Date.now(),
+        title: `حصيلة شهرية مرحلة (${calc.monthlyPercent}% — سكور ${calc.monthlyOwnStats.score})`,
+        status: calc.monthlyPercent >= 50 ? 'جاري العمل عليها' : 'ما تمت',
+        priority: 'مهمة جداً',
+        completionPct: calc.monthlyPercent >= 75 ? 75 : (calc.monthlyPercent >= 25 ? 25 : 0),
+        progressNote: `معتمد يدوياً بتاريخ ${getLocalDateStr()}`,
+        saved: true,
+        updatedAt: getLocalDateStr()
+      }));
+      state.goals.monthly = [];
+      saveState(state);
+      renderOwnerGoals();
+      showToast('تم اعتماد السكور الشهري وإعادة بدء المخطط الشهري يدوياً');
     }
 
     function ownerDeleteGoal(period, goalId) {
@@ -1042,23 +1283,27 @@
       const goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(goals);
 
-      const renderPeriodSection = (periodKey, label, statsObj, effectivePercent) => {
+      const renderPeriodSection = (periodKey, label, statsObj, effectivePercent, extraActionsHtml = '') => {
         const list = (goals[periodKey] || []).map(normalizeGoalItem);
         const stripsHtml = list.length
           ? list.map((g, idx) => `
               <div class="sub-box ${getTaskStripClass(g.status)}" style="margin-bottom:10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                  <strong>مهمة #${idx + 1}</strong>
+                  <div>
+                    <strong>مهمة #${idx + 1}</strong>
+                    ${g.saved ? '<span class="badge badge-ok">محفوظة ✓</span>' : '<span class="badge badge-warn">غير محفوظة بعد</span>'}
+                  </div>
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <span class="badge ${g.priority === 'مهمة جداً' ? 'badge-late' : (g.priority === 'مهمة' ? 'badge-gold' : 'badge-blue')}">${escapeHtml(g.priority)}</span>
-                    <span class="badge ${g.status === 'تمت' ? 'badge-green' : (g.status === 'ما تمت' ? 'badge-late' : 'badge-yellow')}">${escapeHtml(g.status)}</span>
+                    <span class="badge ${g.status === 'تمت' ? 'badge-green' : (g.status === 'ما تمت' ? 'badge-late' : 'badge-yellow')}">${escapeHtml(g.status)} (${Number(g.completionPct || 0)}%)</span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="ownerSaveSingleTask('${periodKey}', '${escapeAttr(g.id)}')">حفظ</button>
                     <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteGoal('${periodKey}', '${escapeAttr(g.id)}')">حذف</button>
                   </div>
                 </div>
                 <div class="grid-3" style="margin-bottom:8px;">
                   <div class="field" style="margin-bottom:0;">
                     <label>نص المهمة</label>
-                    <input type="text" value="${escapeAttr(g.title)}" placeholder="اكتب المهمة هنا..." onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'title', this.value)" />
+                    <input type="text" id="goalTitle_${escapeAttr(g.id)}" value="${escapeAttr(g.title)}" placeholder="اكتب المهمة هنا..." onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'title', this.value)" />
                   </div>
                   <div class="field" style="margin-bottom:0;">
                     <label>الأهمية (الوزن في المخطط والسكور)</label>
@@ -1069,15 +1314,24 @@
                     </select>
                   </div>
                   <div class="field" style="margin-bottom:0;">
-                    <label>الحالة (اللون التلقائي)</label>
-                    <select onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'status', this.value)">
-                      <option value="تمت" ${g.status === 'تمت' ? 'selected' : ''}>تمت (أخضر)</option>
-                      <option value="جاري العمل عليها" ${g.status === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها (أصفر)</option>
-                      <option value="ما تمت" ${g.status === 'ما تمت' ? 'selected' : ''}>ما تمت (أحمر)</option>
-                    </select>
+                    <label>الحالة ونسبة الإنجاز</label>
+                    <div style="display:flex; gap:6px;">
+                      <select onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'status', this.value)">
+                        <option value="تمت" ${g.status === 'تمت' ? 'selected' : ''}>تمت</option>
+                        <option value="جاري العمل عليها" ${g.status === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
+                        <option value="ما تمت" ${g.status === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
+                      </select>
+                      <select onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'completionPct', this.value)" style="max-width:95px;">
+                        <option value="0" ${Number(g.completionPct) === 0 ? 'selected' : ''}>0%</option>
+                        <option value="25" ${Number(g.completionPct) === 25 ? 'selected' : ''}>25%</option>
+                        <option value="50" ${Number(g.completionPct) === 50 ? 'selected' : ''}>50%</option>
+                        <option value="75" ${Number(g.completionPct) === 75 ? 'selected' : ''}>75%</option>
+                        <option value="100" ${Number(g.completionPct) === 100 ? 'selected' : ''}>100%</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
-                <input type="text" value="${escapeAttr(g.progressNote)}" placeholder="ملاحظة أو نسبة إنجاز هذه المهمة (اختياري)..." onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'progressNote', this.value)" />
+                <input type="text" id="goalNote_${escapeAttr(g.id)}" value="${escapeAttr(g.progressNote)}" placeholder="ملاحظة أو تفصيل نسبة إنجاز هذه المهمة (اختياري)..." onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'progressNote', this.value)" />
               </div>
             `).join('')
           : '<div class="card-sub" style="margin-bottom:10px;">لا توجد مهام مضافة بعد؛ اضغط على (+ إضافة مهمة) لفتح شريط جديد.</div>';
@@ -1089,7 +1343,10 @@
                 <div style="font-weight:700; color:var(--forest); font-size:15px;">${escapeHtml(label)} (${list.length} مهمة)</div>
                 <div class="card-sub">تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount} | السكور: ${statsObj.score} / ${statsObj.maxScore}</div>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="ownerAddTaskBox('${periodKey}')">+ إضافة مهمة</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${extraActionsHtml}
+                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAddTaskBox('${periodKey}')">+ إضافة مهمة</button>
+              </div>
             </div>
             <div class="progress-bar" style="margin-bottom:12px;">
               <div class="progress-fill" style="width:${effectivePercent}%"></div>
@@ -1101,6 +1358,15 @@
           </div>
         `;
       };
+
+      const weeklyExtraButtons = `
+        <button type="button" class="btn btn-outline btn-sm" onclick="ownerCompleteAllWeeklyTasks()">تم إنجاز هذه المهام كلها</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="ownerUpdateWeeklyScheduleAndReset()">تحديث الجدول الأسبوعي</button>
+      `;
+
+      const monthlyExtraButtons = `
+        <button type="button" class="btn btn-gold btn-sm" onclick="ownerResetMonthlyPlanManual()">إعادة تحديث / بدء المخطط الشهري</button>
+      `;
 
       box.innerHTML = `
         <div class="grid-3" style="margin-bottom:14px;">
@@ -1120,9 +1386,9 @@
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
           </div>
         </div>
-        ${renderPeriodSection('weekly', 'المهام والأهداف الأسبوعية', calc.weeklyStats, calc.weeklyPercent)}
-        ${renderPeriodSection('monthly', 'المهام والأهداف الشهرية', calc.monthlyOwnStats, calc.monthlyPercent)}
-        ${renderPeriodSection('annual', 'المهام والأهداف السنوية', calc.annualOwnStats, calc.annualPercent)}
+        ${renderPeriodSection('weekly', 'مخطط المهام الأسبوعية', calc.weeklyStats, calc.weeklyPercent, weeklyExtraButtons)}
+        ${renderPeriodSection('monthly', 'مخطط المهام الشهرية', calc.monthlyOwnStats, calc.monthlyPercent, monthlyExtraButtons)}
+        ${renderPeriodSection('annual', 'مخطط المهام السنوية', calc.annualOwnStats, calc.annualPercent)}
       `;
     }
 
@@ -1246,8 +1512,8 @@
       }).join('');
 
       const recentMsgsHtml = msgs.slice(0, 8).map((m) => `
-        <div class="sub-box" style="margin-bottom:8px;">
-          <strong>${escapeHtml(m.senderName || '')}</strong> — <span class="badge badge-ok">${escapeHtml(m.role || '')}</span>
+        <div class="sub-box ${m.isAdmin || m.role === 'المالك' ? 'admin-royal-msg' : ''}" style="margin-bottom:8px;">
+          <strong>${escapeHtml(m.senderName || '')}</strong> — <span class="badge ${m.isAdmin || m.role === 'المالك' ? 'badge-royal' : 'badge-ok'}">${escapeHtml(m.role || '')}</span>
           <span class="card-sub" style="float:left;">${escapeHtml(m.time || '')}</span>
           <div style="margin-top:6px; font-size:13px;">${escapeHtml(m.text || '')}</div>
         </div>
@@ -1255,8 +1521,71 @@
 
       box.innerHTML = `
         ${ideasHtml}
-        ${msgs.length ? `<div class="sub-box" style="margin-top:12px;"><div style="font-weight:700; color:var(--forest); margin-bottom:8px;">آخر رسائل المحادثة الجماعية (${msgs.length})</div>${recentMsgsHtml}</div>` : ''}
+        ${msgs.length ? `<div class="sub-box" style="margin-top:12px;"><div style="font-weight:700; color:var(--forest); margin-bottom:8px;">آخر رسائل التواصل (${msgs.length})</div>${recentMsgsHtml}</div>` : ''}
       `;
+    }
+
+    function isAdminMessage(m) {
+      return Boolean(m && (m.isAdmin === true || m.role === 'المالك' || String(m.senderName || '').includes(OWNER_NAME)));
+    }
+
+    function ownerSendCommunicationMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('ownerCommInput');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      state.groupMessages = state.groupMessages || [];
+      const newMsg = {
+        id: 'msg-' + Date.now(),
+        senderName: OWNER_NAME,
+        role: 'المالك',
+        isAdmin: true,
+        text,
+        time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }),
+        date: getLocalDateStr()
+      };
+
+      // وضع رسائل الإدارة في المقدمة لتظهر أولاً بلون أخضر زيتوني ملكي
+      state.groupMessages.unshift(newMsg);
+      input.value = '';
+      localStorage.setItem(OWNER_COMM_SEEN_KEY, String(state.groupMessages.length));
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم إرسال رسالة الإدارة في مقدمة قسم التواصل');
+    }
+
+    function renderOwnerCommunication() {
+      const box = document.getElementById('ownerCommunicationList');
+      if (!box) return;
+      const msgs = Array.isArray(state.groupMessages) ? [...state.groupMessages] : [];
+      if (!msgs.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد رسائل في قسم التواصل حتى الآن.</div>';
+        return;
+      }
+
+      // ترتيب رسائل الإدارة أولاً دائماً
+      msgs.sort((a, b) => {
+        const aAdm = isAdminMessage(a) ? 1 : 0;
+        const bAdm = isAdminMessage(b) ? 1 : 0;
+        return bAdm - aAdm;
+      });
+
+      box.innerHTML = msgs.map((m) => {
+        const royal = isAdminMessage(m);
+        return `
+          <div class="staff-card-box ${royal ? 'admin-royal-msg' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="badge ${royal ? 'badge-royal admin-royal-avatar' : 'badge-ok'}">${royal ? '👑 ' : ''}${escapeHtml(m.senderName || 'عضو')}</span>
+                <span class="card-sub">${escapeHtml(m.role || '')}</span>
+              </div>
+              <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
+            </div>
+            <div style="font-size:${royal ? '15px' : '13px'}; font-weight:${royal ? '700' : '400'}; color:${royal ? 'var(--olive-royal)' : 'var(--text-main)'};">${escapeHtml(m.text || '')}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function ownerApproveStaffUser(id) {
@@ -1361,21 +1690,21 @@
       if (!box) return;
       const dateInput = document.getElementById('ownerReportDateFilter');
       const selectedDate = (dateInput && dateInput.value) ? dateInput.value : getLocalDateStr();
-
-      if (isSundayOffDay(selectedDate)) {
-        box.innerHTML = `<div class="badge badge-gold">يوم الأحد (${escapeHtml(selectedDate)}) عطلة رسمية — لا توجد مهام أو تنبيهات تأخير.</div>`;
-        return;
-      }
+      const sundayMode = isSundayOffDay(selectedDate);
 
       const reportsForDate = (state.dailyReports || []).filter((r) => r.date === selectedDate);
       const isToday = selectedDate === getLocalDateStr();
 
-      box.innerHTML = CORE_ROLES.map((roleLabel, rIdx) => {
+      const sundayBanner = sundayMode
+        ? `<div class="badge badge-gold" style="margin-bottom:12px;">يوم الأحد (${escapeHtml(selectedDate)}) عطلة رسمية — النظام يعمل والإرسال اختياري ولا يُسجَّل غياب أو تأخير.</div>`
+        : '';
+
+      box.innerHTML = sundayBanner + CORE_ROLES.map((roleLabel, rIdx) => {
         const rep = reportsForDate.find((r) => r.role === roleLabel);
         const ev = ensureStaffEval(roleLabel);
-        const lateAlert = (!rep && isToday && isPastEndOfWorkDay())
+        const lateAlert = (!rep && isToday && !sundayMode && isPastEndOfWorkDay())
           ? '<span class="badge badge-late">لم يُرسل بعد (تجاوز 9:00 م)</span>'
-          : (!rep ? '<span class="badge badge-warn">لم يُرسل بعد</span>' : '');
+          : (!rep ? `<span class="badge badge-warn">${sundayMode ? 'عطلة الأحد (اختياري)' : 'لم يُرسل بعد'}</span>` : '');
 
         const reviewKey = `${selectedDate}_${rIdx}`;
         const isReviewOpen = activeReviewKey === reviewKey;
@@ -1390,42 +1719,67 @@
                 ? '<span class="badge badge-late">مرفوضة — بانتظار الإنجاز</span>'
                 : '');
             return `
-              <li style="margin-bottom:4px;">
+              <li style="margin-bottom:6px;">
                 <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)} ${stBadge}
                 ${it.link ? ` — <span class="card-sub">رابط: ${escapeHtml(it.link)}</span>` : ''}
-                ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest);">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
+                ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest); font-size:14px; font-weight:700;">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
               </li>
             `;
           }).join('');
 
           const extraBlocks = [];
           if (Array.isArray(rep.vipClients) && rep.vipClients.length) {
-            extraBlocks.push(`<div><strong>العملاء المهمون (${rep.vipClients.length}):</strong> ${rep.vipClients.map((c) => `${escapeHtml(c.name || '')} (${escapeHtml(c.phone || '')}) — ${escapeHtml(c.request || '')}`).join(' | ')}</div>`);
+            extraBlocks.push(
+              `<div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-top:8px;">
+                <div class="vip-task-title">مهمة مستقلّة — عميل مهم (${rep.vipClients.length}):</div>
+                <ul style="padding-right:18px; margin-top:6px;">
+                  ${rep.vipClients.map((c) => `
+                    <li class="vip-task-title" style="margin-bottom:6px;">
+                      ${escapeHtml(c.name || '')} (${escapeHtml(c.phone || '')}) — ${escapeHtml(c.request || '')}
+                      <span class="badge ${c.done ? 'badge-green' : 'badge-warn'}">${c.done ? 'تم الإنجاز' : 'لم يُنجز بعد'}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>`
+            );
           }
           if (Array.isArray(rep.offeredProperties) && rep.offeredProperties.length) {
-            extraBlocks.push(`<div><strong>الأشخاص العارضون للعقارات (${rep.offeredProperties.length}):</strong> ${rep.offeredProperties.map((p) => `${escapeHtml(p.ownerName || '')} (${escapeHtml(p.ownerPhone || '')}) — ${escapeHtml(p.locationOrLink || '')} — ${escapeHtml(p.specs || '')}`).join(' | ')}</div>`);
+            extraBlocks.push(
+              `<div style="margin-top:6px;">
+                <strong class="seller-large-text">الأشخاص العارضون للعقارات (${rep.offeredProperties.length}):</strong>
+                <div class="seller-large-text">${rep.offeredProperties.map((p) => `${escapeHtml(p.ownerName || '')} (${escapeHtml(p.ownerPhone || '')}) — ${escapeHtml(p.locationOrLink || '')} — ${escapeHtml(p.specs || '')}`).join(' | ')}</div>
+              </div>`
+            );
           }
           if (rep.note) {
-            extraBlocks.push(`<div style="margin-top:4px;"><strong>ملاحظة:</strong> ${escapeHtml(rep.note)}</div>`);
+            extraBlocks.push(`<div style="margin-top:6px; font-size:15px; font-weight:600;"><strong>ملاحظة:</strong> ${escapeHtml(rep.note)}</div>`);
           }
 
           const interactiveTasksReviewHtml = isReviewOpen
             ? `
               <div class="sub-box" style="margin-top:10px; background:#fffdf9;">
                 <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">تفاصيل المهام اليومية ومراجعة كل مهمة</div>
+                ${(Array.isArray(rep.vipClients) && rep.vipClients.length ? rep.vipClients.map((c, vIdx) => `
+                  <div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:8px;">
+                    <div class="vip-task-title" style="margin-bottom:6px;">
+                      عميل مهم #${vIdx + 1}: ${escapeHtml(c.name || '')} (${escapeHtml(c.phone || '')}) — ${escapeHtml(c.request || '')}
+                      <span class="badge ${c.done ? 'badge-green' : 'badge-warn'}">${c.done ? 'منجز' : 'غير منجز'}</span>
+                    </div>
+                  </div>
+                `).join('') : '')}
                 ${items.map((it, iIdx) => `
                   <div class="sub-box" style="background:#fff; margin-bottom:8px;">
                     <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                      <div><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</div>
+                      <div style="font-size:15px;"><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</div>
                       <div>${it.taskReviewStatus ? `<span class="badge badge-warn">${escapeHtml(it.taskReviewStatus)}</span>` : ''}</div>
                     </div>
                     <div class="field" style="margin-bottom:8px;">
-                      <label>ملاحظة تحت هذه المهمة</label>
-                      <input type="text" id="taskNote_${escapeAttr(rep.id)}_${iIdx}" value="${escapeAttr(it.ownerNote || '')}" placeholder="اكتب ملاحظتك حول هذه المهمة..." />
+                      <label style="font-size:14px;">ملاحظة تحت هذه المهمة</label>
+                      <input type="text" class="owner-note-input" id="taskNote_${escapeAttr(rep.id)}_${iIdx}" value="${escapeAttr(it.ownerNote || '')}" placeholder="اكتب ملاحظتك حول هذه المهمة..." />
                     </div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                       <button type="button" class="btn btn-outline btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'note')">حفظ الملاحظة</button>
-                      <button type="button" class="btn btn-primary btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'approve')">موافقة على المهمة</button>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'approve')">قبول المهمة</button>
                       <button type="button" class="btn btn-danger btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'reject')">رفض المهمة</button>
                     </div>
                   </div>
@@ -1440,8 +1794,8 @@
             : '';
 
           detailsHtml = `
-            <ul style="padding-right:18px; margin-bottom:8px; font-size:13px;">${itemsList}</ul>
-            <div style="font-size:12px;">${extraBlocks.join('')}</div>
+            <ul style="padding-right:18px; margin-bottom:8px; font-size:14px;">${itemsList}</ul>
+            <div style="font-size:13px;">${extraBlocks.join('')}</div>
             ${interactiveTasksReviewHtml}
           `;
         }
@@ -1720,7 +2074,7 @@
             reason: `تم إكمال 5 نجوم ذهبية — الملف ذهبي حتى السبت (${ev.goldUntilDate})`
           });
         }
-        showToast('تم اعتماد النجمة الذهبية');
+        showToast('تم اعتماد النجمة الذهبية وثباتها في السجل');
       } else if (actionType === 'revoke_gold_star') {
         if (Number(ev.goldStarsCycle || 0) > 0) {
           ev.goldStarsCycle = Number(ev.goldStarsCycle) - 1;
@@ -1744,7 +2098,7 @@
           type: 'نقطة الأسبوع 🏆',
           reason: `${reason} (الملف ذهبي حتى السبت ${ev.goldUntilDate})`
         });
-        showToast('تم منح نقطة الأسبوع وتحويل الملف للون الذهبي حتى السبت');
+        showToast('تم منح نقطة الأسبوع وثباتها في السجل');
       } else if (actionType === 'revoke_week_point') {
         ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints || 0) - 1);
         if (Number(ev.totalWeekPoints) === 0) {
@@ -1765,7 +2119,7 @@
           type: 'إنذار وخصم (24 ساعة + خصم $100) ⚠️',
           reason
         });
-        showToast('تم إرسال الإنذار والخصم وتحويل الملف للأحمر لمدة 24 ساعة');
+        showToast('تم إرسال الإنذار والخصم وحفظه بشكل دائم في ملف الموظف');
       } else if (actionType === 'adjust_stars') {
         const deltaEl = document.getElementById(`composerStarDelta_${safeId}`);
         const delta = deltaEl ? Number(deltaEl.value) : -0.5;
@@ -1932,11 +2286,12 @@
     }
 
     function ownerDeleteProp(id) {
+      recordDeletedId('properties', id);
       state.properties = state.properties.filter((p) => p.id !== id);
       state.workshops = state.workshops.filter((w) => w.propertyId !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف العقار');
+      showToast('تم حذف العقار نهائياً');
     }
 
     function clearOwnerPropForm() {
@@ -2008,10 +2363,11 @@
     }
 
     function ownerDeleteWorkshop(id) {
+      recordDeletedId('workshops', id);
       state.workshops = state.workshops.filter((x) => x.id !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف الورشة');
+      showToast('تم حذف الورشة نهائياً');
     }
 
     function renderOwnerStaff() {
@@ -2050,6 +2406,7 @@
     }
 
     function ownerDeleteStaff(id) {
+      recordDeletedId('staffUsers', id);
       state.staffUsers = state.staffUsers.filter((x) => x.id !== id);
       saveState(state);
       renderOwnerAll();
@@ -2093,10 +2450,11 @@
     }
 
     function ownerDeleteDeal(id) {
+      recordDeletedId('deals', id);
       state.deals = (state.deals || []).filter((d) => d.id !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف العرض');
+      showToast('تم حذف العرض نهائياً');
     }
 
     function exportSystemJson() {
