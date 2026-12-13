@@ -104,6 +104,18 @@
       font-family: inherit;
     }
 
+    .wrapped-desc-box {
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      background: #faf7f0;
+      border: 1px solid var(--cream-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
     .owner-note-input {
       font-size: 15px !important;
       font-weight: 600;
@@ -120,6 +132,8 @@
       font-size: 15px;
       font-weight: 700;
       color: var(--forest);
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     textarea { min-height: 76px; resize: vertical; }
@@ -404,7 +418,7 @@
         </div>
       </div>
 
-      <!-- التبويب 1: ملخصات (المهام اليومية واعتمادها + مخطط المهام الأسبوعية والشهرية والسنوية) -->
+      <!-- التبويب 1: ملخصات -->
       <section id="tab-overview" class="owner-panel active">
         <div class="card">
           <div class="card-header">
@@ -436,7 +450,6 @@
 
       <!-- التبويب 2: الموظفون والتقييم -->
       <section id="tab-staff" class="owner-panel">
-        <!-- 1. قائمة الانتظار واعتماد الموظفين الجدد -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -447,7 +460,6 @@
           <div id="ownerPendingStaffContainer"></div>
         </div>
 
-        <!-- 2. سجل الأداء التراكمي (مرتب من الأفضل إلى الأقل إنجازاً) -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -459,7 +471,6 @@
           <div id="ownerArchiveContainer"></div>
         </div>
 
-        <!-- 3. تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -470,7 +481,6 @@
           <div id="ownerEvaluationsContainer"></div>
         </div>
 
-        <!-- 4. بيانات الموظفين والملفات الشخصية المسجلة -->
         <div class="card">
           <div class="card-header">
             <div>
@@ -540,7 +550,7 @@
         </div>
       </section>
 
-      <!-- التبويب 4: البيانات (العقارات والورشات والنسخ) -->
+      <!-- التبويب 4: البيانات -->
       <section id="tab-system" class="owner-panel">
         <div class="card">
           <div class="card-header">
@@ -651,46 +661,50 @@
         </div>
       </section>
 
-      <!-- التبويب 5: التواصل وأفكار تيم بلان هاوس -->
+      <!-- التبويب 5: التواصل (التواصل مع التيم - طرح أفكار لتطوير بلان هاوس - رسائل خاصة من التيم) -->
       <section id="tab-communication" class="owner-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">التواصل وأفكار تيم بلان هاوس</div>
-              <div class="card-sub">رسائل الإدارة تظهر أولاً بلون أخضر زيتوني ملكي ولمسة ذهبية — وتصل أفكار تيم بلان هاوس هنا لتقييمها ومنح النجوم أو نقطة الأسبوع</div>
+              <div class="card-title">التواصل</div>
+              <div class="card-sub">الخانة الأولى: التواصل مع التيم — الخانة الثانية: طرح أفكار لتطوير بلان هاوس — الخانة الثالثة: رسائل خاصة من التيم</div>
             </div>
-            <span class="badge badge-royal">إبراهيم حويش — المالك</span>
-          </div>
-
-          <form onsubmit="ownerSendCommunicationMessage(event)" style="margin-bottom:18px;">
-            <div class="field">
-              <label for="ownerCommInput">رسالة إدارية من إبراهيم حويش (المالك)</label>
-              <textarea id="ownerCommInput" required placeholder="اكتب رسالتك أو توجيهك للفريق ليظهر بلون مميز في الأعلى..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">إرسال رسالة الإدارة</button>
-          </form>
-
-          <div id="ownerCommunicationList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">أفكار تيم بلان هاوس</div>
-              <div class="card-sub">تقييم الأفكار ومنح نجمة ذهبية أو نقطة الأسبوع أو زيادة التقييم لصاحب الفكرة</div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" id="btnOwnerCommTeam" class="btn btn-primary btn-sm" onclick="switchOwnerCommSubTab('team')">التواصل مع التيم</button>
+              <button type="button" id="btnOwnerCommIdeas" class="btn btn-outline btn-sm" onclick="switchOwnerCommSubTab('ideas')">طرح أفكار لتطوير بلان هاوس</button>
+              <button type="button" id="btnOwnerCommPrivate" class="btn btn-outline btn-sm" onclick="switchOwnerCommSubTab('private')">رسائل خاصة من التيم</button>
+              <span class="badge badge-royal">إبراهيم حويش — المالك</span>
             </div>
           </div>
-          <div id="ownerIdeasContainer"></div>
+
+          <div id="ownerCommTeamSection">
+            <form onsubmit="ownerSendCommunicationMessage(event)" style="margin-bottom:18px;">
+              <div class="field">
+                <label for="ownerCommInput">رسالة إدارية من إبراهيم حويش (المالك)</label>
+                <textarea id="ownerCommInput" required placeholder="اكتب رسالتك أو توجيهك للفريق ليظهر بلون مميز في الأعلى..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">إرسال رسالة الإدارة</button>
+            </form>
+            <div id="ownerCommunicationList"></div>
+          </div>
+
+          <div id="ownerCommIdeasSection" style="display:none;">
+            <div id="ownerIdeasContainer"></div>
+          </div>
+
+          <div id="ownerCommPrivateSection" style="display:none;">
+            <div id="ownerPrivateMessagesContainer"></div>
+          </div>
         </div>
       </section>
 
-      <!-- التبويب 6: العقارات المجدولة (الواردة من ينال) -->
+      <!-- التبويب 6: العقارات المجدولة -->
       <section id="tab-scheduled-props" class="owner-panel">
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">العقارات المجدولة (المرسلة من ينال)</div>
-              <div class="card-sub">تُعرض العقارات المجدولة من ينال مع توضيح يوم التصوير (الإثنين أو الأربعاء) والوقت والمواصفات والأرقام</div>
+              <div class="card-sub">تُعرض العقارات المجدولة من ينال مع وصف العقار كامل ونسخ الموقع لخرائط جوجل وتوضيح اليوم والوقت</div>
             </div>
           </div>
           <div id="ownerPhotoScheduleContainer"></div>
@@ -739,7 +753,6 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
-    const WORK_START_HOUR = 10;
     const WORK_END_HOUR = 21;
 
     const CORE_ROLES = [
@@ -756,10 +769,9 @@
       return `${y}-${m}-${day}`;
     }
 
-    // حتى صباح يوم السبت القادم
     function getUpcomingSaturdayEndStr(fromDate = new Date()) {
       const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-      const day = d.getDay(); // 6 = السبت
+      const day = d.getDay();
       const daysUntilSat = (6 - day + 7) % 7;
       d.setDate(d.getDate() + daysUntilSat);
       return getLocalDateStr(d);
@@ -776,7 +788,6 @@
       return new Date().getHours() >= WORK_END_HOUR;
     }
 
-    // إزالة اللون الذهبي صباح يوم السبت وبقاء النقاط محفوظة
     function expireSaturdayGoldBadges(s) {
       const todayStr = getLocalDateStr();
       const nowDay = new Date().getDay();
@@ -831,6 +842,7 @@
         evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData && rawData.ideas) ? rawData.ideas : [],
         groupMessages: Array.isArray(rawData && rawData.groupMessages) ? rawData.groupMessages : [],
+        privateMessages: Array.isArray(rawData && rawData.privateMessages) ? rawData.privateMessages : [],
         deletedIds: (rawData && typeof rawData.deletedIds === 'object' && !Array.isArray(rawData.deletedIds)) ? rawData.deletedIds : {
           properties: [],
           workshops: [],
@@ -926,11 +938,39 @@
     let selectedArchiveRole = '';
     let activeReviewKey = '';
     let activeOwnerTabId = 'tab-overview';
+    let ownerCommSubTab = 'team';
     let ownerDailySubView = 'daily';
     let selectedDailyRoleKey = '';
     let selectedPrevRoleKey = '';
     let prevTasksSearchTerm = '';
     let activeGoalPlanKey = '';
+
+    function copyTextToClipboard(text, msg) {
+      const val = String(text || '').trim();
+      if (!val) {
+        showToast('لا يوجد رابط أو موقع لنسخه');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => {
+          showToast(msg || 'تم نسخ الموقع للصقه في خرائط جوجل');
+        }).catch(() => {
+          fallbackCopyText(val, msg);
+        });
+      } else {
+        fallbackCopyText(val, msg);
+      }
+    }
+
+    function fallbackCopyText(val, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(msg || 'تم نسخ الموقع للصقه في خرائط جوجل');
+    }
 
     function isOwnerUnlocked() {
       return localStorage.getItem(OWNER_SESSION_KEY) === 'true';
@@ -1035,6 +1075,28 @@
       renderOwnerAll();
     }
 
+    function switchOwnerCommSubTab(subTab) {
+      ownerCommSubTab = ['team', 'ideas', 'private'].includes(subTab) ? subTab : 'team';
+      const btnTeam = document.getElementById('btnOwnerCommTeam');
+      const btnIdeas = document.getElementById('btnOwnerCommIdeas');
+      const btnPrivate = document.getElementById('btnOwnerCommPrivate');
+      const secTeam = document.getElementById('ownerCommTeamSection');
+      const secIdeas = document.getElementById('ownerCommIdeasSection');
+      const secPrivate = document.getElementById('ownerCommPrivateSection');
+
+      if (btnTeam) btnTeam.className = ownerCommSubTab === 'team' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (btnIdeas) btnIdeas.className = ownerCommSubTab === 'ideas' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (btnPrivate) btnPrivate.className = ownerCommSubTab === 'private' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+
+      if (secTeam) secTeam.style.display = ownerCommSubTab === 'team' ? 'block' : 'none';
+      if (secIdeas) secIdeas.style.display = ownerCommSubTab === 'ideas' ? 'block' : 'none';
+      if (secPrivate) secPrivate.style.display = ownerCommSubTab === 'private' ? 'block' : 'none';
+
+      if (ownerCommSubTab === 'ideas') renderOwnerIdeas();
+      else if (ownerCommSubTab === 'private') renderOwnerPrivateMessages();
+      else renderOwnerCommunication();
+    }
+
     function setOwnerDateToday() {
       document.getElementById('ownerReportDateFilter').value = getLocalDateStr();
       renderOwnerDailyOperations();
@@ -1055,6 +1117,7 @@
       renderOwnerDailyOperations();
       renderOwnerGoals();
       renderOwnerIdeas();
+      renderOwnerPrivateMessages();
       renderOwnerPhotoSchedule();
       renderOwnerProperties();
       renderOwnerWorkshops();
@@ -1128,8 +1191,6 @@
 
       const weeklyRatio = weeklyStats.percent / 100;
       const weeklyPercent = weeklyStats.percent;
-
-      const monthlyFromWeekly = Number((weeklyRatio * 25).toFixed(1));
       const monthlyPercent = monthlyOwnStats.totalCount > 0
         ? Math.min(100, Math.round((monthlyOwnStats.percent * 0.75) + (weeklyPercent * 0.25)))
         : Math.min(100, Math.round(weeklyRatio * 25));
@@ -1142,7 +1203,6 @@
         weeklyPercent,
         monthlyPercent,
         annualPercent,
-        monthlyFromWeekly,
         weeklyStats,
         monthlyOwnStats,
         annualOwnStats
@@ -1154,7 +1214,6 @@
       renderOwnerGoals();
     }
 
-    // المهام الجديدة تبدأ على 0% (وليس جاري العمل عليها 50%)
     function ownerAddTaskBox(period) {
       if (period === 'weekly' && (state.goals.weekly || []).length >= 150) {
         showToast('تم الوصول للحد الأقصى (150 مهمة)');
@@ -1232,7 +1291,6 @@
       showToast('تم اعتماد إتمام المهام الأسبوعية');
     }
 
-    // رفع الجدول الأسبوعي: ترحيل الحصيلة والسكور إلى القائمة الشهرية والسكور الشهري وبدء أسبوع جديد
     function ownerUpdateWeeklyScheduleAndReset() {
       state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(state.goals);
@@ -1536,7 +1594,88 @@
                 <button type="button" class="btn btn-outline btn-sm" onclick="ownerBoostIdeaRating('${escapeAttr(item.id)}', 1.0)">+1.0 تقييم</button>
               </div>
             </div>
-            <p style="font-size:13px; margin-top:8px;">${escapeHtml(item.desc)}</p>
+            <p class="wrapped-desc-box" style="margin-top:8px;">${escapeHtml(item.desc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function ownerReplyPrivateMessage(staffId, staffName, staffRole, inputId) {
+      const inp = document.getElementById(inputId);
+      const text = inp ? inp.value.trim() : '';
+      if (!text) {
+        showToast('اكتب ردك الخاص أولاً');
+        return;
+      }
+
+      state.privateMessages = state.privateMessages || [];
+      state.privateMessages.push({
+        id: 'pmsg-' + Date.now(),
+        staffId,
+        staffName,
+        staffRole,
+        senderName: OWNER_NAME,
+        fromManager: true,
+        text,
+        date: getLocalDateStr(),
+        time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      inp.value = '';
+      saveState(state);
+      renderOwnerPrivateMessages();
+      showToast(`تم إرسال ردك الخاص إلى ${staffName}`);
+    }
+
+    function renderOwnerPrivateMessages() {
+      const box = document.getElementById('ownerPrivateMessagesContainer');
+      if (!box) return;
+      const allPriv = state.privateMessages || [];
+      if (!allPriv.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد رسائل خاصة من التيم حتى الآن.</div>';
+        return;
+      }
+
+      const grouped = new Map();
+      allPriv.forEach((m) => {
+        const key = m.staffId || m.staffRole || m.senderName || 'staff';
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            staffId: m.staffId || key,
+            staffName: m.staffName || m.senderName || 'موظف',
+            staffRole: m.staffRole || '',
+            msgs: []
+          });
+        }
+        grouped.get(key).msgs.push(m);
+      });
+
+      box.innerHTML = Array.from(grouped.values()).map((thread, idx) => {
+        const replyInputId = `ownerPrivReply_${idx}`;
+        return `
+          <div class="staff-card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <div>
+                <strong>${escapeHtml(thread.staffName)}</strong>
+                <span class="badge badge-ok">${escapeHtml(thread.staffRole || 'موظف')}</span>
+              </div>
+              <span class="badge badge-royal">رسالة خاصة</span>
+            </div>
+            <div style="margin-bottom:10px;">
+              ${thread.msgs.map((m) => `
+                <div class="sub-box ${m.fromManager ? 'admin-royal-msg' : ''}" style="margin-bottom:8px;">
+                  <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                    <strong>${m.fromManager ? '👑 ' + escapeHtml(OWNER_NAME) + ' (المدير)' : escapeHtml(m.senderName || thread.staffName)}</strong>
+                    <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
+                  </div>
+                  <div class="wrapped-desc-box" style="background:transparent; border:none; padding:0;">${escapeHtml(m.text || '')}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="${replyInputId}" type="text" placeholder="اكتب رداً خاصاً إلى ${escapeAttr(thread.staffName)}..." style="flex:1; min-width:200px;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="ownerReplyPrivateMessage('${escapeAttr(thread.staffId)}', '${escapeAttr(thread.staffName)}', '${escapeAttr(thread.staffRole)}', '${replyInputId}')">إرسال رد خاص</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1885,14 +2024,6 @@
             ? `
               <div class="sub-box" style="margin-top:10px; background:#fffdf9;">
                 <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">تفاصيل المهام اليومية ومراجعة كل مهمة</div>
-                ${(Array.isArray(rep.vipClients) && rep.vipClients.length ? rep.vipClients.map((c, vIdx) => `
-                  <div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:8px;">
-                    <div class="vip-task-title" style="margin-bottom:6px;">
-                      عميل مهم #${vIdx + 1}: ${escapeHtml(c.name || '')} (${escapeHtml(c.phone || '')}) — ${escapeHtml(c.request || '')}
-                      <span class="badge ${c.done ? 'badge-green' : 'badge-warn'}">${c.done ? 'منجز' : 'غير منجز'}</span>
-                    </div>
-                  </div>
-                `).join('') : '')}
                 ${items.map((it, iIdx) => `
                   <div class="sub-box" style="background:#fff; margin-bottom:8px;">
                     <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
@@ -1976,8 +2107,8 @@
         return;
       }
 
-      const mondayItems = list.filter((it) => String(it.shootDay || '').includes('الاثنين') || String(it.shootDay || '').includes('الإثنين') || String(it.scheduledTime || '').includes('الاثنين') || String(it.scheduledTime || '').includes('الإثنين'));
-      const wednesdayItems = list.filter((it) => String(it.shootDay || '').includes('الأربعاء') || String(it.shootDay || '').includes('الاربعاء') || String(it.scheduledTime || '').includes('الأربعاء') || String(it.scheduledTime || '').includes('الاربعاء'));
+      const mondayItems = list.filter((it) => String(it.shootDay || '').includes('الاثنين') || String(it.shootDay || '').includes('الإثنين'));
+      const wednesdayItems = list.filter((it) => String(it.shootDay || '').includes('الأربعاء') || String(it.shootDay || '').includes('الاربعاء'));
 
       const renderScheduleTable = (rows) => `
         <div class="table-wrap">
@@ -1985,7 +2116,8 @@
             <thead>
               <tr>
                 <th>الترتيب / العارض</th>
-                <th>الأرقام والموقع والمواصفات</th>
+                <th>الأرقام والموقع ونسخ الموقع</th>
+                <th>وصف العقار كامل</th>
                 <th>اليوم</th>
                 <th>الوقت / الساعة</th>
                 <th>الحالة</th>
@@ -1998,8 +2130,15 @@
                   <td>
                     ${item.ownerPhone ? `<div>مالك: ${escapeHtml(item.ownerPhone)}</div>` : ''}
                     ${item.guidePhone ? `<div>دليل: ${escapeHtml(item.guidePhone)}</div>` : ''}
-                    ${item.locationOrLink ? `<div>عنوان/لوكيشن: ${escapeHtml(item.locationOrLink)}</div>` : ''}
-                    ${item.specs ? `<div class="card-sub">${escapeHtml(item.specs)}</div>` : ''}
+                    ${item.locationOrLink ? `
+                      <div style="margin-top:6px;">
+                        <div class="wrapped-desc-box" style="margin-bottom:6px;">${escapeHtml(item.locationOrLink)}</div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>
+                      </div>
+                    ` : '—'}
+                  </td>
+                  <td style="min-width:260px; max-width:380px;">
+                    <div class="wrapped-desc-box">${escapeHtml(item.specs || '—')}</div>
                   </td>
                   <td><span class="badge badge-ok">${escapeHtml(item.shootDay || 'الإثنين / الأربعاء')}</span></td>
                   <td><strong>${escapeHtml(item.scheduledTime || 'غير محددة بعد')}</strong></td>
@@ -2052,48 +2191,13 @@
 
     function getComposerMeta(actionType) {
       const map = {
-        grant_gold_star: {
-          title: 'منح نجمة ذهبية',
-          placeholder: 'اكتب سبب منح النجمة الذهبية...',
-          showVideo: false,
-          showStarDelta: false
-        },
-        revoke_gold_star: {
-          title: 'إلغاء / خصم نجمة ذهبية (خطأ)',
-          placeholder: 'اكتب سبب إلغاء النجمة الذهبية...',
-          showVideo: false,
-          showStarDelta: false
-        },
-        grant_week_point: {
-          title: 'منح نقطة الأسبوع (شكر أو سبب الاستحقاق)',
-          placeholder: 'اكتب كلمة شكر أو سبب منح نقطة الأسبوع...',
-          showVideo: false,
-          showStarDelta: false
-        },
-        revoke_week_point: {
-          title: 'إلغاء / سحب نقطة الأسبوع (خطأ)',
-          placeholder: 'اكتب سبب سحب نقطة الأسبوع...',
-          showVideo: false,
-          showStarDelta: false
-        },
-        warning_24h_deduct: {
-          title: 'إنذار وخصم (24 ساعة + خصم 100 دولار)',
-          placeholder: 'اكتب سبب الإنذار والخصم...',
-          showVideo: false,
-          showStarDelta: false
-        },
-        adjust_stars: {
-          title: 'تعديل / نزول التقييم بالنجوم',
-          placeholder: 'اكتب سبب تعديل أو نزول التقييم...',
-          showVideo: false,
-          showStarDelta: true
-        },
-        advice: {
-          title: 'إرسال نصيحة إدارية (مع رابط فيديو اختياري)',
-          placeholder: 'اكتب النصيحة الإدارية...',
-          showVideo: true,
-          showStarDelta: false
-        }
+        grant_gold_star: { title: 'منح نجمة ذهبية', placeholder: 'اكتب سبب منح النجمة الذهبية...', showVideo: false, showStarDelta: false },
+        revoke_gold_star: { title: 'إلغاء / خصم نجمة ذهبية (خطأ)', placeholder: 'اكتب سبب إلغاء النجمة الذهبية...', showVideo: false, showStarDelta: false },
+        grant_week_point: { title: 'منح نقطة الأسبوع (شكر أو سبب الاستحقاق)', placeholder: 'اكتب كلمة شكر أو سبب منح نقطة الأسبوع...', showVideo: false, showStarDelta: false },
+        revoke_week_point: { title: 'إلغاء / سحب نقطة الأسبوع (خطأ)', placeholder: 'اكتب سبب سحب نقطة الأسبوع...', showVideo: false, showStarDelta: false },
+        warning_24h_deduct: { title: 'إنذار وخصم (24 ساعة + خصم 100 دولار)', placeholder: 'اكتب سبب الإنذار والخصم...', showVideo: false, showStarDelta: false },
+        adjust_stars: { title: 'تعديل / نزول التقييم بالنجوم', placeholder: 'اكتب سبب تعديل أو نزول التقييم...', showVideo: false, showStarDelta: true },
+        advice: { title: 'إرسال نصيحة إدارية (مع رابط فيديو اختياري)', placeholder: 'اكتب النصيحة الإدارية...', showVideo: true, showStarDelta: false }
       };
       return map[actionType] || { title: 'إجراء إداري', placeholder: 'اكتب السبب...', showVideo: false, showStarDelta: false };
     }
@@ -2438,7 +2542,7 @@
           <td>${p.durationDays} يوم<br><span class="card-sub">${p.area} م²</span></td>
           <td><span class="badge badge-ok">${escapeHtml(p.stage)}</span><br><strong>${p.progress}%</strong></td>
           <td style="max-width:260px;">
-            <div>${escapeHtml(p.updateSummary)}</div>
+            <div class="wrapped-desc-box">${escapeHtml(p.updateSummary)}</div>
             ${p.internalNotes ? `<div style="margin-top:6px; font-size:12px; color:#7a5200;"><strong>داخلي:</strong> ${escapeHtml(p.internalNotes)}</div>` : ''}
           </td>
           <td>
