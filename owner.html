@@ -190,8 +190,8 @@
 
     .staff-gold-card {
       background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
-      border: 2px solid #d4a017 !important;
-      box-shadow: 0 10px 26px rgba(184, 139, 59, 0.22) !important;
+      border: 2.5px solid #d4a017 !important;
+      box-shadow: 0 10px 26px rgba(184, 139, 59, 0.25) !important;
     }
 
     .staff-red-card {
@@ -322,10 +322,10 @@
     }
 
     .bottom-nav-inner {
-      max-width: 1080px;
+      max-width: 1220px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
     }
 
     .nav-btn {
@@ -368,7 +368,6 @@
   </div>
 
   <main class="container">
-    <!-- شاشة دخول المالك (بدون عرض كلمة السر في الواجهة) -->
     <div id="ownerAuthGate" class="card" style="max-width:460px; margin:36px auto;">
       <div class="card-header">
         <div>
@@ -385,7 +384,6 @@
       </form>
     </div>
 
-    <!-- محتوى لوحة المالك بعد الدخول -->
     <div id="ownerDashboardContent" style="display:none;">
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -402,64 +400,153 @@
         </div>
         <div class="kpi-box">
           <div class="kpi-num" id="kpiDeals">0</div>
-          <div class="kpi-label">عروض البيع والشراء</div>
+          <div class="kpi-label">عروض البيع</div>
         </div>
       </div>
 
-      <!-- تبويب 1: الملخصات، الأهداف التراكمية، أفكار التيم، والتعديل الشامل -->
+      <!-- التبويب 1: ملخصات (المهام اليومية واعتمادها + مخطط المهام الأسبوعية والشهرية والسنوية) -->
       <section id="tab-overview" class="owner-panel active">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">متابعة المهام اليومية واعتمادها (أصفر ⬅️ أزرق ⬅️ أخضر)</div>
-              <div class="card-sub">الدوام الرسمي: الإثنين – السبت من 10:00 صباحاً حتى 9:00 مساءً | يوم الأحد: عطلة رسمية (الإرسال اختياري ولا يُسجَّل تأخير)</div>
+              <div class="card-title">متابعة المهام اليومية واعتمادها</div>
+              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — اضغط على اسم أي موظف لعرض مهامه</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" id="ownerDailySubBtn" class="btn btn-primary btn-sm" onclick="switchOwnerDailySubView('daily')">المهام اليومية</button>
+              <button type="button" id="ownerPrevSubBtn" class="btn btn-outline btn-sm" onclick="switchOwnerDailySubView('previous')">المهام السابقة</button>
               <input id="ownerReportDateFilter" type="date" onchange="renderOwnerDailyOperations()" style="width:auto; padding:6px 10px; font-size:12px;" />
               <button type="button" class="btn btn-outline btn-sm" onclick="setOwnerDateToday()">اليوم</button>
             </div>
           </div>
           <div id="ownerDailySummaryContainer"></div>
+          <div id="ownerPreviousTasksArchiveContainer" style="display:none;"></div>
         </div>
 
-        <!-- المهام والأهداف الأسبوعية والشهرية والسنوية (بوكسات فارغة + زر حفظ لكل مهمة + أولوية + نسبة + ألوان + مخطط ونتيجة/سكور) -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">مخطط المهام الأسبوعية والشهرية والسنوية (سكور ومخططات الإنجاز)</div>
-              <div class="card-sub">أضف المهام وثبّتها بزر (حفظ) لكل مهمة، وحدد الأهمية (مهمة جداً / مهمة / عادية)، والحالة (تمت / جاري العمل عليها / ما تمت)، ونسبة الإنجاز (25% / 50% / 75% / 100%)</div>
+              <div class="card-title">مخطط المهام الأسبوعية والشهرية والسنوية</div>
+              <div class="card-sub">اضغط على المخطط المطلوب لفتح مهامه، وتبدأ المهام الجديدة على 0% وعند إنهاء الأسبوع استخدم (رفع الجدول الأسبوعي) للترحيل والسكور الشهري</div>
             </div>
           </div>
-
           <div id="ownerGoalsSummaryContainer"></div>
         </div>
+      </section>
 
-        <!-- أفكار تيم بلان هاوس المؤرشفة -->
+      <!-- التبويب 2: الموظفون والتقييم -->
+      <section id="tab-staff" class="owner-panel">
+        <!-- 1. قائمة الانتظار واعتماد الموظفين الجدد -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">أفكار تيم بلان هاوس (المحادثة والأفكار المؤرشفة)</div>
-              <div class="card-sub">امنح نجمة ذهبية، نقطة الأسبوع، أو زيادة في التقييم لصاحب الفكرة أو المبادرة</div>
+              <div class="card-title">1. قائمة الانتظار واعتماد الموظفين الجدد</div>
+              <div class="card-sub">لا يمكن لأي موظف الدخول إلى النظام قبل موافقتك عليه من هنا</div>
             </div>
           </div>
-          <div id="ownerIdeasContainer"></div>
+          <div id="ownerPendingStaffContainer"></div>
         </div>
 
+        <!-- 2. سجل الأداء التراكمي (مرتب من الأفضل إلى الأقل إنجازاً) -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">قسم ينال — العقارات المجدولة للتصوير (الاثنين والأربعاء)</div>
-              <div class="card-sub">العقارات المحولة من سعد إلى ينال والمرتبة والمجدولة بالأوقات والمواعيد</div>
+              <div class="card-title">2. سجل الأداء التراكمي (مرتب من الأفضل إلى الأقل إنجازاً)</div>
+              <div class="card-sub">أكثر شخص منجز وفعال وحاصل على نقاط وتقييم يظهر أولاً — اضغط على أي موظف لعرض تفاصيله الكاملة</div>
+            </div>
+            <input id="ownerArchiveDateInput" type="date" onchange="renderOwnerArchive()" style="width:auto; padding:6px 10px; font-size:12px;" />
+          </div>
+          <div id="ownerArchiveContainer"></div>
+        </div>
+
+        <!-- 3. تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">3. تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
+              <div class="card-sub">صاحب نقطة الأسبوع يحصل على لون بروفايل ذهبي حتى صباح السبت، بينما الإنذار 24 ساعة لونه أحمر وتبقى النقاط والخصومات دائمة</div>
             </div>
           </div>
-          <div id="ownerPhotoScheduleContainer"></div>
+          <div id="ownerEvaluationsContainer"></div>
         </div>
 
+        <!-- 4. بيانات الموظفين والملفات الشخصية المسجلة -->
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">ملخصات العقارات وتعديل أي بيانات داخل النظام</div>
-              <div class="card-sub">يمكنك تعديل أي عقار، النسبة، المرحلة، التكلفة، أو الملاحظات الداخلية مباشرة</div>
+              <div class="card-title">4. بيانات الموظفين والملفات الشخصية المسجلة (مع صور الهوية السرية للمالك)</div>
+              <div class="card-sub">صورة الهوية سرية خاصة بالمالك ولا تظهر للآخرين</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم الثلاثي</th>
+                  <th>العمر / الجنس</th>
+                  <th>الجوال</th>
+                  <th>التخصص</th>
+                  <th>بيانات إضافية</th>
+                  <th>الصورة الشخصية / الهوية (سري)</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="ownerStaffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- التبويب 3: قسم البيع -->
+      <section id="tab-deals" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">قسم البيع — العقارات التي تم بيعها</div>
+              <div class="card-sub">إضافة وحذف الصفقات المبيعة (رقم العرض، السعر، النسبة المأخوذة، تم البيع) وتظهر للموظفين في قسم (العروض التي تم بيعها)</div>
+            </div>
+          </div>
+          <form onsubmit="ownerAddDeal(event)" class="grid-3" style="margin-bottom:16px;">
+            <div class="field">
+              <label for="dealCode">رقم العرض *</label>
+              <input id="dealCode" type="text" required placeholder="مثال: #102" />
+            </div>
+            <div class="field">
+              <label for="dealPrice">السعر الذي تم البيع فيه *</label>
+              <input id="dealPrice" type="number" min="0" required placeholder="مثال: 850000" />
+            </div>
+            <div class="field">
+              <label for="dealCommission">النسبة التي أخذناها من العقار *</label>
+              <input id="dealCommission" type="text" required placeholder="مثال: 2.5%" />
+            </div>
+            <button type="submit" class="btn btn-primary">إضافة (تم البيع)</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم العرض</th>
+                  <th>السعر الذي تم البيع فيه</th>
+                  <th>النسبة المأخوذة</th>
+                  <th>الحالة</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="ownerDealsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- التبويب 4: البيانات (العقارات والورشات والنسخ) -->
+      <section id="tab-system" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">عقارات الإكساء وتعديلها وحذفها نهائياً</div>
+              <div class="card-sub">أي حذف هنا يحذف العقار نهائياً دون رجوع</div>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="clearOwnerPropForm()">+ إضافة عقار</button>
           </div>
@@ -526,8 +613,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">جدول جميع الورشات المضافة وتعديلها</div>
-              <div class="card-sub">يشمل كافة الورشات المضافة من قبل موظف الإكساء (بما فيها تعدد الورشات لنفس التخصص مثل الطيان)</div>
+              <div class="card-title">الورشات المجدولة وحذفها نهائياً</div>
+              <div class="card-sub">أي ورشة يتم حذفها هنا تُحذف نهائياً من النظام</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -548,125 +635,7 @@
             </table>
           </div>
         </div>
-      </section>
 
-      <!-- تبويب 2: بيانات الموظفين والملفات الشخصية + التقييم والأرشيف -->
-      <section id="tab-staff" class="owner-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">قائمة الانتظار واعتماد الموظفين الجدد</div>
-              <div class="card-sub">لا يمكن لأي موظف الدخول إلى النظام قبل موافقتك عليه من هنا</div>
-            </div>
-          </div>
-          <div id="ownerPendingStaffContainer"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
-              <div class="card-sub">القرارات والنجوم ونقاط الأسبوع والتقييم والخصومات تبقى دائمة حتى تزيلها يدوياً، بينما ألوان البروفايل تتبع مدتها (24 ساعة للأحمر ونهاية الأسبوع للذهبي)</div>
-            </div>
-          </div>
-          <div id="ownerEvaluationsContainer"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">بيانات الموظفين والملفات الشخصية المسجلة (مع صور الهوية السرية للمالك)</div>
-              <div class="card-sub">صورة الهوية سرية خاصة بالمالك ولا تظهر للآخرين</div>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الاسم الثلاثي</th>
-                  <th>العمر / الجنس</th>
-                  <th>الجوال</th>
-                  <th>التخصص</th>
-                  <th>بيانات إضافية</th>
-                  <th>الصورة الشخصية / الهوية (سري)</th>
-                  <th>الحالة</th>
-                  <th>إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="ownerStaffBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">سجل الأداء التراكمي (مرتب من الأفضل إلى الأقل إنجازاً)</div>
-              <div class="card-sub">أكثر شخص منجز وفعال وحاصل على نقاط وتقييم يظهر أولاً — اضغط على أي موظف لعرض تفاصيله الكاملة</div>
-            </div>
-            <input id="ownerArchiveDateInput" type="date" onchange="renderOwnerArchive()" style="width:auto; padding:6px 10px; font-size:12px;" />
-          </div>
-          <div id="ownerArchiveContainer"></div>
-        </div>
-      </section>
-
-      <!-- تبويب 3: إدارة البيع والشراء -->
-      <section id="tab-deals" class="owner-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">إدارة عروض البيع والشراء</div>
-              <div class="card-sub">إضافة وتعديل وحذف العروض والصفقات</div>
-            </div>
-          </div>
-          <form onsubmit="ownerAddDeal(event)" class="grid-3" style="margin-bottom:16px;">
-            <div class="field">
-              <label for="dealCode">رمز العرض *</label>
-              <input id="dealCode" type="text" required placeholder="مثال: #102" />
-            </div>
-            <div class="field">
-              <label for="dealTitle">عنوان العقار / العرض *</label>
-              <input id="dealTitle" type="text" required placeholder="مثال: شقة دوبلكس — حي الروضة" />
-            </div>
-            <div class="field">
-              <label for="dealPrice">السعر *</label>
-              <input id="dealPrice" type="number" min="0" required placeholder="مثال: 850000" />
-            </div>
-            <div class="field">
-              <label for="dealStatus">الحالة *</label>
-              <select id="dealStatus">
-                <option value="متاح">متاح</option>
-                <option value="تم البيع">تم البيع</option>
-                <option value="قيد التفاوض">قيد التفاوض</option>
-              </select>
-            </div>
-            <div class="field" style="grid-column: span 2;">
-              <label for="dealNotes">تفاصيل العرض</label>
-              <input id="dealNotes" type="text" placeholder="المزايا، الموقع، أو ملاحظات البيع والشراء" />
-            </div>
-            <button type="submit" class="btn btn-primary">إضافة العرض</button>
-          </form>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الرمز</th>
-                  <th>العنوان</th>
-                  <th>السعر</th>
-                  <th>الحالة</th>
-                  <th>التفاصيل</th>
-                  <th>حذف</th>
-                </tr>
-              </thead>
-              <tbody id="ownerDealsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- تبويب 4: أدوات النظام والنسخ -->
-      <section id="tab-system" class="owner-panel">
         <div class="card">
           <div class="card-header">
             <div>
@@ -682,13 +651,13 @@
         </div>
       </section>
 
-      <!-- تبويب 5: التواصل -->
+      <!-- التبويب 5: التواصل وأفكار تيم بلان هاوس -->
       <section id="tab-communication" class="owner-panel">
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">التواصل</div>
-              <div class="card-sub">رسائل الإدارة تظهر أولاً بلون أخضر زيتوني ملكي ولمسة ذهبية — عند فتح القسم يختفي عدّاد الرسائل الجديدة مع بقاء الرسائل محفوظة</div>
+              <div class="card-title">التواصل وأفكار تيم بلان هاوس</div>
+              <div class="card-sub">رسائل الإدارة تظهر أولاً بلون أخضر زيتوني ملكي ولمسة ذهبية — وتصل أفكار تيم بلان هاوس هنا لتقييمها ومنح النجوم أو نقطة الأسبوع</div>
             </div>
             <span class="badge badge-royal">إبراهيم حويش — المالك</span>
           </div>
@@ -703,20 +672,44 @@
 
           <div id="ownerCommunicationList"></div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">أفكار تيم بلان هاوس</div>
+              <div class="card-sub">تقييم الأفكار ومنح نجمة ذهبية أو نقطة الأسبوع أو زيادة التقييم لصاحب الفكرة</div>
+            </div>
+          </div>
+          <div id="ownerIdeasContainer"></div>
+        </div>
+      </section>
+
+      <!-- التبويب 6: العقارات المجدولة (الواردة من ينال) -->
+      <section id="tab-scheduled-props" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">العقارات المجدولة (المرسلة من ينال)</div>
+              <div class="card-sub">تُعرض العقارات المجدولة من ينال مع توضيح يوم التصوير (الإثنين أو الأربعاء) والوقت والمواصفات والأرقام</div>
+            </div>
+          </div>
+          <div id="ownerPhotoScheduleContainer"></div>
+        </div>
       </section>
     </div>
   </main>
 
   <nav class="bottom-nav" aria-label="تنقل لوحة المالك">
     <div class="bottom-nav-inner">
-      <button class="nav-btn active" onclick="switchOwnerTab('tab-overview', this)">الملخصات والتعديل</button>
+      <button class="nav-btn active" onclick="switchOwnerTab('tab-overview', this)">ملخصات</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-staff', this)">الموظفون والتقييم</button>
-      <button class="nav-btn" onclick="switchOwnerTab('tab-deals', this)">البيع والشراء</button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-deals', this)">قسم البيع</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-system', this)">البيانات</button>
       <button class="nav-btn" id="navCommBtn" onclick="switchOwnerTab('tab-communication', this)">
         <span>التواصل</span>
         <span id="ownerCommBadge" class="unread-pill" style="display:none;">0</span>
       </button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-scheduled-props', this)">العقارات المجدولة</button>
     </div>
   </nav>
 
@@ -746,8 +739,8 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
-    const WORK_START_HOUR = 10; // 10:00 صباحاً
-    const WORK_END_HOUR = 21;   // 9:00 مساءً
+    const WORK_START_HOUR = 10;
+    const WORK_END_HOUR = 21;
 
     const CORE_ROLES = [
       'سعد (التواصل مع العملاء)',
@@ -763,9 +756,10 @@
       return `${y}-${m}-${day}`;
     }
 
+    // حتى صباح يوم السبت القادم
     function getUpcomingSaturdayEndStr(fromDate = new Date()) {
-      const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 23, 59, 59);
-      const day = d.getDay();
+      const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+      const day = d.getDay(); // 6 = السبت
       const daysUntilSat = (6 - day + 7) % 7;
       d.setDate(d.getDate() + daysUntilSat);
       return getLocalDateStr(d);
@@ -782,11 +776,11 @@
       return new Date().getHours() >= WORK_END_HOUR;
     }
 
-    // إنهاء لون البروفايل الذهبي بعد انتهاء الأسبوع (السبت) مع إبقاء النقاط والنجوم دائمة في السجل
+    // إزالة اللون الذهبي صباح يوم السبت وبقاء النقاط محفوظة
     function expireSaturdayGoldBadges(s) {
       const todayStr = getLocalDateStr();
       const nowDay = new Date().getDay();
-      if (nowDay === 0) {
+      if (nowDay === 6) {
         Object.keys(s.evaluations || {}).forEach((key) => {
           if (s.evaluations[key]) {
             s.evaluations[key].weekPointActive = false;
@@ -813,7 +807,7 @@
       const priority = ['مهمة جداً', 'مهمة', 'عادية'].includes(item.priority) ? item.priority : 'عادية';
       const pct = [0, 25, 50, 75, 100].includes(Number(item.completionPct))
         ? Number(item.completionPct)
-        : (status === 'تمت' ? 100 : (status === 'جاري العمل عليها' ? 50 : 0));
+        : (status === 'تمت' ? 100 : (status === 'ما تمت' ? 0 : 0));
       return {
         id: item.id || ('task-' + Math.random().toString(36).slice(2, 9)),
         title: String(item.title || ''),
@@ -894,6 +888,13 @@
       return true;
     }
 
+    function isGoldProfileActive(ev) {
+      if (!ev) return false;
+      if (new Date().getDay() === 6) return false;
+      if (ev.weekPointActive) return true;
+      return Number(ev.totalWeekPoints || 0) > 0;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -925,6 +926,11 @@
     let selectedArchiveRole = '';
     let activeReviewKey = '';
     let activeOwnerTabId = 'tab-overview';
+    let ownerDailySubView = 'daily';
+    let selectedDailyRoleKey = '';
+    let selectedPrevRoleKey = '';
+    let prevTasksSearchTerm = '';
+    let activeGoalPlanKey = '';
 
     function isOwnerUnlocked() {
       return localStorage.getItem(OWNER_SESSION_KEY) === 'true';
@@ -1074,7 +1080,7 @@
       if (typeof rawItem.completionPct === 'number') {
         return Math.max(0, Math.min(1, rawItem.completionPct / 100));
       }
-      return 0.5;
+      return 0;
     }
 
     function calcWeightedPeriodStats(arr) {
@@ -1143,19 +1149,26 @@
       };
     }
 
+    function toggleGoalPlanView(planKey) {
+      activeGoalPlanKey = activeGoalPlanKey === planKey ? '' : planKey;
+      renderOwnerGoals();
+    }
+
+    // المهام الجديدة تبدأ على 0% (وليس جاري العمل عليها 50%)
     function ownerAddTaskBox(period) {
       if (period === 'weekly' && (state.goals.weekly || []).length >= 150) {
         showToast('تم الوصول للحد الأقصى (150 مهمة)');
         return;
       }
+      activeGoalPlanKey = period;
       state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
       state.goals[period] = state.goals[period] || [];
       state.goals[period].push(normalizeGoalItem({
         id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         title: '',
-        status: 'جاري العمل عليها',
+        status: 'ما تمت',
         priority: 'عادية',
-        completionPct: 25,
+        completionPct: 0,
         progressNote: '',
         saved: false,
         updatedAt: getLocalDateStr()
@@ -1219,6 +1232,7 @@
       showToast('تم اعتماد إتمام المهام الأسبوعية');
     }
 
+    // رفع الجدول الأسبوعي: ترحيل الحصيلة والسكور إلى القائمة الشهرية والسكور الشهري وبدء أسبوع جديد
     function ownerUpdateWeeklyScheduleAndReset() {
       state.goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(state.goals);
@@ -1228,11 +1242,11 @@
       state.goals.monthly = state.goals.monthly || [];
       state.goals.monthly.push(normalizeGoalItem({
         id: 'wk-score-' + Date.now(),
-        title: `سكور ترحيل الأسبوع (${earnedPercent}% — ${earnedScore} نقطة)`,
+        title: `رفع الجدول الأسبوعي — سكور مرحلة (${earnedPercent}% — ${earnedScore} نقطة)`,
         status: earnedPercent >= 50 ? 'جاري العمل عليها' : 'ما تمت',
         priority: 'مهمة',
         completionPct: earnedPercent >= 75 ? 75 : (earnedPercent >= 25 ? 25 : 0),
-        progressNote: `مرحّل من الجدول الأسبوعي بتاريخ ${getLocalDateStr()}`,
+        progressNote: `مرفوع من الجدول الأسبوعي إلى القائمة الشهرية والسكور الشهري بتاريخ ${getLocalDateStr()}`,
         saved: true,
         updatedAt: getLocalDateStr()
       }));
@@ -1240,7 +1254,7 @@
       state.goals.weekly = [];
       saveState(state);
       renderOwnerGoals();
-      showToast('تم ترحيل السكور إلى الشهري وإعادة ضبط الجدول الأسبوعي لبداية أسبوع جديد');
+      showToast('تم رفع الجدول الأسبوعي وترحيل السكور إلى القائمة الشهرية والسكور الشهري');
     }
 
     function ownerResetMonthlyPlanManual() {
@@ -1283,7 +1297,7 @@
       const goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(goals);
 
-      const renderPeriodSection = (periodKey, label, statsObj, effectivePercent, extraActionsHtml = '') => {
+      const renderExpandedPlan = (periodKey, label, statsObj, effectivePercent, extraActionsHtml = '') => {
         const list = (goals[periodKey] || []).map(normalizeGoalItem);
         const stripsHtml = list.length
           ? list.map((g, idx) => `
@@ -1317,9 +1331,9 @@
                     <label>الحالة ونسبة الإنجاز</label>
                     <div style="display:flex; gap:6px;">
                       <select onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'status', this.value)">
-                        <option value="تمت" ${g.status === 'تمت' ? 'selected' : ''}>تمت</option>
+                        <option value="ما تمت" ${g.status === 'ما تمت' ? 'selected' : ''}>ما تمت (0%)</option>
                         <option value="جاري العمل عليها" ${g.status === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
-                        <option value="ما تمت" ${g.status === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
+                        <option value="تمت" ${g.status === 'تمت' ? 'selected' : ''}>تمت (100%)</option>
                       </select>
                       <select onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'completionPct', this.value)" style="max-width:95px;">
                         <option value="0" ${Number(g.completionPct) === 0 ? 'selected' : ''}>0%</option>
@@ -1334,7 +1348,7 @@
                 <input type="text" id="goalNote_${escapeAttr(g.id)}" value="${escapeAttr(g.progressNote)}" placeholder="ملاحظة أو تفصيل نسبة إنجاز هذه المهمة (اختياري)..." onchange="ownerUpdateGoalField('${periodKey}', '${escapeAttr(g.id)}', 'progressNote', this.value)" />
               </div>
             `).join('')
-          : '<div class="card-sub" style="margin-bottom:10px;">لا توجد مهام مضافة بعد؛ اضغط على (+ إضافة مهمة) لفتح شريط جديد.</div>';
+          : '<div class="card-sub" style="margin-bottom:10px;">لا توجد مهام مضافة بعد؛ اضغط على (+ إضافة مهمة) لفتح شريط جديد (يبدأ على 0%).</div>';
 
         return `
           <div class="staff-card-box">
@@ -1345,50 +1359,67 @@
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${extraActionsHtml}
-                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAddTaskBox('${periodKey}')">+ إضافة مهمة</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ownerAddTaskBox('${periodKey}')">+ إضافة مهمة (0%)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGoalPlanView('')">إغلاق المخطط</button>
               </div>
             </div>
             <div class="progress-bar" style="margin-bottom:12px;">
               <div class="progress-fill" style="width:${effectivePercent}%"></div>
             </div>
             ${stripsHtml}
-            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="ownerAddTaskBox('${periodKey}')">+ إضافة مهمة جديدة</button>
-            </div>
           </div>
         `;
       };
 
       const weeklyExtraButtons = `
         <button type="button" class="btn btn-outline btn-sm" onclick="ownerCompleteAllWeeklyTasks()">تم إنجاز هذه المهام كلها</button>
-        <button type="button" class="btn btn-gold btn-sm" onclick="ownerUpdateWeeklyScheduleAndReset()">تحديث الجدول الأسبوعي</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="ownerUpdateWeeklyScheduleAndReset()">رفع الجدول الأسبوعي</button>
       `;
 
       const monthlyExtraButtons = `
-        <button type="button" class="btn btn-gold btn-sm" onclick="ownerResetMonthlyPlanManual()">إعادة تحديث / بدء المخطط الشهري</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="ownerResetMonthlyPlanManual()">اعتماد وترحيل السكور الشهري</button>
       `;
+
+      let expandedHtml = '';
+      if (activeGoalPlanKey === 'weekly') {
+        expandedHtml = renderExpandedPlan('weekly', 'مخطط المهام الأسبوعية', calc.weeklyStats, calc.weeklyPercent, weeklyExtraButtons);
+      } else if (activeGoalPlanKey === 'monthly') {
+        expandedHtml = renderExpandedPlan('monthly', 'مخطط المهام الشهرية', calc.monthlyOwnStats, calc.monthlyPercent, monthlyExtraButtons);
+      } else if (activeGoalPlanKey === 'annual') {
+        expandedHtml = renderExpandedPlan('annual', 'مخطط المهام السنوية', calc.annualOwnStats, calc.annualPercent);
+      }
 
       box.innerHTML = `
         <div class="grid-3" style="margin-bottom:14px;">
-          <div class="kpi-box">
-            <div class="kpi-num">${calc.weeklyPercent}%</div>
-            <div class="kpi-label">المخطط الأسبوعي — السكور: ${calc.weeklyStats.score} / ${calc.weeklyStats.maxScore}</div>
+          <div class="kpi-box" style="cursor:pointer; ${activeGoalPlanKey === 'weekly' ? 'border:2px solid var(--forest);' : ''}" onclick="toggleGoalPlanView('weekly')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>مخطط المهام الأسبوعية</strong>
+              <span class="badge badge-ok">${calc.weeklyPercent}%</span>
+            </div>
+            <div class="kpi-num" style="margin-top:4px;">${calc.weeklyStats.score} / ${calc.weeklyStats.maxScore}</div>
+            <div class="kpi-label">السكور الأسبوعي — اضغط لفتح المهام</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.weeklyPercent}%"></div></div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-num">${calc.monthlyPercent}%</div>
-            <div class="kpi-label">المخطط الشهري — السكور: ${calc.monthlyOwnStats.score} / ${calc.monthlyOwnStats.maxScore}</div>
+          <div class="kpi-box" style="cursor:pointer; ${activeGoalPlanKey === 'monthly' ? 'border:2px solid var(--gold);' : ''}" onclick="toggleGoalPlanView('monthly')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>مخطط المهام الشهرية</strong>
+              <span class="badge badge-gold">${calc.monthlyPercent}%</span>
+            </div>
+            <div class="kpi-num" style="margin-top:4px;">${calc.monthlyOwnStats.score} / ${calc.monthlyOwnStats.maxScore}</div>
+            <div class="kpi-label">السكور الشهري — اضغط لفتح المهام</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.monthlyPercent}%"></div></div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-num">${calc.annualPercent}%</div>
-            <div class="kpi-label">المخطط السنوي — السكور: ${calc.annualOwnStats.score} / ${calc.annualOwnStats.maxScore}</div>
+          <div class="kpi-box" style="cursor:pointer; ${activeGoalPlanKey === 'annual' ? 'border:2px solid var(--forest-soft);' : ''}" onclick="toggleGoalPlanView('annual')">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>مخطط المهام السنوية</strong>
+              <span class="badge badge-blue">${calc.annualPercent}%</span>
+            </div>
+            <div class="kpi-num" style="margin-top:4px;">${calc.annualOwnStats.score} / ${calc.annualOwnStats.maxScore}</div>
+            <div class="kpi-label">السكور السنوي — اضغط لفتح المهام</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
           </div>
         </div>
-        ${renderPeriodSection('weekly', 'مخطط المهام الأسبوعية', calc.weeklyStats, calc.weeklyPercent, weeklyExtraButtons)}
-        ${renderPeriodSection('monthly', 'مخطط المهام الشهرية', calc.monthlyOwnStats, calc.monthlyPercent, monthlyExtraButtons)}
-        ${renderPeriodSection('annual', 'مخطط المهام السنوية', calc.annualOwnStats, calc.annualPercent)}
+        ${expandedHtml}
       `;
     }
 
@@ -1438,7 +1469,7 @@
           ev.logs.unshift({
             date: getLocalDateStr(),
             type: 'نقطة الأسبوع (فكرة جذرية)',
-            reason: `فكرة مؤثرة لتطوير بلان هاوس: ${idea.title}`
+            reason: `فكرة مؤثرة لتطوير بلان هاوس: ${idea.title} (بروفايل ذهبي حتى صباح السبت ${ev.goldUntilDate})`
           });
         } else {
           ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints || 0) - 1);
@@ -1451,7 +1482,7 @@
 
       saveState(state);
       renderOwnerAll();
-      showToast(idea.weekPointAwarded ? 'تم منح الفكرة نقطة الأسبوع وسيظهر للجميع' : 'تم إلغاء نقطة الأسبوع عن الفكرة');
+      showToast(idea.weekPointAwarded ? 'تم منح الفكرة نقطة الأسبوع وتفعيل اللون الذهبي حتى صباح السبت' : 'تم إلغاء نقطة الأسبوع عن الفكرة');
     }
 
     function ownerBoostIdeaRating(ideaId, delta) {
@@ -1480,13 +1511,12 @@
       const box = document.getElementById('ownerIdeasContainer');
       if (!box) return;
       const list = state.ideas || [];
-      const msgs = state.groupMessages || [];
-      if (!list.length && !msgs.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد أفكار أو مراسلات مقدمة من الفريق حتى الآن.</div>';
+      if (!list.length) {
+        box.innerHTML = '<div class="card-sub">لا توجد أفكار مقدمة من الفريق حتى الآن.</div>';
         return;
       }
 
-      const ideasHtml = list.map((item) => {
+      box.innerHTML = list.map((item) => {
         const badges = [];
         if (item.starAwarded) badges.push('<span class="badge badge-gold">نجمة ذهبية 🌟</span>');
         if (item.weekPointAwarded) badges.push('<span class="badge badge-ok">نقطة الأسبوع 🏆</span>');
@@ -1510,19 +1540,6 @@
           </div>
         `;
       }).join('');
-
-      const recentMsgsHtml = msgs.slice(0, 8).map((m) => `
-        <div class="sub-box ${m.isAdmin || m.role === 'المالك' ? 'admin-royal-msg' : ''}" style="margin-bottom:8px;">
-          <strong>${escapeHtml(m.senderName || '')}</strong> — <span class="badge ${m.isAdmin || m.role === 'المالك' ? 'badge-royal' : 'badge-ok'}">${escapeHtml(m.role || '')}</span>
-          <span class="card-sub" style="float:left;">${escapeHtml(m.time || '')}</span>
-          <div style="margin-top:6px; font-size:13px;">${escapeHtml(m.text || '')}</div>
-        </div>
-      `).join('');
-
-      box.innerHTML = `
-        ${ideasHtml}
-        ${msgs.length ? `<div class="sub-box" style="margin-top:12px;"><div style="font-weight:700; color:var(--forest); margin-bottom:8px;">آخر رسائل التواصل (${msgs.length})</div>${recentMsgsHtml}</div>` : ''}
-      `;
     }
 
     function isAdminMessage(m) {
@@ -1546,7 +1563,6 @@
         date: getLocalDateStr()
       };
 
-      // وضع رسائل الإدارة في المقدمة لتظهر أولاً بلون أخضر زيتوني ملكي
       state.groupMessages.unshift(newMsg);
       input.value = '';
       localStorage.setItem(OWNER_COMM_SEEN_KEY, String(state.groupMessages.length));
@@ -1564,7 +1580,6 @@
         return;
       }
 
-      // ترتيب رسائل الإدارة أولاً دائماً
       msgs.sort((a, b) => {
         const aAdm = isAdminMessage(a) ? 1 : 0;
         const bAdm = isAdminMessage(b) ? 1 : 0;
@@ -1636,6 +1651,95 @@
       return '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
     }
 
+    function switchOwnerDailySubView(mode) {
+      ownerDailySubView = mode === 'previous' ? 'previous' : 'daily';
+      const dailyBtn = document.getElementById('ownerDailySubBtn');
+      const prevBtn = document.getElementById('ownerPrevSubBtn');
+      const dailyBox = document.getElementById('ownerDailySummaryContainer');
+      const prevBox = document.getElementById('ownerPreviousTasksArchiveContainer');
+
+      if (dailyBtn) dailyBtn.className = ownerDailySubView === 'daily' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (prevBtn) prevBtn.className = ownerDailySubView === 'previous' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (dailyBox) dailyBox.style.display = ownerDailySubView === 'daily' ? 'block' : 'none';
+      if (prevBox) prevBox.style.display = ownerDailySubView === 'previous' ? 'block' : 'none';
+
+      if (ownerDailySubView === 'previous') renderOwnerPreviousTasksArchive();
+      else renderOwnerDailyOperations();
+    }
+
+    function toggleDailyStaffSelection(roleKey) {
+      selectedDailyRoleKey = selectedDailyRoleKey === roleKey ? '' : roleKey;
+      renderOwnerDailyOperations();
+    }
+
+    function togglePrevStaffSelection(roleKey) {
+      selectedPrevRoleKey = selectedPrevRoleKey === roleKey ? '' : roleKey;
+      renderOwnerPreviousTasksArchive();
+    }
+
+    function renderOwnerPreviousTasksArchive() {
+      const box = document.getElementById('ownerPreviousTasksArchiveContainer');
+      if (!box) return;
+
+      const searchHtml = `
+        <div class="sub-box" style="margin-bottom:12px;">
+          <label for="prevTasksSearchInput">بحث سريع في المهام السابقة (باسم المهمة أو التاريخ أو الحالة)</label>
+          <input id="prevTasksSearchInput" type="text" value="${escapeAttr(prevTasksSearchTerm)}" placeholder="مثال: 2026-11 أو بوست أو مونتاج..." oninput="prevTasksSearchTerm = this.value; renderOwnerPreviousTasksArchive();" />
+        </div>
+      `;
+
+      const staffButtonsHtml = CORE_ROLES.map((roleLabel, idx) => {
+        const rKey = `prev_${idx}`;
+        const isSelected = selectedPrevRoleKey === rKey;
+        return `
+          <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="togglePrevStaffSelection('${rKey}')">
+            ${escapeHtml(roleLabel.split(' ')[0])} — ${escapeHtml(roleLabel)}
+          </button>
+        `;
+      }).join('');
+
+      let detailHtml = '<div class="card-sub" style="margin-top:10px;">اضغط على اسم أي موظف (سعد، ينال، علي، مجد) لعرض كامل مهامه السابقة منذ بداية عمله في النظام.</div>';
+
+      if (selectedPrevRoleKey) {
+        const idx = Number(selectedPrevRoleKey.replace('prev_', ''));
+        const roleLabel = CORE_ROLES[idx];
+        const term = String(prevTasksSearchTerm || '').trim().toLowerCase();
+        const roleReports = (state.dailyReports || []).filter((r) => {
+          if (r.role !== roleLabel) return false;
+          if (!term) return true;
+          const hay = JSON.stringify(r).toLowerCase();
+          return hay.includes(term);
+        });
+
+        detailHtml = `
+          <div class="staff-card-box" style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <strong>كامل المهام السابقة لـ: ${escapeHtml(roleLabel)} (${roleReports.length} سجل)</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePrevStaffSelection('')">إغلاق</button>
+            </div>
+            ${
+              roleReports.length
+                ? roleReports.map((rep) => `
+                    <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+                      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                        <strong>التاريخ: ${escapeHtml(rep.date)}</strong>
+                        ${getWorkflowColorLabel(rep.status)}
+                      </div>
+                      <ul style="padding-right:18px; font-size:13px;">
+                        ${(rep.items || []).map((it) => `<li><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)} ${it.ownerNote ? `<div class="card-sub">ملاحظة: ${escapeHtml(it.ownerNote)}</div>` : ''}</li>`).join('')}
+                      </ul>
+                      ${rep.note ? `<div class="card-sub" style="margin-top:6px;">ملاحظة اليوم: ${escapeHtml(rep.note)}</div>` : ''}
+                    </div>
+                  `).join('')
+                : '<div class="card-sub">لا توجد مهام سابقة مطابقة لهذا الموظف أو البحث.</div>'
+            }
+          </div>
+        `;
+      }
+
+      box.innerHTML = `${searchHtml}<div style="display:flex; gap:8px; flex-wrap:wrap;">${staffButtonsHtml}</div>${detailHtml}`;
+    }
+
     function toggleTaskReviewPanel(key) {
       activeReviewKey = activeReviewKey === key ? '' : key;
       renderOwnerDailyOperations();
@@ -1699,7 +1803,29 @@
         ? `<div class="badge badge-gold" style="margin-bottom:12px;">يوم الأحد (${escapeHtml(selectedDate)}) عطلة رسمية — النظام يعمل والإرسال اختياري ولا يُسجَّل غياب أو تأخير.</div>`
         : '';
 
-      box.innerHTML = sundayBanner + CORE_ROLES.map((roleLabel, rIdx) => {
+      const selectorStripHtml = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          ${CORE_ROLES.map((roleLabel, rIdx) => {
+            const rep = reportsForDate.find((r) => r.role === roleLabel);
+            const rKey = `daily_${rIdx}`;
+            const isSelected = selectedDailyRoleKey === rKey;
+            const st = rep ? (rep.status || 'blue') : 'yellow';
+            return `
+              <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleDailyStaffSelection('${rKey}')">
+                <span>${escapeHtml(roleLabel.split(' ')[0])}</span>
+                <span class="badge ${st === 'green' ? 'badge-green' : (st === 'blue' ? 'badge-blue' : 'badge-yellow')}">${st === 'green' ? 'أخضر' : (st === 'blue' ? 'بانتظار المراجعة' : 'أصفر')}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const rolesToRender = selectedDailyRoleKey
+        ? CORE_ROLES.filter((_, rIdx) => `daily_${rIdx}` === selectedDailyRoleKey)
+        : CORE_ROLES;
+
+      box.innerHTML = sundayBanner + selectorStripHtml + rolesToRender.map((roleLabel) => {
+        const rIdx = CORE_ROLES.indexOf(roleLabel);
         const rep = reportsForDate.find((r) => r.role === roleLabel);
         const ev = ensureStaffEval(roleLabel);
         const lateAlert = (!rep && isToday && !sundayMode && isPastEndOfWorkDay())
@@ -1707,7 +1833,7 @@
           : (!rep ? `<span class="badge badge-warn">${sundayMode ? 'عطلة الأحد (اختياري)' : 'لم يُرسل بعد'}</span>` : '');
 
         const reviewKey = `${selectedDate}_${rIdx}`;
-        const isReviewOpen = activeReviewKey === reviewKey;
+        const isReviewOpen = activeReviewKey === reviewKey || selectedDailyRoleKey === `daily_${rIdx}`;
 
         let detailsHtml = '<div class="card-sub">لا يوجد ملخص مرسل لهذا التاريخ بعد.</div>';
         if (rep) {
@@ -1802,15 +1928,15 @@
 
         const workflowStatus = rep ? (rep.status || 'blue') : 'yellow';
         const isRed = isWarning24hActive(ev);
-        const isGold = !isRed && Boolean(ev.weekPointActive);
+        const isGold = !isRed && isGoldProfileActive(ev);
 
         return `
           <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <div>
-                <strong>${escapeHtml(roleLabel)}</strong>
+                <strong style="cursor:pointer; text-decoration:underline;" onclick="toggleDailyStaffSelection('daily_${rIdx}')">${escapeHtml(roleLabel)}</strong>
                 ${isRed ? '<span class="badge badge-late">أحمر — إنذار وخصم 24 ساعة</span>' : ''}
-                ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى السبت)</span>' : ''}
+                ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى صباح السبت)</span>' : ''}
                 ${getWorkflowColorLabel(workflowStatus)}
                 ${lateAlert}
               </div>
@@ -1844,9 +1970,9 @@
     function renderOwnerPhotoSchedule() {
       const box = document.getElementById('ownerPhotoScheduleContainer');
       if (!box) return;
-      const list = state.photoSchedule || [];
+      const list = (state.photoSchedule || []).filter((p) => p.sentToOwner === true || p.source === 'سعد');
       if (!list.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد عقارات مجدولة للتصوير حالياً.</div>';
+        box.innerHTML = '<div class="card-sub">لا توجد عقارات مجدولة مرسلة من ينال حالياً.</div>';
         return;
       }
 
@@ -1875,9 +2001,9 @@
                     ${item.locationOrLink ? `<div>عنوان/لوكيشن: ${escapeHtml(item.locationOrLink)}</div>` : ''}
                     ${item.specs ? `<div class="card-sub">${escapeHtml(item.specs)}</div>` : ''}
                   </td>
-                  <td>${escapeHtml(item.shootDay || 'الإثنين / الأربعاء')}</td>
+                  <td><span class="badge badge-ok">${escapeHtml(item.shootDay || 'الإثنين / الأربعاء')}</span></td>
                   <td><strong>${escapeHtml(item.scheduledTime || 'غير محددة بعد')}</strong></td>
-                  <td><span class="badge badge-ok">${escapeHtml(item.status || 'مجدول')}</span></td>
+                  <td><span class="badge badge-gold">${escapeHtml(item.status || 'مجدول من ينال')}</span></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -1889,11 +2015,11 @@
         <div class="grid-2" style="margin-bottom:14px;">
           <div class="sub-box" style="margin-bottom:0;">
             <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">عقارات تصوير يوم الاثنين (${mondayItems.length})</div>
-            ${mondayItems.length ? mondayItems.map((m) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(m.ownerName || m.propertyTitle || 'عقار')}</strong> — ${escapeHtml(m.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الاثنين بعد.</div>'}
+            ${mondayItems.length ? mondayItems.map((m) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(m.ownerName || m.propertyTitle || 'عقار')}</strong> — <span class="badge badge-ok">يوم الاثنين</span> — ${escapeHtml(m.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الاثنين بعد.</div>'}
           </div>
           <div class="sub-box" style="margin-bottom:0;">
             <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">عقارات تصوير يوم الأربعاء (${wednesdayItems.length})</div>
-            ${wednesdayItems.length ? wednesdayItems.map((w) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(w.ownerName || w.propertyTitle || 'عقار')}</strong> — ${escapeHtml(w.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الأربعاء بعد.</div>'}
+            ${wednesdayItems.length ? wednesdayItems.map((w) => `<div style="font-size:13px; margin-bottom:4px;">• <strong>${escapeHtml(w.ownerName || w.propertyTitle || 'عقار')}</strong> — <span class="badge badge-ok">يوم الأربعاء</span> — ${escapeHtml(w.scheduledTime || 'بانتظار الوقت')}</div>`).join('') : '<div class="card-sub">لا توجد عقارات محددة ليوم الأربعاء بعد.</div>'}
           </div>
         </div>
         ${renderScheduleTable(list)}
@@ -1980,7 +2106,7 @@
         const ev = ensureStaffEval(roleLabel);
         const safeId = roleLabel.replace(/[^a-zA-Z0-9]/g, '_');
         const isRed = isWarning24hActive(ev);
-        const isGold = !isRed && Boolean(ev.weekPointActive);
+        const isGold = !isRed && isGoldProfileActive(ev);
         const hasDeductionOrWarning = isRed || Number(ev.deductionTotal || 0) > 0;
 
         const isOpenForRole = activeComposer.roleKey === safeId && activeComposer.actionType;
@@ -1992,7 +2118,7 @@
               <div>
                 <strong>${escapeHtml(roleLabel)}</strong>
                 ${isRed ? '<span class="badge badge-late">ملف أحمر (24 ساعة)</span>' : ''}
-                ${isGold ? `<span class="badge badge-gold">ملف ذهبي حتى السبت (${escapeHtml(ev.goldUntilDate || '')})</span>` : ''}
+                ${isGold ? `<span class="badge badge-gold">ملف ذهبي حتى صباح السبت (${escapeHtml(ev.goldUntilDate || 'السبت')})</span>` : ''}
               </div>
               <div style="font-size:12px; font-weight:700;">
                 التقييم: ${Number(ev.baseStars).toFixed(1)} ⭐ |
@@ -2071,7 +2197,7 @@
           ev.logs.unshift({
             date: getLocalDateStr(),
             type: 'نقطة الأسبوع (تلقائية بعد 5 نجوم ذهبية)',
-            reason: `تم إكمال 5 نجوم ذهبية — الملف ذهبي حتى السبت (${ev.goldUntilDate})`
+            reason: `تم إكمال 5 نجوم ذهبية — الملف ذهبي حتى صباح السبت (${ev.goldUntilDate})`
           });
         }
         showToast('تم اعتماد النجمة الذهبية وثباتها في السجل');
@@ -2096,9 +2222,9 @@
         ev.logs.unshift({
           date: getLocalDateStr(),
           type: 'نقطة الأسبوع 🏆',
-          reason: `${reason} (الملف ذهبي حتى السبت ${ev.goldUntilDate})`
+          reason: `${reason} (الملف ذهبي حتى صباح السبت ${ev.goldUntilDate})`
         });
-        showToast('تم منح نقطة الأسبوع وثباتها في السجل');
+        showToast('تم منح نقطة الأسبوع وتفعيل اللون الذهبي حتى صباح السبت');
       } else if (actionType === 'revoke_week_point') {
         ev.totalWeekPoints = Math.max(0, Number(ev.totalWeekPoints || 0) - 1);
         if (Number(ev.totalWeekPoints) === 0) {
@@ -2288,10 +2414,11 @@
     function ownerDeleteProp(id) {
       recordDeletedId('properties', id);
       state.properties = state.properties.filter((p) => p.id !== id);
+      (state.workshops || []).filter((w) => w.propertyId === id).forEach((w) => recordDeletedId('workshops', w.id));
       state.workshops = state.workshops.filter((w) => w.propertyId !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف العقار نهائياً');
+      showToast('تم حذف العقار والورشات المرتبطة به نهائياً');
     }
 
     function clearOwnerPropForm() {
@@ -2342,11 +2469,11 @@
             <td>
               <select onchange="ownerChangeWorkshopStatus('${escapeAttr(w.id)}', this.value)" style="padding:5px; font-size:12px;">
                 <option value="قيد التنفيذ" ${w.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
-                <option value="بانتظار المباشرة" ${w.status === 'بانتظار المباشرة' ? 'selected' : ''}>بانتظار المباشرة</option>
                 <option value="مكتمل" ${w.status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+                <option value="متأخر" ${w.status === 'متأخر' ? 'selected' : ''}>متأخر</option>
               </select>
             </td>
-            <td>${escapeHtml(w.notes || '—')}</td>
+            <td>${escapeHtml(w.notes || '')}</td>
             <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف</button></td>
           </tr>
         `;
@@ -2355,48 +2482,51 @@
 
     function ownerChangeWorkshopStatus(id, status) {
       const w = state.workshops.find((x) => x.id === id);
-      if (w) {
-        w.status = status;
-        saveState(state);
-        showToast('تم تحديث حالة الورشة');
-      }
+      if (!w) return;
+      w.status = status;
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم تحديث حالة الورشة');
     }
 
     function ownerDeleteWorkshop(id) {
       recordDeletedId('workshops', id);
-      state.workshops = state.workshops.filter((x) => x.id !== id);
+      state.workshops = state.workshops.filter((w) => w.id !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف الورشة نهائياً');
+      showToast('تم حذف الورشة نهائياً من النظام');
     }
 
     function renderOwnerStaff() {
       const tbody = document.getElementById('ownerStaffBody');
-      const activeStaff = getActiveLoggedInStaffUsers();
-      if (!activeStaff.length) {
-        tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون دخول حالياً.</td></tr>';
+      if (!state.staffUsers || !state.staffUsers.length) {
+        tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون بعد.</td></tr>';
         return;
       }
-      tbody.innerHTML = activeStaff.map((u) => {
-        const st = u.status || 'بانتظار الموافقة';
-        const badgeCls = st === 'معتمد' ? 'badge-ok' : 'badge-warn';
+
+      tbody.innerHTML = state.staffUsers.map((u) => {
+        const isApproved = u.status === 'معتمد';
+        const isOnline = isApproved && u.isLoggedIn === true;
         return `
           <tr>
             <td><strong>${escapeHtml(u.fullName)}</strong></td>
-            <td>${u.age} سنة / ${escapeHtml(u.gender)}</td>
+            <td>${u.age} سنة — ${escapeHtml(u.gender)}</td>
             <td>${escapeHtml(u.phone)}</td>
             <td>${escapeHtml(u.role)}</td>
             <td>${escapeHtml(u.details || '—')}</td>
             <td>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                ${u.profilePhoto ? `<div><div class="card-sub">شخصية</div><img src="${u.profilePhoto}" class="id-thumb" alt="شخصية" /></div>` : ''}
-                ${u.idPhoto ? `<div><div class="card-sub">هوية (سري)</div><img src="${u.idPhoto}" class="id-thumb" alt="هوية" /></div>` : ''}
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${u.profilePhoto ? `<img src="${u.profilePhoto}" class="id-thumb" alt="صورة شخصية" />` : ''}
+                ${u.idPhoto ? `<img src="${u.idPhoto}" class="id-thumb" alt="صورة الهوية" />` : '<span class="card-sub">لا توجد صورة هوية</span>'}
               </div>
             </td>
-            <td><span class="badge ${badgeCls}">${escapeHtml(st)}</span></td>
+            <td>
+              <span class="badge ${isApproved ? 'badge-ok' : 'badge-warn'}">${escapeHtml(u.status || 'بانتظار الموافقة')}</span>
+              ${isApproved ? `<br><span class="badge ${isOnline ? 'badge-green' : 'badge-warn'}" style="margin-top:4px;">${isOnline ? 'متصل الآن' : 'غير متصل'}</span>` : ''}
+            </td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${st !== 'معتمد' ? `<button class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">موافقة</button>` : ''}
+                ${!isApproved ? `<button class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">موافقة</button>` : ''}
                 <button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button>
               </div>
             </td>
@@ -2407,46 +2537,26 @@
 
     function ownerDeleteStaff(id) {
       recordDeletedId('staffUsers', id);
-      state.staffUsers = state.staffUsers.filter((x) => x.id !== id);
+      state.staffUsers = (state.staffUsers || []).filter((u) => u.id !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف سجل الموظف');
+      showToast('تم حذف حساب الموظف');
     }
 
     function ownerAddDeal(e) {
       e.preventDefault();
       state.deals = state.deals || [];
-      state.deals.push({
+      state.deals.unshift({
         id: 'deal-' + Date.now(),
         code: document.getElementById('dealCode').value.trim(),
-        title: document.getElementById('dealTitle').value.trim(),
         price: Number(document.getElementById('dealPrice').value),
-        status: document.getElementById('dealStatus').value,
-        notes: document.getElementById('dealNotes').value.trim()
+        commissionRate: document.getElementById('dealCommission').value.trim(),
+        status: 'تم البيع'
       });
       saveState(state);
       e.target.reset();
       renderOwnerAll();
-      showToast('تمت إضافة العرض');
-    }
-
-    function renderOwnerDeals() {
-      const tbody = document.getElementById('ownerDealsBody');
-      const deals = state.deals || [];
-      if (!deals.length) {
-        tbody.innerHTML = '<tr><td colspan="6">لا توجد عروض حالياً.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = deals.map((d) => `
-        <tr>
-          <td><strong>${escapeHtml(d.code)}</strong></td>
-          <td>${escapeHtml(d.title)}</td>
-          <td>${Number(d.price).toLocaleString()}</td>
-          <td><span class="badge badge-warn">${escapeHtml(d.status)}</span></td>
-          <td>${escapeHtml(d.notes || '—')}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td>
-        </tr>
-      `).join('');
+      showToast('تمت إضافة الصفقة (تم البيع) وظهورها للموظفين');
     }
 
     function ownerDeleteDeal(id) {
@@ -2454,7 +2564,24 @@
       state.deals = (state.deals || []).filter((d) => d.id !== id);
       saveState(state);
       renderOwnerAll();
-      showToast('تم حذف العرض نهائياً');
+      showToast('تم حذف الصفقة');
+    }
+
+    function renderOwnerDeals() {
+      const tbody = document.getElementById('ownerDealsBody');
+      if (!state.deals || !state.deals.length) {
+        tbody.innerHTML = '<tr><td colspan="5">لا توجد عروض تم بيعها بعد.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.deals.map((d) => `
+        <tr>
+          <td><strong>${escapeHtml(d.code)}</strong></td>
+          <td><strong>${Number(d.price || 0).toLocaleString()}</strong></td>
+          <td><strong>${escapeHtml(d.commissionRate || '—')}</strong></td>
+          <td><span class="badge badge-green">تم البيع</span></td>
+          <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td>
+        </tr>
+      `).join('');
     }
 
     function exportSystemJson() {
@@ -2463,12 +2590,12 @@
     }
 
     function resetDemoData() {
-      const emptyState = normalizeState(null);
       localStorage.removeItem(STORAGE_KEY);
-      state = emptyState;
-      db.ref(DB_PATH).set(emptyState).catch(() => {});
+      localStorage.removeItem(OWNER_SESSION_KEY);
+      state = normalizeState(null);
+      saveState(state);
       renderOwnerAll();
-      showToast('تمت إعادة الضبط');
+      showToast('تمت إعادة ضبط البيانات');
     }
 
     function escapeHtml(str) {
