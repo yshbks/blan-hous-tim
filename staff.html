@@ -314,6 +314,12 @@
       border: 2px solid var(--gold) !important;
     }
 
+    .pinned-msg-card {
+      background: #fffdf4 !important;
+      border: 2px solid var(--gold) !important;
+      border-right: 5px solid var(--gold) !important;
+    }
+
     .staff-gold-card {
       background: linear-gradient(145deg, #fffdf4, #fcf2cf) !important;
       border: 2.5px solid #d4a017 !important;
@@ -499,7 +505,7 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="regPhone">رقم الجوال *</label>
-                  <input id="regPhone" type="tel" required placeholder="مثال: 05xxxxxxxx" />
+                  <input id="regPhone" type="tel" required placeholder="مثال: 0940482628" />
                 </div>
                 <div class="field">
                   <label for="regRole">المجال / التخصص *</label>
@@ -680,15 +686,21 @@
               <div class="card-sub">الخانة الأولى: التواصل مع التيم — الخانة الثانية: طرح أفكار لتطوير بلان هاوس</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <button type="button" id="btnStaffCommTeam" class="btn btn-primary btn-sm" onclick="switchStaffCommTab('team')">التواصل مع التيم</button>
-              <button type="button" id="btnStaffCommIdeas" class="btn btn-outline btn-sm" onclick="switchStaffCommTab('ideas')">طرح أفكار لتطوير بلان هاوس</button>
+              <button type="button" id="btnStaffCommTeam" class="btn btn-primary btn-sm" onclick="switchStaffCommTab('team')">
+                <span>التواصل مع التيم</span>
+                <span id="staffTeamTabBadge" class="badge badge-warn" style="display:none;">0</span>
+              </button>
+              <button type="button" id="btnStaffCommIdeas" class="btn btn-outline btn-sm" onclick="switchStaffCommTab('ideas')">
+                <span>طرح أفكار لتطوير بلان هاوس</span>
+                <span id="staffIdeasTabBadge" class="badge badge-warn" style="display:none;">0</span>
+              </button>
               <span class="badge badge-ok" id="messagesCountHeaderBadge">0 رسالة</span>
             </div>
           </div>
 
           <div id="staffCommTeamBox" class="sub-box" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:15px; margin-bottom:8px;">التواصل مع التيم (محفوظ دائماً)</div>
-            <div id="groupMessagesFeed" style="max-height:320px; overflow-y:auto; margin-bottom:10px;"></div>
+            <div class="card-title" style="font-size:15px; margin-bottom:8px;">التواصل مع التيم</div>
+            <div id="groupMessagesFeed" style="max-height:360px; overflow-y:auto; margin-bottom:10px;"></div>
             <form onsubmit="submitGroupChatMessage(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
               <input id="groupChatInput" type="text" required placeholder="اكتب رسالتك هنا للفريق..." style="flex:1; min-width:200px;" />
               <button type="submit" class="btn btn-primary btn-sm">إرسال الرسالة</button>
@@ -706,7 +718,7 @@
                 <label for="staffIdeaDesc">سرد الفكرة وتفاصيل ما نريد عمله *</label>
                 <textarea id="staffIdeaDesc" required placeholder="اشرح الفكرة كاملة والخطوات المقترحة لتطوير بلان هاوس..."></textarea>
               </div>
-              <button type="submit" class="btn btn-gold">حفظ وإرسال الفكرة إلى التواصل</button>
+              <button type="submit" class="btn btn-gold">حفظ وإرسال الفكرة</button>
             </form>
             <div id="staffIdeasList" style="margin-top:16px; display:flex; flex-direction:column; gap:10px;"></div>
           </div>
@@ -757,6 +769,7 @@
     const STORAGE_KEY = 'blan_house_system_v2';
     const STAFF_SESSION_KEY = 'blan_house_staff_session_v1';
     const STAFF_COMM_SEEN_KEY = 'blan_house_staff_comm_seen_count_v1';
+    const STAFF_IDEAS_SEEN_KEY = 'blan_house_staff_ideas_seen_count_v1';
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
@@ -766,6 +779,10 @@
       'علي (المونتاج)',
       'مجد (التصوير والجدولة)'
     ];
+
+    function normalizePhoneExact(val) {
+      return String(val ?? '').trim();
+    }
 
     function getLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
@@ -973,7 +990,13 @@
         workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
-        photoSchedule: Array.isArray(rawData.photoSchedule) ? rawData.photoSchedule : [],
+        photoSchedule: Array.isArray(rawData.photoSchedule)
+          ? rawData.photoSchedule.map((p) => ({
+              ...p,
+              ownerPhone: normalizePhoneExact(p.ownerPhone),
+              guidePhone: normalizePhoneExact(p.guidePhone)
+            }))
+          : [],
         evaluations: (rawData.evaluations && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData.ideas) ? rawData.ideas : [],
         groupMessages: Array.isArray(rawData.groupMessages) ? rawData.groupMessages : [],
@@ -1071,30 +1094,70 @@
       return Boolean(m && (m.isAdmin === true || m.role === 'المالك' || String(m.senderName || '').includes(OWNER_NAME)));
     }
 
+    function isStaffCommTabOpen() {
+      return Boolean(
+        currentStaff &&
+        currentStaff.status === 'معتمد' &&
+        document.getElementById('sec-ideas') &&
+        document.getElementById('sec-ideas').classList.contains('active')
+      );
+    }
+
+    function markStaffTeamSeen() {
+      localStorage.setItem(STAFF_COMM_SEEN_KEY, String((state.groupMessages || []).length));
+    }
+
+    function markStaffIdeasSeen() {
+      localStorage.setItem(STAFF_IDEAS_SEEN_KEY, String((state.ideas || []).length));
+    }
+
     function updateMessageCounterBadges() {
-      const count = (state.groupMessages || []).length;
-      const seenCount = Number(localStorage.getItem(STAFF_COMM_SEEN_KEY) || '0');
-      const unread = Math.max(0, count - seenCount);
-      const isCommOpen = currentStaff && currentStaff.status === 'معتمد' && document.getElementById('sec-ideas') && document.getElementById('sec-ideas').classList.contains('active');
+      const teamCount = (state.groupMessages || []).length;
+      const ideasCount = (state.ideas || []).length;
+      const seenTeam = Number(localStorage.getItem(STAFF_COMM_SEEN_KEY) || '0');
+      const seenIdeas = Number(localStorage.getItem(STAFF_IDEAS_SEEN_KEY) || '0');
+
+      const isCommOpen = isStaffCommTabOpen();
+      const unreadTeam = isCommOpen && activeStaffCommTab === 'team' ? 0 : Math.max(0, teamCount - seenTeam);
+      const unreadIdeas = isCommOpen && activeStaffCommTab === 'ideas' ? 0 : Math.max(0, ideasCount - seenIdeas);
+      const totalUnread = unreadTeam + unreadIdeas;
 
       const navBadge = document.getElementById('navMsgCounterBadge');
       const hdrBadge = document.getElementById('messagesCountHeaderBadge');
-      if (hdrBadge) hdrBadge.textContent = `${count} رسالة`;
+      const teamTabBadge = document.getElementById('staffTeamTabBadge');
+      const ideasTabBadge = document.getElementById('staffIdeasTabBadge');
+
+      if (hdrBadge) hdrBadge.textContent = `${teamCount} رسالة`;
+
+      if (teamTabBadge) {
+        if (unreadTeam > 0) {
+          teamTabBadge.style.display = 'inline-block';
+          teamTabBadge.textContent = String(unreadTeam);
+        } else {
+          teamTabBadge.style.display = 'none';
+          teamTabBadge.textContent = '0';
+        }
+      }
+
+      if (ideasTabBadge) {
+        if (unreadIdeas > 0) {
+          ideasTabBadge.style.display = 'inline-block';
+          ideasTabBadge.textContent = String(unreadIdeas);
+        } else {
+          ideasTabBadge.style.display = 'none';
+          ideasTabBadge.textContent = '0';
+        }
+      }
+
       if (navBadge) {
-        if (isCommOpen || unread <= 0) {
+        if (totalUnread <= 0) {
           navBadge.style.display = 'none';
           navBadge.textContent = '0';
         } else {
           navBadge.style.display = 'inline-block';
-          navBadge.textContent = String(unread);
+          navBadge.textContent = String(totalUnread);
         }
       }
-    }
-
-    function markStaffCommunicationSeen() {
-      const totalMsgs = (state.groupMessages || []).length;
-      localStorage.setItem(STAFF_COMM_SEEN_KEY, String(totalMsgs));
-      updateMessageCounterBadges();
     }
 
     function loadSavedSessionTab(userId) {
@@ -1181,6 +1244,10 @@
       applySessionGateUI();
 
       if (currentStaff && currentStaff.status === 'معتمد') {
+        if (isStaffCommTabOpen()) {
+          if (activeStaffCommTab === 'ideas') markStaffIdeasSeen();
+          else markStaffTeamSeen();
+        }
         renderProfileCard();
         renderMyDailyTasks();
         renderPreviousTasks();
@@ -1189,6 +1256,7 @@
         renderSoldDealsForStaff();
         renderGroupChatMessages();
         renderStaffIdeas();
+        updateMessageCounterBadges();
       }
     }
 
@@ -1318,7 +1386,7 @@
       const fullName = document.getElementById('regFullName').value.trim();
       const age = Number(document.getElementById('regAge').value);
       const gender = document.getElementById('regGender').value;
-      const phone = document.getElementById('regPhone').value.trim();
+      const phone = normalizePhoneExact(document.getElementById('regPhone').value);
       const role = document.getElementById('regRole').value;
       const details = document.getElementById('regDetails').value.trim();
       const password = document.getElementById('regPassword').value;
@@ -1389,7 +1457,7 @@
       const password = document.getElementById('loginPassword').value;
 
       const found = state.staffUsers.find(
-        (u) => (u.phone === identifier || normalizeTripletName(u.fullName) === normalizeTripletName(identifier)) && u.password === password
+        (u) => (normalizePhoneExact(u.phone) === normalizePhoneExact(identifier) || normalizeTripletName(u.fullName) === normalizeTripletName(identifier)) && u.password === password
       );
 
       if (!found) {
@@ -1441,7 +1509,7 @@
         return `
           <div class="message-bubble-item ${fromManager ? 'admin-royal-msg' : ''}">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-              <strong>${fromManager ? '👑 ' + escapeHtml(OWNER_NAME) + ' (المدير)' : escapeHtml(m.senderName || currentStaff.fullName)}</strong>
+              <strong>${fromManager ? escapeHtml(OWNER_NAME) + ' (المدير)' : escapeHtml(m.senderName || currentStaff.fullName)}</strong>
               <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
             </div>
             <div>${escapeHtml(m.text || '')}</div>
@@ -1578,13 +1646,13 @@
       } else if (tabId === 'sec-sold') {
         renderSoldDealsForStaff();
       } else if (tabId === 'sec-ideas') {
-        markStaffCommunicationSeen();
         switchStaffCommTab(activeStaffCommTab);
         renderGroupChatMessages();
         renderStaffIdeas();
       } else if (tabId === 'sec-profile') {
         renderProfileCard();
       }
+      updateMessageCounterBadges();
     }
 
     function switchStaffCommTab(subTab) {
@@ -1598,6 +1666,12 @@
       if (ideasBtn) ideasBtn.className = activeStaffCommTab === 'ideas' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
       if (teamBox) teamBox.style.display = activeStaffCommTab === 'team' ? 'block' : 'none';
       if (ideasBox) ideasBox.style.display = activeStaffCommTab === 'ideas' ? 'block' : 'none';
+
+      if (isStaffCommTabOpen()) {
+        if (activeStaffCommTab === 'ideas') markStaffIdeasSeen();
+        else markStaffTeamSeen();
+      }
+      updateMessageCounterBadges();
     }
 
     function renderSoldDealsForStaff() {
@@ -1803,6 +1877,10 @@
 
       const sentIds = new Set();
       targets.forEach((item) => {
+        const ownerPhoneEl = document.getElementById(`yenalOwnerPhone_${item.id}`);
+        if (ownerPhoneEl) item.ownerPhone = normalizePhoneExact(ownerPhoneEl.value);
+        const guidePhoneEl = document.getElementById(`yenalGuidePhone_${item.id}`);
+        if (guidePhoneEl) item.guidePhone = normalizePhoneExact(guidePhoneEl.value);
         const timeEl = document.getElementById(`yenalSchedTime_${item.id}`);
         if (timeEl) item.scheduledTime = timeEl.value.trim();
         const dayEl = document.getElementById(`yenalSchedDay_${item.id}`);
@@ -1810,6 +1888,7 @@
         if (!item.shootDay) item.shootDay = getAutoShootDayFromDate();
         item.sentToOwner = true;
         item.sentAt = new Date().toISOString();
+        item.photoState = item.photoState || 'بانتظار التصوير';
         item.status = `مُرسل للمالك (تصوير ${item.shootDay}${item.scheduledTime ? ' — ' + item.scheduledTime : ''})`;
         sentIds.add(item.id);
       });
@@ -1860,16 +1939,14 @@
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteYenalIncomingProperty('${escapeAttr(item.id)}')">حذف</button>
               </div>
             </div>
-            <div class="grid-2" style="margin-bottom:8px;">
+            <div class="grid-3" style="margin-bottom:8px;">
               <input type="text" value="${escapeAttr(item.ownerName || '')}" placeholder="اسم العارض" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerName', this.value)" />
-              <input type="text" value="${escapeAttr(item.ownerPhone || '')}" placeholder="رقم المالك الأساسي" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
+              <input type="tel" id="yenalOwnerPhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.ownerPhone))}" placeholder="رقم المالك الأساسي (مثال: 0940482628)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
+              <input type="tel" id="yenalGuidePhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.guidePhone))}" placeholder="رقم الدليل / الشخص الذي يدلنا على العقار (مثال: 0940482628)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
             </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input type="text" value="${escapeAttr(item.guidePhone || '')}" placeholder="رقم الشخص الدليل (اختياري)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
-              <div style="display:flex; gap:6px; align-items:center;">
-                <input type="text" value="${escapeAttr(item.locationOrLink || '')}" placeholder="رابط اللوكيشن أو العنوان" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'locationOrLink', this.value)" />
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink || '')}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>
-              </div>
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+              <input type="text" value="${escapeAttr(item.locationOrLink || '')}" placeholder="رابط اللوكيشن أو العنوان" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'locationOrLink', this.value)" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink || '')}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>
             </div>
             <div class="field" style="margin-bottom:8px;">
               <label>وصف العقار كامل</label>
@@ -1900,6 +1977,7 @@
     function saveSaadVipDraftRow(idx) {
       const row = saadVipClientsDraft[idx];
       if (!row) return;
+      row.phone = normalizePhoneExact(row.phone);
       saveState(state);
       showToast(`تم حفظ بيانات العميل المهم #${idx + 1} (${row.name || 'بدون اسم'})`);
     }
@@ -1912,6 +1990,8 @@
     function saveSaadPropDraftRow(idx) {
       const row = saadOfferedPropsDraft[idx];
       if (!row) return;
+      row.ownerPhone = normalizePhoneExact(row.ownerPhone);
+      row.guidePhone = normalizePhoneExact(row.guidePhone);
       saveState(state);
       showToast(`تم حفظ بيانات العقار رقم ${idx + 1} (${row.ownerName || 'بدون اسم'})`);
     }
@@ -1934,11 +2014,10 @@
       }
     }
 
-    // تحديث البيانات بدون إعادة رسم الحقول أثناء الكتابة حتى لا يفقد المستخدم التركيز أو يخرج من خانة الساعة
     function updateYenalPhotoFieldSilent(id, field, value) {
       const item = (state.photoSchedule || []).find((p) => p.id === id);
       if (!item) return;
-      item[field] = value;
+      item[field] = (field === 'ownerPhone' || field === 'guidePhone') ? normalizePhoneExact(value) : value;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeSystemState(state)));
       } catch (e) {}
@@ -2021,7 +2100,7 @@
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
               <input type="text" id="saadVipName_${idx}" value="${escapeAttr(row.name)}" placeholder="1. اسم الشخص العميل المهم" oninput="saadVipClientsDraft[${idx}].name = this.value" />
-              <input type="tel" id="saadVipPhone_${idx}" value="${escapeAttr(row.phone)}" placeholder="2. رقم العميل المهم" oninput="saadVipClientsDraft[${idx}].phone = this.value" />
+              <input type="tel" id="saadVipPhone_${idx}" value="${escapeAttr(row.phone)}" placeholder="2. رقم العميل المهم (مثال: 0940482628)" oninput="saadVipClientsDraft[${idx}].phone = normalizePhoneExact(this.value)" />
             </div>
             <input type="text" id="saadVipReq_${idx}" value="${escapeAttr(row.request)}" placeholder="3. وصف العقار أو وصف الطلب الذي يريده العميل المهم" oninput="saadVipClientsDraft[${idx}].request = this.value" />
           </div>
@@ -2035,10 +2114,10 @@
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
               <input type="text" id="saadPropOwner_${idx}" value="${escapeAttr(row.ownerName)}" placeholder="1. اسم الشخص الذي يريد عرض عقاره" oninput="saadOfferedPropsDraft[${idx}].ownerName = this.value" />
-              <input type="tel" id="saadPropPhone_${idx}" value="${escapeAttr(row.ownerPhone)}" placeholder="2. رقم المالك الأساسي" oninput="saadOfferedPropsDraft[${idx}].ownerPhone = this.value" />
+              <input type="tel" id="saadPropPhone_${idx}" value="${escapeAttr(row.ownerPhone)}" placeholder="2. رقم المالك الأساسي (مثال: 0940482628)" oninput="saadOfferedPropsDraft[${idx}].ownerPhone = normalizePhoneExact(this.value)" />
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
-              <input type="tel" id="saadPropGuide_${idx}" value="${escapeAttr(row.guidePhone)}" placeholder="3. رقم الشخص الذي سيبعثه المالك ليدلنا على العقار (اختياري)" oninput="saadOfferedPropsDraft[${idx}].guidePhone = this.value" />
+              <input type="tel" id="saadPropGuide_${idx}" value="${escapeAttr(row.guidePhone)}" placeholder="3. رقم الدليل / الشخص الذي يدلنا على العقار (مثال: 0940482628)" oninput="saadOfferedPropsDraft[${idx}].guidePhone = normalizePhoneExact(this.value)" />
               <input type="text" id="saadPropLoc_${idx}" value="${escapeAttr(row.locationOrLink)}" placeholder="4. رابط اللوكيشن أو وصف كتابي لعنوان العقار" oninput="saadOfferedPropsDraft[${idx}].locationOrLink = this.value" />
             </div>
             <textarea id="saadPropSpecs_${idx}" placeholder="5. مواصفات العقار كاملة (وصفه، سعره، مساحته، وكل ما يخص العقار)..." oninput="saadOfferedPropsDraft[${idx}].specs = this.value">${escapeHtml(row.specs)}</textarea>
@@ -2074,7 +2153,6 @@
           <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('سعد (التواصل مع العملاء)')">إرسال ملخص نهاية اليوم</button>
         `;
       } else if (role.startsWith('ينال')) {
-        // المهام اليومية لـ ينال فقط (بدون قسم الأشخاص العارضين لعقاراتهم الذي نُقل إلى العقارات المجدولة)
         innerHtml += `
           <div class="sub-box" style="margin-bottom:0;">
             <div class="card-title" style="font-size:15px; margin-bottom:10px;">جدول المهام اليومية</div>
@@ -2212,12 +2290,16 @@
       if (role.startsWith('سعد')) {
         const repliedVal = document.getElementById('saadRepliedAll') ? document.getElementById('saadRepliedAll').value : 'تم / موافق';
         items.push({ label: 'هل قمت بالرد على جميع العملاء؟', value: repliedVal });
-        vipClients = saadVipClientsDraft.filter(
-          (c) => (c.name || '').trim() || (c.phone || '').trim() || (c.request || '').trim()
-        );
-        offeredProperties = saadOfferedPropsDraft.filter(
-          (p) => (p.ownerName || '').trim() || (p.ownerPhone || '').trim() || (p.guidePhone || '').trim() || (p.locationOrLink || '').trim() || (p.specs || '').trim()
-        );
+        vipClients = saadVipClientsDraft
+          .filter((c) => (c.name || '').trim() || (c.phone || '').trim() || (c.request || '').trim())
+          .map((c) => ({ ...c, phone: normalizePhoneExact(c.phone) }));
+        offeredProperties = saadOfferedPropsDraft
+          .filter((p) => (p.ownerName || '').trim() || (p.ownerPhone || '').trim() || (p.guidePhone || '').trim() || (p.locationOrLink || '').trim() || (p.specs || '').trim())
+          .map((p) => ({
+            ...p,
+            ownerPhone: normalizePhoneExact(p.ownerPhone),
+            guidePhone: normalizePhoneExact(p.guidePhone)
+          }));
 
         state.photoSchedule = state.photoSchedule || [];
         offeredProperties.forEach((p, idx) => {
@@ -2225,13 +2307,14 @@
             id: 'ps-' + Date.now() + '-' + idx,
             source: 'سعد',
             ownerName: p.ownerName || '',
-            ownerPhone: p.ownerPhone || '',
-            guidePhone: p.guidePhone || '',
+            ownerPhone: normalizePhoneExact(p.ownerPhone),
+            guidePhone: normalizePhoneExact(p.guidePhone),
             locationOrLink: p.locationOrLink || '',
             propertyTitle: p.ownerName || `عقار معروض #${idx + 1}`,
             specs: p.specs || '',
             shootDay: autoDay,
             scheduledTime: '',
+            photoState: 'بانتظار التصوير',
             status: `وارد من سعد — مصنّف لتصوير ${autoDay}`
           });
         });
@@ -2295,6 +2378,16 @@
       );
     }
 
+    function togglePinGroupMessage(msgId) {
+      const msg = (state.groupMessages || []).find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.pinned = !msg.pinned;
+      msg.pinnedAt = msg.pinned ? Date.now() : null;
+      saveState(state);
+      renderGroupChatMessages();
+      showToast(msg.pinned ? 'تم تثبيت الرسالة لتظهر أولاً للجميع' : 'تم إلغاء تثبيت الرسالة');
+    }
+
     function submitGroupChatMessage(e) {
       e.preventDefault();
       if (!currentStaff || currentStaff.status !== 'معتمد') return;
@@ -2303,22 +2396,23 @@
       if (!text) return;
 
       state.groupMessages = state.groupMessages || [];
-      state.groupMessages.push({
+      state.groupMessages.unshift({
         id: 'msg-' + Date.now(),
         senderName: currentStaff.fullName,
         role: currentStaff.role,
         isAdmin: false,
+        pinned: false,
         text,
         date: getLocalDateStr(),
         time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })
       });
 
       inp.value = '';
-      localStorage.setItem(STAFF_COMM_SEEN_KEY, String(state.groupMessages.length));
+      markStaffTeamSeen();
       saveState(state);
       renderGroupChatMessages();
       updateMessageCounterBadges();
-      showToast('تم إرسال الرسالة وحفظها في التواصل');
+      showToast('تم إرسال الرسالة وحفظها في التواصل مع التيم');
     }
 
     function renderGroupChatMessages() {
@@ -2332,18 +2426,28 @@
         return;
       }
 
-      msgs.sort((a, b) => (isAdminMessage(b) ? 1 : 0) - (isAdminMessage(a) ? 1 : 0));
+      msgs.sort((a, b) => {
+        const aPin = a.pinned ? 1 : 0;
+        const bPin = b.pinned ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        return 0;
+      });
 
       feed.innerHTML = msgs.map((m) => {
         const royal = isAdminMessage(m);
+        const pinned = Boolean(m.pinned);
         return `
-          <div class="message-bubble-item ${royal ? 'admin-royal-msg' : ''}">
+          <div class="message-bubble-item ${pinned ? 'pinned-msg-card' : (royal ? 'admin-royal-msg' : '')}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
               <div>
-                <span class="badge ${royal ? 'badge-royal admin-royal-avatar' : 'badge-ok'}">${royal ? '👑 ' : ''}${escapeHtml(m.senderName || '')}</span>
+                ${pinned ? '<span class="badge badge-gold">مثبّت 📌</span> ' : ''}
+                <span class="badge ${royal ? 'badge-royal admin-royal-avatar' : 'badge-ok'}">${escapeHtml(m.senderName || '')}</span>
                 <span class="card-sub">${escapeHtml(m.role || '')}</span>
               </div>
-              <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="togglePinGroupMessage('${escapeAttr(m.id)}')">${pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
+              </div>
             </div>
             <div style="font-size:${royal ? '15px' : '14px'}; font-weight:${royal ? '700' : '400'}; color:${royal ? 'var(--olive-royal)' : 'var(--text-main)'};">${escapeHtml(m.text || '')}</div>
           </div>
@@ -2357,7 +2461,6 @@
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
       const ideaId = 'idea-' + Date.now();
-      const nowTime = new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
       const todayStr = getLocalDateStr();
 
       state.ideas = state.ideas || [];
@@ -2371,23 +2474,12 @@
         weekPointAwarded: false
       });
 
-      state.groupMessages = state.groupMessages || [];
-      state.groupMessages.unshift({
-        id: 'msg-idea-' + Date.now(),
-        senderName: currentStaff.fullName,
-        role: `${currentStaff.role} — طرح فكرة`,
-        isAdmin: false,
-        ideaId,
-        text: `💡 فكرة جديدة (${title}): ${desc}`,
-        date: todayStr,
-        time: nowTime
-      });
-
-      saveState(state);
       e.target.reset();
-      renderGroupChatMessages();
+      markStaffIdeasSeen();
+      saveState(state);
       renderStaffIdeas();
-      showToast('تم إرسال الفكرة إلى قسم التواصل ووصولها للإدارة');
+      updateMessageCounterBadges();
+      showToast('تم حفظ الفكرة في قسم طرح أفكار لتطوير بلان هاوس');
     }
 
     function renderStaffIdeas() {
