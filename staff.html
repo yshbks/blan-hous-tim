@@ -509,16 +509,33 @@
                 </div>
                 <div class="field">
                   <label for="regRole">المجال / التخصص *</label>
-                  <select id="regRole" required>
-                    <option value="سعد (التواصل مع العملاء)">سعد — التواصل مع العملاء</option>
-                    <option value="ينال (إدخال البيانات وتصميم البوستات)">ينال — إدخال البيانات وتصميم البوستات</option>
-                    <option value="علي (المونتاج)">علي — المونتاج</option>
-                    <option value="مجد (التصوير والجدولة)">مجد — التصوير والجدولة</option>
-                    <option value="متخصص إكساء">متخصص إكساء</option>
-                    <option value="مبيعات وتسويق">مبيعات وتسويق</option>
-                    <option value="إشراف ميداني">إشراف ميداني</option>
-                    <option value="متابعة عملاء">متابعة عملاء</option>
+                  <select id="regRole" required onchange="onSpecialtySelectionChange()">
+                    <optgroup label="التخصصات الأساسية المتاحة الآن">
+                      <option value="مسؤول التواصل الاجتماعي ومتابعة العملاء">مسؤول التواصل الاجتماعي ومتابعة العملاء</option>
+                      <option value="منتج ومحرّك فيديو عقاري">منتج ومحرّك فيديو عقاري</option>
+                      <option value="مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس">مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس</option>
+                      <option value="كاتب محتوى وإعلانات عقارية">كاتب محتوى وإعلانات عقارية</option>
+                      <option value="وجه إعلامي لبلان هاوس">وجه إعلامي لبلان هاوس</option>
+                    </optgroup>
+                    <optgroup label="التخصصات المستقبلية في بلان هاوس">
+                      <option value="منسّق معاينات ومبيعات ميدانية">منسّق معاينات ومبيعات ميدانية</option>
+                      <option value="منسّق استقطاب ملاك وعروض عقارية">منسّق استقطاب ملاك وعروض عقارية</option>
+                      <option value="مشرف إكساء وتنفيذ مواقع">مشرف إكساء وتنفيذ مواقع</option>
+                      <option value="حاسب كميات ومشتريات إكساء">حاسب كميات ومشتريات إكساء</option>
+                      <option value="منسّق جودة وتدقيق بيانات (QC)">منسّق جودة وتدقيق بيانات (QC)</option>
+                    </optgroup>
+                    <option value="أخرى">أخرى (تخصص خارج القائمة)</option>
                   </select>
+                </div>
+              </div>
+
+              <div id="customSpecialtyBox" class="sub-box" style="display:none; background:#fffdf4; border-color:var(--gold);">
+                <div class="field" style="margin-bottom:6px;">
+                  <label for="regCustomRole">اكتب التخصص المطلوب يدوياً *</label>
+                  <input id="regCustomRole" type="text" placeholder="مثال: محاسب مالي / مصمم داخلي..." />
+                </div>
+                <div class="card-sub" style="color:#8a5a00; font-weight:600;">
+                  تنويه: بلان هاوس لا تستقبل حالياً إلا التخصصات الموجودة (الأساسية والمستقبلية)، ومع ذلك يمكنك إرسال طلبك ليُحفظ للمراجعة وتوظيفك عند الحاجة مستقبلاً.
                 </div>
               </div>
 
@@ -629,7 +646,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">مهامي</div>
-              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — ولينال يتوفر أيضاً قسم (العقارات المجدولة)</div>
+              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — وللمجدولين يتوفر أيضاً قسم (العقارات المجدولة)</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" id="btnViewDailyTasks" class="btn btn-primary btn-sm" onclick="switchTasksSubView('daily')">المهام اليومية</button>
@@ -773,12 +790,40 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
-    const CORE_ROLES = [
-      'سعد (التواصل مع العملاء)',
-      'ينال (إدخال البيانات وتصميم البوستات)',
-      'علي (المونتاج)',
-      'مجد (التصوير والجدولة)'
+    const CORE_SPECIALTIES = [
+      'مسؤول التواصل الاجتماعي ومتابعة العملاء',
+      'منتج ومحرّك فيديو عقاري',
+      'مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس',
+      'كاتب محتوى وإعلانات عقارية',
+      'وجه إعلامي لبلان هاوس'
     ];
+
+    const FUTURE_SPECIALTIES = [
+      'منسّق معاينات ومبيعات ميدانية',
+      'منسّق استقطاب ملاك وعروض عقارية',
+      'مشرف إكساء وتنفيذ مواقع',
+      'حاسب كميات ومشتريات إكساء',
+      'منسّق جودة وتدقيق بيانات (QC)'
+    ];
+
+    function sanitizeExternalUrl(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+      } catch (e) {}
+      return '';
+    }
+
+    function onSpecialtySelectionChange() {
+      const sel = document.getElementById('regRole');
+      const box = document.getElementById('customSpecialtyBox');
+      const inp = document.getElementById('regCustomRole');
+      const isOther = sel && sel.value === 'أخرى';
+      if (box) box.style.display = isOther ? 'block' : 'none';
+      if (inp) inp.required = Boolean(isOther);
+    }
 
     function normalizePhoneExact(val) {
       return String(val ?? '').trim();
@@ -1062,6 +1107,27 @@
     let activePeriodView = 'weekly';
     let activeStaffCommTab = 'team';
     let yenalSelectedPhotoIds = [];
+
+    function getEvalForStaff(user) {
+      if (!user || !state.evaluations) return {};
+      return state.evaluations[user.id] || state.evaluations[user.role] || {};
+    }
+
+    function isClientFollowupRole(role) {
+      return String(role || '').includes('التواصل الاجتماعي') || String(role || '').includes('العملاء');
+    }
+
+    function isContentDataRole(role) {
+      return String(role || '').includes('إدخال البيانات') || String(role || '').includes('محتوى');
+    }
+
+    function isMontageRole(role) {
+      return String(role || '').includes('فيديو') || String(role || '').includes('مونتاج');
+    }
+
+    function isPhotoScheduleRole(role) {
+      return String(role || '').includes('مصور') || String(role || '').includes('جدولة') || String(role || '').includes('مجدول');
+    }
 
     function copyTextToClipboard(text, msg) {
       const val = String(text || '').trim();
@@ -1387,7 +1453,10 @@
       const age = Number(document.getElementById('regAge').value);
       const gender = document.getElementById('regGender').value;
       const phone = normalizePhoneExact(document.getElementById('regPhone').value);
-      const role = document.getElementById('regRole').value;
+      const selectedRole = document.getElementById('regRole').value;
+      const customRole = (document.getElementById('regCustomRole')?.value || '').trim();
+      const role = selectedRole === 'أخرى' ? (customRole || 'تخصص خارج القائمة (أخرى)') : selectedRole;
+      const specialtyCategory = CORE_SPECIALTIES.includes(selectedRole) ? 'core' : (FUTURE_SPECIALTIES.includes(selectedRole) ? 'future' : 'other');
       const details = document.getElementById('regDetails').value.trim();
       const password = document.getElementById('regPassword').value;
 
@@ -1397,13 +1466,6 @@
       );
       if (duplicateName) {
         showToast('هذا الاسم الثلاثي مسجل مسبقاً ولا يمكن تكراره أو انتحاله');
-        return;
-      }
-
-      const coreRoleTaken = ['سعد', 'ينال', 'علي', 'مجد'].some((prefix) => role.startsWith(prefix)) &&
-        (state.staffUsers || []).some((u) => u.role === role);
-      if (coreRoleTaken) {
-        showToast('هذا الحساب الأساسي محجوز لصاحبه؛ سجل دخولك بحسابك القديم إذا كنت صاحبه');
         return;
       }
 
@@ -1420,6 +1482,7 @@
         gender,
         phone,
         role,
+        specialtyCategory,
         details,
         password,
         profilePhoto: attachedProfileBase64,
@@ -1439,6 +1502,7 @@
           submitBtn.textContent = 'إرسال طلب التسجيل إلى قائمة الانتظار';
         }
         e.target.reset();
+        onSpecialtySelectionChange();
         attachedProfileBase64 = '';
         attachedIdBase64 = '';
         document.getElementById('photosPreviewBox').style.display = 'none';
@@ -1498,7 +1562,7 @@
       const feed = document.getElementById('myPrivateThreadFeed');
       if (!feed || !currentStaff) return;
       const threadMsgs = (state.privateMessages || []).filter(
-        (m) => m.staffId === currentStaff.id || m.staffRole === currentStaff.role
+        (m) => m.staffId === currentStaff.id || (!m.staffId && m.staffRole === currentStaff.role)
       );
       if (!threadMsgs.length) {
         feed.innerHTML = '<div class="card-sub">لا توجد مراسلات خاصة مع المدير بعد.</div>';
@@ -1555,19 +1619,20 @@
         return;
       }
 
-      const ev = (state.evaluations && state.evaluations[currentStaff.role]) || {
-        baseStars: 5.0,
-        goldStarsCycle: 0,
-        totalGoldStars: 0,
-        totalWeekPoints: 0,
-        weekPointActive: false,
-        goldUntilDate: null,
-        warning24h: null,
-        logs: []
+      const evRaw = getEvalForStaff(currentStaff);
+      const ev = {
+        baseStars: evRaw.baseStars ?? 5.0,
+        goldStarsCycle: evRaw.goldStarsCycle || 0,
+        totalGoldStars: evRaw.totalGoldStars || 0,
+        totalWeekPoints: evRaw.totalWeekPoints || 0,
+        weekPointActive: Boolean(evRaw.weekPointActive),
+        goldUntilDate: evRaw.goldUntilDate || null,
+        warning24h: evRaw.warning24h || null,
+        logs: Array.isArray(evRaw.logs) ? evRaw.logs : []
       };
 
       const isRed = isWarning24hActive(ev);
-      const isGold = !isRed && (Boolean(ev.weekPointActive) || (Number(ev.totalWeekPoints || 0) > 0 && new Date().getDay() !== 6));
+      const isGold = !isRed && ev.weekPointActive && new Date().getDay() !== 6;
 
       card.classList.remove('staff-gold-card', 'staff-red-card');
       if (isRed) {
@@ -1586,16 +1651,19 @@
         avatarEl.style.display = 'none';
       }
 
-      const recentLogs = (ev.logs || []).map((l) => `
-        <div class="message-bubble-item">
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-            <strong>${escapeHtml(l.type)}</strong>
-            <span class="card-sub">${escapeHtml(l.date)}</span>
+      const recentLogs = (ev.logs || []).map((l) => {
+        const safeVideo = sanitizeExternalUrl(l.videoUrl);
+        return `
+          <div class="message-bubble-item">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <strong>${escapeHtml(l.type)}</strong>
+              <span class="card-sub">${escapeHtml(l.date)}</span>
+            </div>
+            <div>${escapeHtml(l.reason)}</div>
+            ${safeVideo ? `<div style="margin-top:6px;"><a href="${escapeAttr(safeVideo)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">مشاهدة فيديو النصيحة</a></div>` : ''}
           </div>
-          <div>${escapeHtml(l.reason)}</div>
-          ${l.videoUrl ? `<div style="margin-top:6px;"><a href="${escapeAttr(l.videoUrl)}" target="_blank" class="btn btn-outline btn-sm">مشاهدة فيديو النصيحة</a></div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       detailsEl.innerHTML = `
         ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة (يبقى السجل والخصم دائماً)</span></div>` : ''}
@@ -1714,16 +1782,18 @@
     }
 
     function renderTopPerformersList() {
-      const ranked = CORE_ROLES.map((roleLabel) => {
-        const ev = (state.evaluations && state.evaluations[roleLabel]) || {
-          baseStars: 5.0,
-          goldStarsCycle: 0,
-          totalGoldStars: 0,
-          totalWeekPoints: 0,
-          deductionTotal: 0
+      const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
+      const ranked = approved.map((u) => {
+        const evRaw = getEvalForStaff(u);
+        const ev = {
+          baseStars: evRaw.baseStars ?? 5.0,
+          goldStarsCycle: evRaw.goldStarsCycle || 0,
+          totalGoldStars: evRaw.totalGoldStars || 0,
+          totalWeekPoints: evRaw.totalWeekPoints || 0,
+          deductionTotal: evRaw.deductionTotal || 0
         };
-        const roleReports = (state.dailyReports || []).filter((r) => r.role === roleLabel);
-        const completedCount = roleReports.reduce((acc, rep) => {
+        const userReports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
+        const completedCount = userReports.reduce((acc, rep) => {
           const items = Array.isArray(rep.items) ? rep.items : [];
           return acc + items.filter((it) => String(it.value || '').includes('تم')).length;
         }, 0);
@@ -1734,7 +1804,7 @@
           (completedCount * 5) -
           (Number(ev.deductionTotal || 0) * 0.2);
 
-        return { roleLabel, ev, completedCount, cumulativeScore };
+        return { user: u, ev, completedCount, cumulativeScore };
       }).sort((a, b) => b.cumulativeScore - a.cumulativeScore);
 
       return `
@@ -1751,7 +1821,8 @@
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div>
                   <span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span>
-                  <strong style="margin-right:6px;">${escapeHtml(item.roleLabel)}</strong>
+                  <strong style="margin-right:6px;">${escapeHtml(item.user.fullName)}</strong>
+                  <span class="card-sub">(${escapeHtml(item.user.role)})</span>
                 </div>
                 <div style="font-size:13px; font-weight:700; color:var(--forest);">
                   نقاط الأسبوع: ${item.ev.totalWeekPoints || 0} |
@@ -1761,7 +1832,7 @@
                 </div>
               </div>
             </div>
-          `).join('')}
+          `).join('') || '<div class="card-sub">لا يوجد موظفون معتمدون بعد.</div>'}
         </div>
       `;
     }
@@ -1812,9 +1883,9 @@
     function renderPreviousTasks() {
       const box = document.getElementById('myPreviousTasksContainer');
       if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
-      const role = currentStaff.role;
       const approvedReports = (state.dailyReports || []).filter(
-        (r) => r.role === role && (r.status === 'green' || (Array.isArray(r.items) && r.items.some((it) => it.taskReviewStatus === 'موافق عليها')))
+        (r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) &&
+               (r.status === 'green' || (Array.isArray(r.items) && r.items.some((it) => it.taskReviewStatus === 'موافق عليها')))
       );
 
       if (!approvedReports.length) {
@@ -1858,7 +1929,7 @@
     }
 
     function yenalSendSelectedOrAllPhotos(mode) {
-      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
+      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
       if (!incomingFromSaad.length) {
         showToast('لا توجد عقارات مجدولة للإرسال');
         return;
@@ -1898,16 +1969,16 @@
 
       saveState(state);
       renderScheduledPropertiesForYenal();
-      showToast('تم إرسال العقارات المجدولة للمالك وحذفها من قائمة ينال لعدم الخلط مع الجديد');
+      showToast('تم إرسال العقارات المجدولة للمالك وحذفها من القائمة لعدم الخلط مع الجديد');
     }
 
     function renderScheduledPropertiesForYenal() {
       const box = document.getElementById('myScheduledPropsContainer');
       if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
-      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
+      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
 
       if (!incomingFromSaad.length) {
-        box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد عقارات مجدولة واردة من سعد حالياً.</div></div>';
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد عقارات مجدولة واردة من متابعة العملاء حالياً.</div></div>';
         return;
       }
 
@@ -1917,7 +1988,7 @@
       box.innerHTML = `
         <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <strong>العقارات المجدولة للتصوير (الواردة من سعد)</strong>
+            <strong>العقارات المجدولة للتصوير (الواردة من متابعة العملاء)</strong>
             <div class="card-sub">تصنيف الاثنين: ${mondayCount} | تصنيف الأربعاء: ${wednesdayCount}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1964,9 +2035,9 @@
       `;
     }
 
-    function getTodayRoleReport(role) {
+    function getTodayStaffReport(user) {
       const today = getLocalDateStr();
-      return (state.dailyReports || []).find((r) => r.role === role && r.date === today) || null;
+      return (state.dailyReports || []).find((r) => (r.staffId === user.id || (!r.staffId && r.role === user.role)) && r.date === today) || null;
     }
 
     function addSaadVipRow() {
@@ -1997,7 +2068,7 @@
     }
 
     function moveYenalPhotoItem(index, direction) {
-      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'سعد');
+      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
       const targetIndex = index + direction;
       if (targetIndex < 0 || targetIndex >= incomingFromSaad.length) return;
       const itemA = incomingFromSaad[index];
@@ -2037,13 +2108,13 @@
       const role = currentStaff.role;
       const schedBtn = document.getElementById('btnViewScheduledProps');
       if (schedBtn) {
-        schedBtn.style.display = role.startsWith('ينال') ? 'inline-flex' : 'none';
+        schedBtn.style.display = isPhotoScheduleRole(role) || isContentDataRole(role) ? 'inline-flex' : 'none';
       }
 
-      const existingReport = getTodayRoleReport(role);
-      const ev = (state.evaluations && state.evaluations[role]) || {};
+      const existingReport = getTodayStaffReport(currentStaff);
+      const ev = getEvalForStaff(currentStaff);
       const isRed = isWarning24hActive(ev);
-      const isGold = !isRed && (Boolean(ev.weekPointActive) || (Number(ev.totalWeekPoints || 0) > 0 && dayOfWeek !== 6));
+      const isGold = !isRed && Boolean(ev.weekPointActive) && dayOfWeek !== 6;
 
       let colorClass = 'tasks-box-yellow';
       let statusBadge = '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
@@ -2077,7 +2148,7 @@
         ${sundayNoteBanner}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
-            <strong>${escapeHtml(role)}</strong> — <span class="card-sub">${escapeHtml(todayStr)}</span>
+            <strong>${escapeHtml(currentStaff.fullName)}</strong> — <span class="card-sub">${escapeHtml(role)}</span> — <span class="card-sub">${escapeHtml(todayStr)}</span>
             ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي حتى صباح السبت)</span>' : ''}
           </div>
           ${statusBadge}
@@ -2085,7 +2156,7 @@
         ${ownerNotesBlock}
       `;
 
-      if (role.startsWith('سعد')) {
+      if (isClientFollowupRole(role)) {
         const vipRowsHtml = saadVipClientsDraft.map((row, idx) => `
           <div class="sub-box" style="background:#fff; margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
@@ -2141,7 +2212,7 @@
           </div>
           <div class="sub-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <label style="margin:0;">إضافة شخص بده يعرض عقاره (تنتقل بيانات العارضين مباشرة إلى العقارات المجدولة عند ينال)</label>
+              <label style="margin:0;">إضافة شخص بده يعرض عقاره (تنتقل بيانات العارضين مباشرة إلى العقارات المجدولة)</label>
               <button type="button" class="btn btn-outline btn-sm" onclick="addSaadPropRow()">+ إضافة شخص يعرض عقاراً</button>
             </div>
             ${propRowsHtml}
@@ -2150,9 +2221,9 @@
             <label for="dailyNoteInput">ملاحظة نهاية اليوم</label>
             <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظات إضافية..."></textarea>
           </div>
-          <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('سعد (التواصل مع العملاء)')">إرسال ملخص نهاية اليوم</button>
+          <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('client_followup')">إرسال ملخص نهاية اليوم</button>
         `;
-      } else if (role.startsWith('ينال')) {
+      } else if (isContentDataRole(role)) {
         innerHtml += `
           <div class="sub-box" style="margin-bottom:0;">
             <div class="card-title" style="font-size:15px; margin-bottom:10px;">جدول المهام اليومية</div>
@@ -2196,10 +2267,10 @@
               <label for="dailyNoteInput">ملاحظة</label>
               <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظة تريد إرسالها..."></textarea>
             </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('ينال (إدخال البيانات وتصميم البوستات)')">إرسال الملخص اليومي</button>
+            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('content_data')">إرسال الملخص اليومي</button>
           </div>
         `;
-      } else if (role.startsWith('علي')) {
+      } else if (isMontageRole(role)) {
         innerHtml += `
           <div class="sub-box">
             <div class="grid-2">
@@ -2222,10 +2293,10 @@
               <label for="dailyNoteInput">ملاحظة</label>
               <textarea id="dailyNoteInput" placeholder="اكتب ملاحظتك اليومية..."></textarea>
             </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('علي (المونتاج)')">إرسال ملخص اليوم</button>
+            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('montage')">إرسال ملخص اليوم</button>
           </div>
         `;
-      } else if (role.startsWith('مجد')) {
+      } else if (isPhotoScheduleRole(role)) {
         const showPhotoField = (dayOfWeek === 1 || dayOfWeek === 3);
         innerHtml += `
           <div class="sub-box">
@@ -2249,7 +2320,7 @@
                 </select>
               </div>
               <div class="field">
-                <label for="majdSendYenelStatus">هل أرسلت البيانات لموظف إدخال البيانات (ينال)؟</label>
+                <label for="majdSendYenelStatus">هل أرسلت البيانات لموظف إدخال البيانات؟</label>
                 <select id="majdSendYenelStatus">
                   <option value="تم">تم</option>
                   <option value="لم يتم">لم يتم</option>
@@ -2258,9 +2329,9 @@
             </div>
             <div class="field">
               <label for="dailyNoteInput">ملاحظة</label>
-              <textarea id="dailyNoteInput" placeholder="اكتب ملاحظة مجد..."></textarea>
+              <textarea id="dailyNoteInput" placeholder="اكتب ملاحظة التصوير والجدولة..."></textarea>
             </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('مجد (التصوير والجدولة)')">إرسال الجدول اليومي</button>
+            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('photo_schedule')">إرسال الجدول اليومي</button>
           </div>
         `;
       } else {
@@ -2270,7 +2341,7 @@
               <label for="dailyNoteInput">ملاحظة العمل اليومي</label>
               <textarea id="dailyNoteInput" placeholder="اكتب ملخص إنجازك اليومي..."></textarea>
             </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport(currentStaff.role)">إرسال ملخص اليوم</button>
+            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('general')">إرسال ملخص اليوم</button>
           </div>
         `;
       }
@@ -2278,7 +2349,8 @@
       container.innerHTML = `<div class="card ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
     }
 
-    function submitDailyRoleReport(role) {
+    function submitDailyRoleReport(mode) {
+      if (!currentStaff) return;
       const today = getLocalDateStr();
       const autoDay = getAutoShootDayFromDate();
       const noteEl = document.getElementById('dailyNoteInput');
@@ -2287,7 +2359,7 @@
       let vipClients = [];
       let offeredProperties = [];
 
-      if (role.startsWith('سعد')) {
+      if (mode === 'client_followup') {
         const repliedVal = document.getElementById('saadRepliedAll') ? document.getElementById('saadRepliedAll').value : 'تم / موافق';
         items.push({ label: 'هل قمت بالرد على جميع العملاء؟', value: repliedVal });
         vipClients = saadVipClientsDraft
@@ -2305,7 +2377,7 @@
         offeredProperties.forEach((p, idx) => {
           state.photoSchedule.push({
             id: 'ps-' + Date.now() + '-' + idx,
-            source: 'سعد',
+            source: 'متابعة العملاء',
             ownerName: p.ownerName || '',
             ownerPhone: normalizePhoneExact(p.ownerPhone),
             guidePhone: normalizePhoneExact(p.guidePhone),
@@ -2315,38 +2387,39 @@
             shootDay: autoDay,
             scheduledTime: '',
             photoState: 'بانتظار التصوير',
-            status: `وارد من سعد — مصنّف لتصوير ${autoDay}`
+            status: `وارد من متابعة العملاء — مصنّف لتصوير ${autoDay}`
           });
         });
-      } else if (role.startsWith('ينال')) {
+      } else if (mode === 'content_data') {
         items.push({
           label: 'نشر البوست',
           value: document.getElementById('yenalPostStatus').value,
-          link: document.getElementById('yenalPostLink').value.trim()
+          link: sanitizeExternalUrl(document.getElementById('yenalPostLink').value)
         });
         items.push({ label: 'نشر 5 فيديوهات على اليوتيوب', value: document.getElementById('yenalYtStatus').value });
         items.push({ label: 'تنزيل عقارات اليوم على موقع بلان هاوس', value: document.getElementById('yenalSiteStatus').value });
         items.push({ label: 'جذب عميل يريد عرض عقاره', value: document.getElementById('yenalFbStatus').value });
-      } else if (role.startsWith('علي')) {
+      } else if (mode === 'montage') {
         items.push({ label: 'عمل مونتاج لفيديوهين', value: document.getElementById('aliMontageStatus').value });
         items.push({ label: 'نشر الفيديوهات على منصات التواصل الاجتماعي', value: document.getElementById('aliPublishStatus').value });
-      } else if (role.startsWith('مجد')) {
+      } else if (mode === 'photo_schedule') {
         const photoEl = document.getElementById('majdPhotoStatus');
         if (photoEl) {
           items.push({ label: 'هل قمت بتصوير العقارات الخاصة باليوم؟', value: photoEl.value });
         }
         items.push({ label: 'هل عملت جدولة للعقار؟', value: document.getElementById('majdScheduleStatus').value });
-        items.push({ label: 'هل أرسلت البيانات لموظف إدخال البيانات (ينال)؟', value: document.getElementById('majdSendYenelStatus').value });
+        items.push({ label: 'هل أرسلت البيانات لموظف إدخال البيانات؟', value: document.getElementById('majdSendYenelStatus').value });
       } else {
         items.push({ label: 'ملخص اليوم', value: note || 'تم الإرسال' });
       }
 
       state.dailyReports = state.dailyReports || [];
-      const existingIdx = state.dailyReports.findIndex((r) => r.role === role && r.date === today);
+      const existingIdx = state.dailyReports.findIndex((r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) && r.date === today);
       const reportObj = {
         id: existingIdx !== -1 ? state.dailyReports[existingIdx].id : ('rep-' + Date.now()),
-        role,
-        staffName: currentStaff ? currentStaff.fullName : '',
+        staffId: currentStaff.id,
+        role: currentStaff.role,
+        staffName: currentStaff.fullName,
         date: today,
         status: 'blue',
         items,
@@ -2362,7 +2435,7 @@
         state.dailyReports.unshift(reportObj);
       }
 
-      if (role.startsWith('سعد')) {
+      if (mode === 'client_followup') {
         saadVipClientsDraft = [{ name: '', phone: '', request: '', done: false }];
         saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
       }
@@ -2372,8 +2445,8 @@
       renderPreviousTasks();
       renderScheduledPropertiesForYenal();
       showToast(
-        role.startsWith('سعد')
-          ? `تم إرسال ملخص اليوم للمالك ونقل العارضين إلى العقارات المجدولة عند ينال (تصنيف ${autoDay})`
+        mode === 'client_followup'
+          ? `تم إرسال ملخص اليوم للمالك ونقل العارضين إلى العقارات المجدولة (تصنيف ${autoDay})`
           : 'تم إرسال الملخص للوحة المالك وأصبحت الحالة باللون الأزرق'
       );
     }
@@ -2398,6 +2471,7 @@
       state.groupMessages = state.groupMessages || [];
       state.groupMessages.unshift({
         id: 'msg-' + Date.now(),
+        senderId: currentStaff.id,
         senderName: currentStaff.fullName,
         role: currentStaff.role,
         isAdmin: false,
@@ -2466,6 +2540,7 @@
       state.ideas = state.ideas || [];
       state.ideas.unshift({
         id: ideaId,
+        staffId: currentStaff.id,
         author: `${currentStaff.fullName} (${currentStaff.role})`,
         title,
         desc,
