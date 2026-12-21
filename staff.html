@@ -236,6 +236,11 @@
       border: 2px solid #48bb78;
     }
 
+    .tasks-box-red {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+    }
+
     .task-strip-green {
       background: #ecfdf3 !important;
       border: 2px solid #16a34a !important;
@@ -640,22 +645,32 @@
         </div>
       </section>
 
-      <!-- القسم 2: مهامه -->
+      <!-- القسم 2: مهامي (4 أقسام: اليومية، السابقة، المتراكمة، المرفوضة + العقارات المجدولة) -->
       <section id="sec-tasks" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">مهامي</div>
-              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — وللمجدولين يتوفر أيضاً قسم (العقارات المجدولة)</div>
+              <div class="card-sub">المهام اليومية | المهام السابقة | المهام المتراكمة (غير المنجزة) | المهام المرفوضة</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" id="btnViewDailyTasks" class="btn btn-primary btn-sm" onclick="switchTasksSubView('daily')">المهام اليومية</button>
               <button type="button" id="btnViewPreviousTasks" class="btn btn-outline btn-sm" onclick="switchTasksSubView('previous')">المهام السابقة</button>
+              <button type="button" id="btnViewAccumulatedTasks" class="btn btn-outline btn-sm" onclick="switchTasksSubView('accumulated')">
+                <span>المهام المتراكمة</span>
+                <span id="badgeAccumulatedCount" class="badge badge-warn" style="display:none;">0</span>
+              </button>
+              <button type="button" id="btnViewRejectedTasks" class="btn btn-outline btn-sm" onclick="switchTasksSubView('rejected')">
+                <span>المهام المرفوضة</span>
+                <span id="badgeRejectedCount" class="badge badge-red" style="display:none;">0</span>
+              </button>
               <button type="button" id="btnViewScheduledProps" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('scheduled')">العقارات المجدولة</button>
             </div>
           </div>
           <div id="myDailyTasksContainer"></div>
           <div id="myPreviousTasksContainer" style="display:none;"></div>
+          <div id="myAccumulatedTasksContainer" style="display:none;"></div>
+          <div id="myRejectedTasksContainer" style="display:none;"></div>
           <div id="myScheduledPropsContainer" style="display:none;"></div>
         </div>
       </section>
@@ -686,7 +701,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">العروض التي تم بيعها</div>
-              <div class="card-sub">الصفقات والعروض التي تمت إضافتها من قسم البيع في لوحة المالك</div>
+              <div class="card-sub">الصفقات والعروض التي تمت إضافتها من قسم البيع في لوحة المالك مع النسبة المأخوذة</div>
             </div>
             <span class="badge badge-green" id="soldDealsCountBadge">0 صفقة</span>
           </div>
@@ -840,6 +855,18 @@
       const day = d.getDay();
       if (day === 1 || day === 2) return 'الأربعاء';
       return 'الإثنين';
+    }
+
+    function getTaskPriorityPoints(priority) {
+      if (priority === 'مهمة جداً') return 30;
+      if (priority === 'مهمة') return 20;
+      return 10;
+    }
+
+    function getTaskPriorityBadgeClass(priority) {
+      if (priority === 'مهمة جداً') return 'badge-red';
+      if (priority === 'مهمة') return 'badge-gold';
+      return 'badge-blue';
     }
 
     function expireSaturdayGoldBadges(s) {
@@ -1003,6 +1030,9 @@
           }
         ],
         dailyReports: [],
+        customStaffTasks: {},
+        accumulatedTasks: [],
+        rejectedTasks: [],
         photoSchedule: [],
         evaluations: {},
         ideas: [],
@@ -1035,6 +1065,11 @@
         workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
+        customStaffTasks: (rawData.customStaffTasks && typeof rawData.customStaffTasks === 'object' && !Array.isArray(rawData.customStaffTasks))
+          ? rawData.customStaffTasks
+          : {},
+        accumulatedTasks: Array.isArray(rawData.accumulatedTasks) ? rawData.accumulatedTasks : [],
+        rejectedTasks: Array.isArray(rawData.rejectedTasks) ? rawData.rejectedTasks : [],
         photoSchedule: Array.isArray(rawData.photoSchedule)
           ? rawData.photoSchedule.map((p) => ({
               ...p,
@@ -1101,32 +1136,75 @@
     let currentStaff = null;
     let attachedIdBase64 = '';
     let attachedProfileBase64 = '';
-    let saadVipClientsDraft = [{ name: '', phone: '', request: '', done: false }];
-    let saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
     let activeTasksSubView = 'daily';
     let activePeriodView = 'weekly';
     let activeStaffCommTab = 'team';
     let yenalSelectedPhotoIds = [];
+    let customTaskImagesDraft = {};
 
     function getEvalForStaff(user) {
       if (!user || !state.evaluations) return {};
       return state.evaluations[user.id] || state.evaluations[user.role] || {};
     }
 
-    function isClientFollowupRole(role) {
-      return String(role || '').includes('التواصل الاجتماعي') || String(role || '').includes('العملاء');
-    }
-
     function isContentDataRole(role) {
       return String(role || '').includes('إدخال البيانات') || String(role || '').includes('محتوى');
     }
 
-    function isMontageRole(role) {
-      return String(role || '').includes('فيديو') || String(role || '').includes('مونتاج');
-    }
-
     function isPhotoScheduleRole(role) {
       return String(role || '').includes('مصور') || String(role || '').includes('جدولة') || String(role || '').includes('مجدول');
+    }
+
+    function getStaffCustomTasks(staffId) {
+      if (!staffId || !state.customStaffTasks) return [];
+      const arr = state.customStaffTasks[staffId];
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function getStaffAccumulatedTasks(staffId) {
+      return (state.accumulatedTasks || []).filter((t) => t.staffId === staffId);
+    }
+
+    function getStaffRejectedTasks(staffId) {
+      return (state.rejectedTasks || []).filter((t) => t.staffId === staffId);
+    }
+
+    function getStaffTaskScoreTotal(staffId) {
+      const approvedReports = (state.dailyReports || []).filter(
+        (r) => r.staffId === staffId && (r.status === 'green' || (Array.isArray(r.items) && r.items.some((it) => it.taskReviewStatus === 'موافق عليها')))
+      );
+      let earned = 0;
+      approvedReports.forEach((rep) => {
+        (rep.items || []).forEach((it) => {
+          if (it.taskReviewStatus === 'موافق عليها' || rep.status === 'green') {
+            earned += Number(it.scorePoints || getTaskPriorityPoints(it.priority));
+          }
+        });
+      });
+
+      const rejected = getStaffRejectedTasks(staffId);
+      let deducted = 0;
+      rejected.forEach((t) => {
+        deducted += Number(t.scorePoints || getTaskPriorityPoints(t.priority));
+      });
+
+      return { earned, deducted, net: earned - deducted };
+    }
+
+    function updateTaskSubViewBadges() {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      const accCount = getStaffAccumulatedTasks(currentStaff.id).length;
+      const rejCount = getStaffRejectedTasks(currentStaff.id).length;
+      const accBadge = document.getElementById('badgeAccumulatedCount');
+      const rejBadge = document.getElementById('badgeRejectedCount');
+      if (accBadge) {
+        accBadge.style.display = accCount > 0 ? 'inline-block' : 'none';
+        accBadge.textContent = String(accCount);
+      }
+      if (rejBadge) {
+        rejBadge.style.display = rejCount > 0 ? 'inline-block' : 'none';
+        rejBadge.textContent = String(rejCount);
+      }
     }
 
     function copyTextToClipboard(text, msg) {
@@ -1315,8 +1393,11 @@
           else markStaffTeamSeen();
         }
         renderProfileCard();
+        updateTaskSubViewBadges();
         renderMyDailyTasks();
         renderPreviousTasks();
+        renderAccumulatedTasks();
+        renderRejectedTasks();
         renderScheduledPropertiesForYenal();
         renderSummaries();
         renderSoldDealsForStaff();
@@ -1438,6 +1519,24 @@
       reader.readAsDataURL(file);
     }
 
+    function handleCustomTaskImageAttach(draftKey, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        compressImageDataUrl(reader.result, 520, 0.68, (compressed) => {
+          customTaskImagesDraft[draftKey] = compressed;
+          const prevImg = document.getElementById(`imgPrev_${draftKey}`);
+          if (prevImg) {
+            prevImg.src = compressed;
+            prevImg.style.display = 'inline-block';
+          }
+          showToast('تم إرفاق الصورة بالمهمة');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
     function normalizeTripletName(name) {
       return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
     }
@@ -1540,8 +1639,11 @@
       persistStaffSession(found, 'sec-profile');
       saveState(state);
       applySessionGateUI('sec-profile');
+      updateTaskSubViewBadges();
       renderMyDailyTasks();
       renderPreviousTasks();
+      renderAccumulatedTasks();
+      renderRejectedTasks();
       renderScheduledPropertiesForYenal();
       renderSummaries();
       renderSoldDealsForStaff();
@@ -1631,6 +1733,7 @@
         logs: Array.isArray(evRaw.logs) ? evRaw.logs : []
       };
 
+      const taskScores = getStaffTaskScoreTotal(currentStaff.id);
       const isRed = isWarning24hActive(ev);
       const isGold = !isRed && ev.weekPointActive && new Date().getDay() !== 6;
 
@@ -1671,7 +1774,7 @@
         <div class="rating-hero-box">
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
-          <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0}</div>
+          <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0} | صافي سكور المهام: ${taskScores.net} (مكتسب: +${taskScores.earned} | مرفوض: -${taskScores.deducted})</div>
         </div>
         <div class="messages-panel-box">
           <div class="card-title" style="font-size:16px; margin-bottom:10px;">آخر السجلات والأسباب والرسائل</div>
@@ -1706,8 +1809,11 @@
       if (btnEl) btnEl.classList.add('active');
 
       if (tabId === 'sec-tasks') {
+        updateTaskSubViewBadges();
         renderMyDailyTasks();
         renderPreviousTasks();
+        renderAccumulatedTasks();
+        renderRejectedTasks();
         renderScheduledPropertiesForYenal();
       } else if (tabId === 'sec-progress') {
         renderSummaries();
@@ -1762,7 +1868,7 @@
               <tr>
                 <th>رقم العرض</th>
                 <th>السعر الذي تم البيع فيه</th>
-                <th>النسبة التي أخذناها</th>
+                <th>النسبة المأخوذة</th>
                 <th>الحالة</th>
               </tr>
             </thead>
@@ -1771,7 +1877,7 @@
                 <tr>
                   <td><strong>${escapeHtml(d.code || '—')}</strong></td>
                   <td><strong>${Number(d.price || 0).toLocaleString()}</strong></td>
-                  <td><strong>${escapeHtml(d.commissionRate || '—')}</strong></td>
+                  <td><span class="badge badge-gold" style="font-size:12px;">${escapeHtml(d.commissionRate || d.commission || 'غير محددة')}</span></td>
                   <td><span class="badge badge-green">تم البيع</span></td>
                 </tr>
               `).join('')}
@@ -1792,6 +1898,7 @@
           totalWeekPoints: evRaw.totalWeekPoints || 0,
           deductionTotal: evRaw.deductionTotal || 0
         };
+        const taskScoreObj = getStaffTaskScoreTotal(u.id);
         const userReports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
         const completedCount = userReports.reduce((acc, rep) => {
           const items = Array.isArray(rep.items) ? rep.items : [];
@@ -1801,10 +1908,11 @@
           (Number(ev.totalWeekPoints || 0) * 100) +
           (Number(ev.totalGoldStars || 0) * 20) +
           (Number(ev.baseStars ?? 5) * 10) +
-          (completedCount * 5) -
+          (completedCount * 5) +
+          Number(taskScoreObj.net || 0) -
           (Number(ev.deductionTotal || 0) * 0.2);
 
-        return { user: u, ev, completedCount, cumulativeScore };
+        return { user: u, ev, completedCount, taskScoreObj, cumulativeScore };
       }).sort((a, b) => b.cumulativeScore - a.cumulativeScore);
 
       return `
@@ -1812,7 +1920,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
               <div class="card-title" style="font-size:16px;">المميزون — الترتيب التراكمي للجميع</div>
-              <div class="card-sub">مرتب من الأكثر تميزاً وأعلى أداءً تراكمياً ونقاطاً نزولاً</div>
+              <div class="card-sub">مرتب من الأكثر تميزاً وأعلى أداءً تراكمياً وسكور مهام ونقاطاً نزولاً</div>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('overview')">العودة إلى المخططات</button>
           </div>
@@ -1825,6 +1933,7 @@
                   <span class="card-sub">(${escapeHtml(item.user.role)})</span>
                 </div>
                 <div style="font-size:13px; font-weight:700; color:var(--forest);">
+                  سكور المهام: ${item.taskScoreObj.net} |
                   نقاط الأسبوع: ${item.ev.totalWeekPoints || 0} |
                   النجوم الذهبية: ${item.ev.totalGoldStars || 0} |
                   التقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐ |
@@ -1859,23 +1968,35 @@
     }
 
     function switchTasksSubView(mode) {
-      activeTasksSubView = ['daily', 'previous', 'scheduled'].includes(mode) ? mode : 'daily';
+      activeTasksSubView = ['daily', 'previous', 'accumulated', 'rejected', 'scheduled'].includes(mode) ? mode : 'daily';
       const dailyEl = document.getElementById('myDailyTasksContainer');
       const prevEl = document.getElementById('myPreviousTasksContainer');
+      const accEl = document.getElementById('myAccumulatedTasksContainer');
+      const rejEl = document.getElementById('myRejectedTasksContainer');
       const schedEl = document.getElementById('myScheduledPropsContainer');
+
       const btnDaily = document.getElementById('btnViewDailyTasks');
       const btnPrev = document.getElementById('btnViewPreviousTasks');
+      const btnAcc = document.getElementById('btnViewAccumulatedTasks');
+      const btnRej = document.getElementById('btnViewRejectedTasks');
       const btnSched = document.getElementById('btnViewScheduledProps');
 
       if (dailyEl) dailyEl.style.display = activeTasksSubView === 'daily' ? 'block' : 'none';
       if (prevEl) prevEl.style.display = activeTasksSubView === 'previous' ? 'block' : 'none';
+      if (accEl) accEl.style.display = activeTasksSubView === 'accumulated' ? 'block' : 'none';
+      if (rejEl) rejEl.style.display = activeTasksSubView === 'rejected' ? 'block' : 'none';
       if (schedEl) schedEl.style.display = activeTasksSubView === 'scheduled' ? 'block' : 'none';
 
       if (btnDaily) btnDaily.className = activeTasksSubView === 'daily' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
       if (btnPrev) btnPrev.className = activeTasksSubView === 'previous' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (btnAcc) btnAcc.className = activeTasksSubView === 'accumulated' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (btnRej) btnRej.className = activeTasksSubView === 'rejected' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
       if (btnSched) btnSched.className = activeTasksSubView === 'scheduled' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
 
+      updateTaskSubViewBadges();
       if (activeTasksSubView === 'previous') renderPreviousTasks();
+      else if (activeTasksSubView === 'accumulated') renderAccumulatedTasks();
+      else if (activeTasksSubView === 'rejected') renderRejectedTasks();
       else if (activeTasksSubView === 'scheduled') renderScheduledPropertiesForYenal();
       else renderMyDailyTasks();
     }
@@ -1894,12 +2015,20 @@
       }
 
       box.innerHTML = approvedReports.map((rep) => {
-        const itemsHtml = (rep.items || []).map((it) => `
-          <li style="margin-bottom:4px;">
-            <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}
-            ${it.ownerNote ? `<div class="card-sub">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
-          </li>
-        `).join('');
+        const itemsHtml = (rep.items || []).map((it) => {
+          const pts = Number(it.scorePoints || getTaskPriorityPoints(it.priority));
+          const safeLink = sanitizeExternalUrl(it.link);
+          return `
+            <li style="margin-bottom:8px;">
+              <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}
+              <span class="badge ${getTaskPriorityBadgeClass(it.priority)}">${escapeHtml(it.priority || 'عادية')} (+${pts} نقطة)</span>
+              ${safeLink ? `<div style="margin-top:4px;"><a href="${escapeAttr(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">فتح الرابط المرفق</a></div>` : ''}
+              ${it.image ? `<div style="margin-top:6px;"><img src="${it.image}" class="id-thumb" alt="مرفق المهمة" /></div>` : ''}
+              ${it.staffNote ? `<div class="card-sub">ملاحظة الموظف: ${escapeHtml(it.staffNote)}</div>` : ''}
+              ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest); font-weight:700;">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
+            </li>
+          `;
+        }).join('');
         return `
           <div class="sub-box tasks-box-green">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
@@ -1910,6 +2039,145 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderAccumulatedTasks() {
+      const box = document.getElementById('myAccumulatedTasksContainer');
+      if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
+      const list = getStaffAccumulatedTasks(currentStaff.id);
+
+      if (!list.length) {
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد مهام متراكمة (غير منجزة) حالياً.</div></div>';
+        return;
+      }
+
+      box.innerHTML = list.map((t) => {
+        const pts = Number(t.scorePoints || getTaskPriorityPoints(t.priority));
+        const draftKey = `acc_${t.id}`;
+        return `
+          <div class="sub-box tasks-box-yellow">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong>${escapeHtml(t.label)}</strong>
+                <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${pts} نقطة)</span>
+                ${t.resubmitted ? '<span class="badge badge-blue">أُعيد إرسالها — بانتظار مراجعة المالك</span>' : '<span class="badge badge-warn">متراكمة — يرجى الإنجاز خلال يوم</span>'}
+              </div>
+              <span class="card-sub">تاريخ المهمة الأصلية: ${escapeHtml(t.originalDate || '')}</span>
+            </div>
+            ${t.ownerNote ? `<div class="wrapped-desc-box" style="margin-bottom:8px; background:#fff;"><strong>ملاحظة المالك:</strong> ${escapeHtml(t.ownerNote)}</div>` : ''}
+            <div class="grid-2">
+              <div class="field">
+                <label>الحالة</label>
+                <select id="status_${escapeAttr(draftKey)}">
+                  <option value="تمت" ${t.value === 'تمت' ? 'selected' : ''}>تمت</option>
+                  <option value="جاري العمل عليها" ${t.value === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
+                  <option value="ما تمت" ${t.value === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
+                </select>
+              </div>
+              ${t.requireLink ? `
+                <div class="field">
+                  <label>الرابط</label>
+                  <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." />
+                </div>
+              ` : ''}
+            </div>
+            ${t.requireImage ? `
+              <div class="field">
+                <label>إسناد صورة</label>
+                <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(draftKey)}', event)" />
+                <img id="imgPrev_${escapeAttr(draftKey)}" src="${escapeAttr(customTaskImagesDraft[draftKey] || t.image || '')}" class="id-thumb" style="margin-top:6px; display:${(customTaskImagesDraft[draftKey] || t.image) ? 'inline-block' : 'none'};" alt="معاينة الصورة" />
+              </div>
+            ` : ''}
+            <div class="field">
+              <label>ملاحظة الموظف</label>
+              <textarea id="note_${escapeAttr(draftKey)}" placeholder="اشرح ما تم إنجازه...">${escapeHtml(t.staffNote || '')}</textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="resubmitSpecialTask('accumulated', '${escapeAttr(t.id)}')">إعادة إرسال المهمة للمالك</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRejectedTasks() {
+      const box = document.getElementById('myRejectedTasksContainer');
+      if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
+      const list = getStaffRejectedTasks(currentStaff.id);
+
+      if (!list.length) {
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد مهام مرفوضة حالياً.</div></div>';
+        return;
+      }
+
+      box.innerHTML = list.map((t) => {
+        const pts = Number(t.scorePoints || getTaskPriorityPoints(t.priority));
+        const draftKey = `rej_${t.id}`;
+        return `
+          <div class="sub-box tasks-box-red">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong>${escapeHtml(t.label)}</strong>
+                <span class="badge badge-red">مرفوضة (-${pts} نقطة من السكور)</span>
+                ${t.resubmitted ? '<span class="badge badge-blue">تم التعديل وإعادة الإرسال</span>' : ''}
+              </div>
+              <span class="card-sub">تاريخ المهمة: ${escapeHtml(t.originalDate || '')}</span>
+            </div>
+            ${t.ownerNote ? `<div class="wrapped-desc-box" style="margin-bottom:8px; background:#fff;"><strong>سبب الرفض / ملاحظة المالك:</strong> ${escapeHtml(t.ownerNote)}</div>` : ''}
+            <div class="grid-2">
+              <div class="field">
+                <label>الحالة</label>
+                <select id="status_${escapeAttr(draftKey)}">
+                  <option value="تمت" ${t.value === 'تمت' ? 'selected' : ''}>تمت</option>
+                  <option value="جاري العمل عليها" ${t.value === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
+                  <option value="ما تمت" ${t.value === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
+                </select>
+              </div>
+              ${t.requireLink ? `
+                <div class="field">
+                  <label>الرابط</label>
+                  <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." />
+                </div>
+              ` : ''}
+            </div>
+            ${t.requireImage ? `
+              <div class="field">
+                <label>إسناد صورة</label>
+                <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(draftKey)}', event)" />
+                <img id="imgPrev_${escapeAttr(draftKey)}" src="${escapeAttr(customTaskImagesDraft[draftKey] || t.image || '')}" class="id-thumb" style="margin-top:6px; display:${(customTaskImagesDraft[draftKey] || t.image) ? 'inline-block' : 'none'};" alt="معاينة الصورة" />
+              </div>
+            ` : ''}
+            <div class="field">
+              <label>ملاحظة الموظف بعد التعديل</label>
+              <textarea id="note_${escapeAttr(draftKey)}" placeholder="اشرح التعديل أو الإنجاز...">${escapeHtml(t.staffNote || '')}</textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="resubmitSpecialTask('rejected', '${escapeAttr(t.id)}')">إعادة إرسال بعد التعديل للمالك</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resubmitSpecialTask(bucket, taskId) {
+      const arr = bucket === 'accumulated' ? (state.accumulatedTasks || []) : (state.rejectedTasks || []);
+      const task = arr.find((t) => t.id === taskId);
+      if (!task) return;
+      const draftKey = `${bucket === 'accumulated' ? 'acc' : 'rej'}_${taskId}`;
+      const statusEl = document.getElementById(`status_${draftKey}`);
+      const linkEl = document.getElementById(`link_${draftKey}`);
+      const noteEl = document.getElementById(`note_${draftKey}`);
+
+      if (statusEl) task.value = statusEl.value;
+      if (linkEl) task.link = sanitizeExternalUrl(linkEl.value);
+      if (noteEl) task.staffNote = noteEl.value.trim();
+      if (customTaskImagesDraft[draftKey]) {
+        task.image = customTaskImagesDraft[draftKey];
+      }
+      task.resubmitted = true;
+      task.resubmittedAt = new Date().toISOString();
+
+      saveState(state);
+      updateTaskSubViewBadges();
+      if (bucket === 'accumulated') renderAccumulatedTasks();
+      else renderRejectedTasks();
+      showToast('تمت إعادة إرسال المهمة للمالك لمراجعتها');
     }
 
     function toggleYenalPhotoSelection(photoId, checked) {
@@ -2040,33 +2308,6 @@
       return (state.dailyReports || []).find((r) => (r.staffId === user.id || (!r.staffId && r.role === user.role)) && r.date === today) || null;
     }
 
-    function addSaadVipRow() {
-      saadVipClientsDraft.push({ name: '', phone: '', request: '', done: false });
-      renderMyDailyTasks();
-    }
-
-    function saveSaadVipDraftRow(idx) {
-      const row = saadVipClientsDraft[idx];
-      if (!row) return;
-      row.phone = normalizePhoneExact(row.phone);
-      saveState(state);
-      showToast(`تم حفظ بيانات العميل المهم #${idx + 1} (${row.name || 'بدون اسم'})`);
-    }
-
-    function addSaadPropRow() {
-      saadOfferedPropsDraft.push({ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' });
-      renderMyDailyTasks();
-    }
-
-    function saveSaadPropDraftRow(idx) {
-      const row = saadOfferedPropsDraft[idx];
-      if (!row) return;
-      row.ownerPhone = normalizePhoneExact(row.ownerPhone);
-      row.guidePhone = normalizePhoneExact(row.guidePhone);
-      saveState(state);
-      showToast(`تم حفظ بيانات العقار رقم ${idx + 1} (${row.ownerName || 'بدون اسم'})`);
-    }
-
     function moveYenalPhotoItem(index, direction) {
       const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
       const targetIndex = index + direction;
@@ -2144,6 +2385,8 @@
         ? `<div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:12px;"><span class="badge badge-gold">يوم الأحد عطلة رسمية</span> <span class="card-sub">النظام يعمل والإرسال اختياري؛ عدم الإرسال يوم الأحد لا يُسجَّل كتأخير أو غياب.</span></div>`
         : '';
 
+      const customTasks = getStaffCustomTasks(currentStaff.id);
+
       let innerHtml = `
         ${sundayNoteBanner}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
@@ -2156,265 +2399,120 @@
         ${ownerNotesBlock}
       `;
 
-      if (isClientFollowupRole(role)) {
-        const vipRowsHtml = saadVipClientsDraft.map((row, idx) => `
-          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-              <span style="font-size:12px; font-weight:700; color:var(--forest);">عميل مهم #${idx + 1}</span>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <label style="display:flex; align-items:center; gap:4px; margin:0; font-size:12px; cursor:pointer;">
-                  <input type="checkbox" ${row.done ? 'checked' : ''} onchange="saadVipClientsDraft[${idx}].done = this.checked" style="width:15px; height:15px;" />
-                  <span>تم الإنجاز</span>
-                </label>
-                <button type="button" class="btn btn-outline btn-sm" onclick="saveSaadVipDraftRow(${idx})">حفظ (سيف)</button>
-              </div>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input type="text" id="saadVipName_${idx}" value="${escapeAttr(row.name)}" placeholder="1. اسم الشخص العميل المهم" oninput="saadVipClientsDraft[${idx}].name = this.value" />
-              <input type="tel" id="saadVipPhone_${idx}" value="${escapeAttr(row.phone)}" placeholder="2. رقم العميل المهم (مثال: 0940482628)" oninput="saadVipClientsDraft[${idx}].phone = normalizePhoneExact(this.value)" />
-            </div>
-            <input type="text" id="saadVipReq_${idx}" value="${escapeAttr(row.request)}" placeholder="3. وصف العقار أو وصف الطلب الذي يريده العميل المهم" oninput="saadVipClientsDraft[${idx}].request = this.value" />
-          </div>
-        `).join('');
-
-        const propRowsHtml = saadOfferedPropsDraft.map((row, idx) => `
-          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:12px; font-weight:700; color:var(--forest);">عرض عقار #${idx + 1}</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="saveSaadPropDraftRow(${idx})">حفظ (سيف)</button>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input type="text" id="saadPropOwner_${idx}" value="${escapeAttr(row.ownerName)}" placeholder="1. اسم الشخص الذي يريد عرض عقاره" oninput="saadOfferedPropsDraft[${idx}].ownerName = this.value" />
-              <input type="tel" id="saadPropPhone_${idx}" value="${escapeAttr(row.ownerPhone)}" placeholder="2. رقم المالك الأساسي (مثال: 0940482628)" oninput="saadOfferedPropsDraft[${idx}].ownerPhone = normalizePhoneExact(this.value)" />
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input type="tel" id="saadPropGuide_${idx}" value="${escapeAttr(row.guidePhone)}" placeholder="3. رقم الدليل / الشخص الذي يدلنا على العقار (مثال: 0940482628)" oninput="saadOfferedPropsDraft[${idx}].guidePhone = normalizePhoneExact(this.value)" />
-              <input type="text" id="saadPropLoc_${idx}" value="${escapeAttr(row.locationOrLink)}" placeholder="4. رابط اللوكيشن أو وصف كتابي لعنوان العقار" oninput="saadOfferedPropsDraft[${idx}].locationOrLink = this.value" />
-            </div>
-            <textarea id="saadPropSpecs_${idx}" placeholder="5. مواصفات العقار كاملة (وصفه، سعره، مساحته، وكل ما يخص العقار)..." oninput="saadOfferedPropsDraft[${idx}].specs = this.value">${escapeHtml(row.specs)}</textarea>
-          </div>
-        `).join('');
-
+      if (!customTasks.length) {
         innerHtml += `
-          <div class="sub-box">
-            <label>هل قمت بالرد على جميع العملاء؟</label>
-            <select id="saadRepliedAll">
-              <option value="تم / موافق">تم / موافق</option>
-              <option value="لم يتم">لم يتم</option>
-            </select>
-          </div>
-          <div class="sub-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <label style="margin:0;">العملاء المهمون</label>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addSaadVipRow()">+ إضافة عميل مهم</button>
-            </div>
-            ${vipRowsHtml}
-          </div>
-          <div class="sub-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <label style="margin:0;">إضافة شخص بده يعرض عقاره (تنتقل بيانات العارضين مباشرة إلى العقارات المجدولة)</label>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addSaadPropRow()">+ إضافة شخص يعرض عقاراً</button>
-            </div>
-            ${propRowsHtml}
-          </div>
-          <div class="field">
-            <label for="dailyNoteInput">ملاحظة نهاية اليوم</label>
-            <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظات إضافية..."></textarea>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('client_followup')">إرسال ملخص نهاية اليوم</button>
-        `;
-      } else if (isContentDataRole(role)) {
-        innerHtml += `
-          <div class="sub-box" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:15px; margin-bottom:10px;">جدول المهام اليومية</div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="yenalPostStatus">نشر البوست</label>
-                <select id="yenalPostStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="yenalPostLink">رابط البوست المنشور (اختياري)</label>
-                <input id="yenalPostLink" type="url" placeholder="https://..." />
-              </div>
-            </div>
-            <div class="grid-3">
-              <div class="field">
-                <label for="yenalYtStatus">نشر 5 فيديوهات على اليوتيوب</label>
-                <select id="yenalYtStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="yenalSiteStatus">تنزيل عقارات اليوم على موقع بلان هاوس</label>
-                <select id="yenalSiteStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="yenalFbStatus">جذب عميل يريد عرض عقاره</label>
-                <select id="yenalFbStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label for="dailyNoteInput">ملاحظة</label>
-              <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظة تريد إرسالها..."></textarea>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('content_data')">إرسال الملخص اليومي</button>
-          </div>
-        `;
-      } else if (isMontageRole(role)) {
-        innerHtml += `
-          <div class="sub-box">
-            <div class="grid-2">
-              <div class="field">
-                <label for="aliMontageStatus">عمل مونتاج لفيديوهين</label>
-                <select id="aliMontageStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="aliPublishStatus">نشر الفيديوهات على منصات التواصل الاجتماعي</label>
-                <select id="aliPublishStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label for="dailyNoteInput">ملاحظة</label>
-              <textarea id="dailyNoteInput" placeholder="اكتب ملاحظتك اليومية..."></textarea>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('montage')">إرسال ملخص اليوم</button>
-          </div>
-        `;
-      } else if (isPhotoScheduleRole(role)) {
-        const showPhotoField = (dayOfWeek === 1 || dayOfWeek === 3);
-        innerHtml += `
-          <div class="sub-box">
-            ${showPhotoField ? `
-              <div class="field">
-                <label for="majdPhotoStatus">هل قمت بتصوير العقارات الخاصة باليوم؟</label>
-                <select id="majdPhotoStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                  <option value="بانتظار المهمة">بانتظار المهمة</option>
-                </select>
-              </div>
-            ` : `<div class="card-sub" style="margin-bottom:10px;">خانة التصوير تظهر يومي الاثنين والأربعاء فقط.</div>`}
-            <div class="grid-2">
-              <div class="field">
-                <label for="majdScheduleStatus">هل عملت جدولة للعقار؟</label>
-                <select id="majdScheduleStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                  <option value="بانتظار المهمة">بانتظار المهمة</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="majdSendYenelStatus">هل أرسلت البيانات لموظف إدخال البيانات؟</label>
-                <select id="majdSendYenelStatus">
-                  <option value="تم">تم</option>
-                  <option value="لم يتم">لم يتم</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label for="dailyNoteInput">ملاحظة</label>
-              <textarea id="dailyNoteInput" placeholder="اكتب ملاحظة التصوير والجدولة..."></textarea>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('photo_schedule')">إرسال الجدول اليومي</button>
+          <div class="sub-box" style="background:#fff; text-align:center; padding:24px;">
+            <div class="card-title" style="font-size:16px; margin-bottom:6px;">بانتظار إضافة المهام من إدارة بلان هاوس</div>
+            <div class="card-sub">لا توجد مهام افتراضية حالياً؛ سيقوم مدير بلان هاوس بإضافة مهامك وتفاصيلها من لوحة المالك لتظهر هنا مباشرة.</div>
           </div>
         `;
       } else {
-        innerHtml += `
-          <div class="sub-box">
-            <div class="field">
-              <label for="dailyNoteInput">ملاحظة العمل اليومي</label>
-              <textarea id="dailyNoteInput" placeholder="اكتب ملخص إنجازك اليومي..."></textarea>
+        const tasksHtml = customTasks.map((t, idx) => {
+          const pts = getTaskPriorityPoints(t.priority);
+          const draftKey = `daily_${t.id}`;
+          const prevItem = existingReport && Array.isArray(existingReport.items)
+            ? existingReport.items.find((it) => it.taskId === t.id)
+            : null;
+          const prevVal = prevItem ? prevItem.value : 'ما تمت';
+          const prevLink = prevItem ? (prevItem.link || '') : '';
+          const prevNote = prevItem ? (prevItem.staffNote || '') : '';
+          const prevImg = customTaskImagesDraft[draftKey] || (prevItem ? prevItem.image || '' : '');
+
+          return `
+            <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <strong>#${idx + 1} — ${escapeHtml(t.title)}</strong>
+                <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${pts} نقطة)</span>
+              </div>
+              ${t.description ? `<div class="card-sub" style="margin-bottom:8px;">${escapeHtml(t.description)}</div>` : ''}
+              <div class="grid-2">
+                ${t.requireStatus !== false ? `
+                  <div class="field">
+                    <label>الحالة</label>
+                    <select id="status_${escapeAttr(draftKey)}">
+                      <option value="تمت" ${prevVal === 'تمت' ? 'selected' : ''}>تمت</option>
+                      <option value="جاري العمل عليها" ${prevVal === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
+                      <option value="ما تمت" ${prevVal === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
+                    </select>
+                  </div>
+                ` : ''}
+                ${t.requireLink ? `
+                  <div class="field">
+                    <label>إضافة رابط</label>
+                    <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(prevLink)}" placeholder="https://..." />
+                  </div>
+                ` : ''}
+              </div>
+              ${t.requireImage ? `
+                <div class="field">
+                  <label>إسناد صورة للمهمة</label>
+                  <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(draftKey)}', event)" />
+                  <img id="imgPrev_${escapeAttr(draftKey)}" src="${escapeAttr(prevImg)}" class="id-thumb" style="margin-top:6px; display:${prevImg ? 'inline-block' : 'none'};" alt="معاينة الصورة" />
+                </div>
+              ` : ''}
+              ${t.requireNote !== false ? `
+                <div class="field">
+                  <label>ملاحظة المهمة</label>
+                  <textarea id="note_${escapeAttr(draftKey)}" placeholder="اكتب ملاحظتك حول هذه المهمة...">${escapeHtml(prevNote)}</textarea>
+                </div>
+              ` : ''}
             </div>
-            <button type="button" class="btn btn-primary" onclick="submitDailyRoleReport('general')">إرسال ملخص اليوم</button>
+          `;
+        }).join('');
+
+        innerHtml += `
+          ${tasksHtml}
+          <div class="field">
+            <label for="dailyNoteInput">ملاحظة عامة نهاية اليوم</label>
+            <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظات إضافية...">${escapeHtml(existingReport ? existingReport.note || '' : '')}</textarea>
           </div>
+          <button type="button" class="btn btn-primary" onclick="submitCustomDailyReport()">إرسال ملخص المهام اليومية للمالك</button>
         `;
       }
 
       container.innerHTML = `<div class="card ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
     }
 
-    function submitDailyRoleReport(mode) {
+    function submitCustomDailyReport() {
       if (!currentStaff) return;
-      const today = getLocalDateStr();
-      const autoDay = getAutoShootDayFromDate();
-      const noteEl = document.getElementById('dailyNoteInput');
-      const note = noteEl ? noteEl.value.trim() : '';
-      const items = [];
-      let vipClients = [];
-      let offeredProperties = [];
-
-      if (mode === 'client_followup') {
-        const repliedVal = document.getElementById('saadRepliedAll') ? document.getElementById('saadRepliedAll').value : 'تم / موافق';
-        items.push({ label: 'هل قمت بالرد على جميع العملاء؟', value: repliedVal });
-        vipClients = saadVipClientsDraft
-          .filter((c) => (c.name || '').trim() || (c.phone || '').trim() || (c.request || '').trim())
-          .map((c) => ({ ...c, phone: normalizePhoneExact(c.phone) }));
-        offeredProperties = saadOfferedPropsDraft
-          .filter((p) => (p.ownerName || '').trim() || (p.ownerPhone || '').trim() || (p.guidePhone || '').trim() || (p.locationOrLink || '').trim() || (p.specs || '').trim())
-          .map((p) => ({
-            ...p,
-            ownerPhone: normalizePhoneExact(p.ownerPhone),
-            guidePhone: normalizePhoneExact(p.guidePhone)
-          }));
-
-        state.photoSchedule = state.photoSchedule || [];
-        offeredProperties.forEach((p, idx) => {
-          state.photoSchedule.push({
-            id: 'ps-' + Date.now() + '-' + idx,
-            source: 'متابعة العملاء',
-            ownerName: p.ownerName || '',
-            ownerPhone: normalizePhoneExact(p.ownerPhone),
-            guidePhone: normalizePhoneExact(p.guidePhone),
-            locationOrLink: p.locationOrLink || '',
-            propertyTitle: p.ownerName || `عقار معروض #${idx + 1}`,
-            specs: p.specs || '',
-            shootDay: autoDay,
-            scheduledTime: '',
-            photoState: 'بانتظار التصوير',
-            status: `وارد من متابعة العملاء — مصنّف لتصوير ${autoDay}`
-          });
-        });
-      } else if (mode === 'content_data') {
-        items.push({
-          label: 'نشر البوست',
-          value: document.getElementById('yenalPostStatus').value,
-          link: sanitizeExternalUrl(document.getElementById('yenalPostLink').value)
-        });
-        items.push({ label: 'نشر 5 فيديوهات على اليوتيوب', value: document.getElementById('yenalYtStatus').value });
-        items.push({ label: 'تنزيل عقارات اليوم على موقع بلان هاوس', value: document.getElementById('yenalSiteStatus').value });
-        items.push({ label: 'جذب عميل يريد عرض عقاره', value: document.getElementById('yenalFbStatus').value });
-      } else if (mode === 'montage') {
-        items.push({ label: 'عمل مونتاج لفيديوهين', value: document.getElementById('aliMontageStatus').value });
-        items.push({ label: 'نشر الفيديوهات على منصات التواصل الاجتماعي', value: document.getElementById('aliPublishStatus').value });
-      } else if (mode === 'photo_schedule') {
-        const photoEl = document.getElementById('majdPhotoStatus');
-        if (photoEl) {
-          items.push({ label: 'هل قمت بتصوير العقارات الخاصة باليوم؟', value: photoEl.value });
-        }
-        items.push({ label: 'هل عملت جدولة للعقار؟', value: document.getElementById('majdScheduleStatus').value });
-        items.push({ label: 'هل أرسلت البيانات لموظف إدخال البيانات؟', value: document.getElementById('majdSendYenelStatus').value });
-      } else {
-        items.push({ label: 'ملخص اليوم', value: note || 'تم الإرسال' });
+      const customTasks = getStaffCustomTasks(currentStaff.id);
+      if (!customTasks.length) {
+        showToast('لا توجد مهام مضافة لإرسالها حالياً');
+        return;
       }
 
+      const today = getLocalDateStr();
+      const noteEl = document.getElementById('dailyNoteInput');
+      const note = noteEl ? noteEl.value.trim() : '';
+
+      const items = customTasks.map((t) => {
+        const draftKey = `daily_${t.id}`;
+        const statusEl = document.getElementById(`status_${draftKey}`);
+        const linkEl = document.getElementById(`link_${draftKey}`);
+        const noteItemEl = document.getElementById(`note_${draftKey}`);
+        const value = statusEl ? statusEl.value : 'تمت';
+        const link = linkEl ? sanitizeExternalUrl(linkEl.value) : '';
+        const staffNote = noteItemEl ? noteItemEl.value.trim() : '';
+        const image = customTaskImagesDraft[draftKey] || '';
+        return {
+          taskId: t.id,
+          label: t.title,
+          priority: t.priority || 'عادية',
+          scorePoints: getTaskPriorityPoints(t.priority),
+          requireLink: Boolean(t.requireLink),
+          requireImage: Boolean(t.requireImage),
+          requireNote: t.requireNote !== false,
+          value,
+          link,
+          image,
+          staffNote
+        };
+      });
+
       state.dailyReports = state.dailyReports || [];
-      const existingIdx = state.dailyReports.findIndex((r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) && r.date === today);
+      const existingIdx = state.dailyReports.findIndex(
+        (r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) && r.date === today
+      );
       const reportObj = {
         id: existingIdx !== -1 ? state.dailyReports[existingIdx].id : ('rep-' + Date.now()),
         staffId: currentStaff.id,
@@ -2423,8 +2521,6 @@
         date: today,
         status: 'blue',
         items,
-        vipClients,
-        offeredProperties,
         note,
         submittedAt: new Date().toISOString()
       };
@@ -2435,20 +2531,10 @@
         state.dailyReports.unshift(reportObj);
       }
 
-      if (mode === 'client_followup') {
-        saadVipClientsDraft = [{ name: '', phone: '', request: '', done: false }];
-        saadOfferedPropsDraft = [{ ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
-      }
-
       saveState(state);
       renderMyDailyTasks();
       renderPreviousTasks();
-      renderScheduledPropertiesForYenal();
-      showToast(
-        mode === 'client_followup'
-          ? `تم إرسال ملخص اليوم للمالك ونقل العارضين إلى العقارات المجدولة (تصنيف ${autoDay})`
-          : 'تم إرسال الملخص للوحة المالك وأصبحت الحالة باللون الأزرق'
-      );
+      showToast('تم إرسال الملخص اليومي للوحة المالك وأصبحت الحالة باللون الأزرق');
     }
 
     function togglePinGroupMessage(msgId) {
