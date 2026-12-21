@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -51,7 +51,7 @@
       position: absolute;
       top: 44px;
       right: 0;
-      width: 280px;
+      width: 300px;
       background: var(--cream-card);
       border: 1px solid var(--cream-line);
       border-radius: 14px;
@@ -428,6 +428,14 @@
     <div class="hamburger-wrap">
       <button type="button" class="btn btn-primary btn-sm" onclick="toggleHamburgerMenu()">☰ القائمة</button>
       <div id="ownerHamburgerMenu" class="hamburger-menu">
+        <button type="button" class="hamburger-item" onclick="openOwnerTasksCenter('edit')">
+          <span>قسم تعديل المهام</span>
+          <span id="menuStaffCountBadge" class="badge badge-ok">0</span>
+        </button>
+        <button type="button" class="hamburger-item" onclick="openOwnerTasksCenter('tasks')">
+          <span>قسم المهام</span>
+          <span class="badge badge-gold">3 أقسام</span>
+        </button>
         <button type="button" class="hamburger-item" onclick="openHamburgerSection('staff-applications')">
           <span>طلبات التوظيف</span>
           <span id="menuPendingCountBadge" class="badge badge-warn">0</span>
@@ -786,6 +794,91 @@
           <div id="ownerPhotoScheduleContainer"></div>
         </div>
       </section>
+
+      <!-- التبويب 7: مركز المهام وتعديلها (يُفتح من القائمة) -->
+      <section id="tab-tasks-center" class="owner-panel">
+        <div class="card" id="sec-edit-staff-tasks">
+          <div class="card-header">
+            <div>
+              <div class="card-title">قسم تعديل المهام (إضافة / تعديل / حذف مهام لكل موظف)</div>
+              <div class="card-sub">اختر أي موظف مسجل ومعتمد في بلان هاوس لإضافة مهامه وتحديد أهميتها (مهمة جداً / مهمة / عادية) وخيارات الإرفاق</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchTasksCenterMode('edit')">قسم تعديل المهام</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="switchTasksCenterMode('tasks')">قسم المهام</button>
+            </div>
+          </div>
+
+          <div id="ownerEditTasksView">
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="taskEditorStaffSelect">اختر الموظف المسجل في بلان هاوس *</label>
+                <select id="taskEditorStaffSelect" onchange="selectedTaskEditorStaffId = this.value; editingCustomTaskId = ''; renderOwnerEditTasksPanel();"></select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>ملخص نقاط الموظف المختار</label>
+                <div id="taskEditorStaffStats" class="wrapped-desc-box">—</div>
+              </div>
+            </div>
+
+            <form onsubmit="saveCustomTaskForSelectedStaff(event)" class="sub-box">
+              <div class="card-title" style="font-size:15px; margin-bottom:10px;" id="customTaskFormTitle">إضافة مهمة جديدة للموظف</div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="customTaskTitleInput">عنوان المهمة *</label>
+                  <input id="customTaskTitleInput" type="text" required placeholder="مثال: نشر 5 فيديوهات على يوتيوب" />
+                </div>
+                <div class="field">
+                  <label for="customTaskPrioritySelect">أهمية المهمة (السكور) *</label>
+                  <select id="customTaskPrioritySelect">
+                    <option value="مهمة جداً">مهمة جداً (30 نقطة)</option>
+                    <option value="مهمة">مهمة (20 نقطة)</option>
+                    <option value="عادية" selected>عادية (10 نقاط)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="customTaskDescInput">تفاصيل أو تعليمات المهمة (اختياري)</label>
+                <textarea id="customTaskDescInput" placeholder="اكتب تفاصيل المهمة أو المطلوب من الموظف..."></textarea>
+              </div>
+              <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                  <input id="customTaskReqStatus" type="checkbox" checked style="width:17px; height:17px;" />
+                  <span>هل تمت / ما تمت</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                  <input id="customTaskReqLink" type="checkbox" checked style="width:17px; height:17px;" />
+                  <span>حقل إضافة رابط</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                  <input id="customTaskReqImage" type="checkbox" checked style="width:17px; height:17px;" />
+                  <span>حقل إسناد صورة</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                  <input id="customTaskReqNote" type="checkbox" checked style="width:17px; height:17px;" />
+                  <span>حقل ملاحظة للمهمة</span>
+                </label>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm" id="customTaskSubmitBtn">حفظ وإرسال المهمة للموظف</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditCustomTask()">إلغاء التعديل</button>
+              </div>
+            </form>
+
+            <div id="ownerSelectedStaffCustomTasksList"></div>
+          </div>
+
+          <div id="ownerTasksBucketsView" style="display:none;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+              <button type="button" id="btnBucketCompleted" class="btn btn-primary btn-sm" onclick="selectTasksBucket('completed')">المهام المنجزة</button>
+              <button type="button" id="btnBucketAccumulated" class="btn btn-outline btn-sm" onclick="selectTasksBucket('accumulated')">المهام المتراكمة</button>
+              <button type="button" id="btnBucketRejected" class="btn btn-outline btn-sm" onclick="selectTasksBucket('rejected')">المهام المرفوضة</button>
+            </div>
+            <div id="ownerTasksBucketStaffList" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"></div>
+            <div id="ownerTasksBucketDetailBox"></div>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -859,6 +952,18 @@
       return '';
     }
 
+    function getTaskPriorityPoints(priority) {
+      if (priority === 'مهمة جداً') return 30;
+      if (priority === 'مهمة') return 20;
+      return 10;
+    }
+
+    function getTaskPriorityBadgeClass(priority) {
+      if (priority === 'مهمة جداً') return 'badge-late';
+      if (priority === 'مهمة') return 'badge-gold';
+      return 'badge-blue';
+    }
+
     function getSpecialtyCategoryBadge(user) {
       const cat = user?.specialtyCategory || (CORE_SPECIALTIES.includes(user?.role) ? 'core' : (FUTURE_SPECIALTIES.includes(user?.role) ? 'future' : 'other'));
       if (cat === 'core') return '<span class="badge badge-ok">تخصص أساسي</span>';
@@ -868,6 +973,22 @@
 
     function toggleHamburgerMenu() {
       document.getElementById('ownerHamburgerMenu')?.classList.toggle('open');
+    }
+
+    function openOwnerTasksCenter(mode) {
+      document.getElementById('ownerHamburgerMenu')?.classList.remove('open');
+      document.querySelectorAll('.owner-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById('tab-tasks-center').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      switchTasksCenterMode(mode || 'edit');
+    }
+
+    function switchTasksCenterMode(mode) {
+      tasksCenterMode = mode === 'tasks' ? 'tasks' : 'edit';
+      document.getElementById('ownerEditTasksView').style.display = tasksCenterMode === 'edit' ? 'block' : 'none';
+      document.getElementById('ownerTasksBucketsView').style.display = tasksCenterMode === 'tasks' ? 'block' : 'none';
+      if (tasksCenterMode === 'edit') renderOwnerEditTasksPanel();
+      else renderOwnerTasksBucketsPanel();
     }
 
     function openHamburgerSection(sectionKey) {
@@ -964,6 +1085,11 @@
         workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
         deals: Array.isArray(rawData && rawData.deals) ? rawData.deals : [],
         dailyReports: Array.isArray(rawData && rawData.dailyReports) ? rawData.dailyReports : [],
+        customStaffTasks: (rawData && typeof rawData.customStaffTasks === 'object' && !Array.isArray(rawData.customStaffTasks))
+          ? rawData.customStaffTasks
+          : {},
+        accumulatedTasks: Array.isArray(rawData && rawData.accumulatedTasks) ? rawData.accumulatedTasks : [],
+        rejectedTasks: Array.isArray(rawData && rawData.rejectedTasks) ? rawData.rejectedTasks : [],
         photoSchedule: Array.isArray(rawData && rawData.photoSchedule)
           ? rawData.photoSchedule.map((p) => ({
               ...p,
@@ -1031,6 +1157,28 @@
       return ensureStaffEval(user.id);
     }
 
+    function getStaffTaskScoreTotal(staffId) {
+      const approvedReports = (state.dailyReports || []).filter(
+        (r) => r.staffId === staffId && (r.status === 'green' || (Array.isArray(r.items) && r.items.some((it) => it.taskReviewStatus === 'موافق عليها')))
+      );
+      let earned = 0;
+      approvedReports.forEach((rep) => {
+        (rep.items || []).forEach((it) => {
+          if (it.taskReviewStatus === 'موافق عليها' || rep.status === 'green') {
+            earned += Number(it.scorePoints || getTaskPriorityPoints(it.priority));
+          }
+        });
+      });
+
+      const rejected = (state.rejectedTasks || []).filter((t) => t.staffId === staffId);
+      let deducted = 0;
+      rejected.forEach((t) => {
+        deducted += Number(t.scorePoints || getTaskPriorityPoints(t.priority));
+      });
+
+      return { earned, deducted, net: earned - deducted };
+    }
+
     function isWarning24hActive(ev) {
       if (!ev || !ev.warning24h) return false;
       if (ev.warning24h.expiresAt) {
@@ -1084,6 +1232,11 @@
     let selectedPrevStaffId = '';
     let prevTasksSearchTerm = '';
     let activeGoalPlanKey = '';
+    let tasksCenterMode = 'edit';
+    let selectedTaskEditorStaffId = '';
+    let editingCustomTaskId = '';
+    let activeTasksBucket = 'completed';
+    let selectedBucketStaffId = '';
 
     function copyTextToClipboard(text, msg) {
       const val = String(text || '').trim();
@@ -1270,8 +1423,10 @@
       const approvedCount = (state.staffUsers || []).filter((u) => u.status === 'معتمد').length;
       const pBadge = document.getElementById('menuPendingCountBadge');
       const aBadge = document.getElementById('menuApprovedCountBadge');
+      const sBadge = document.getElementById('menuStaffCountBadge');
       if (pBadge) pBadge.textContent = String(pendingCount);
       if (aBadge) aBadge.textContent = String(approvedCount);
+      if (sBadge) sBadge.textContent = String(approvedCount);
     }
 
     function switchOwnerTab(tabId, btn) {
@@ -1347,7 +1502,284 @@
       renderOwnerArchive();
       renderOwnerDeals();
       renderOwnerCommunication();
+      if (tasksCenterMode === 'edit') renderOwnerEditTasksPanel();
+      else renderOwnerTasksBucketsPanel();
       updateCommunicationBadge();
+    }
+
+    function renderOwnerEditTasksPanel() {
+      const sel = document.getElementById('taskEditorStaffSelect');
+      const statsEl = document.getElementById('taskEditorStaffStats');
+      const listEl = document.getElementById('ownerSelectedStaffCustomTasksList');
+      if (!sel || !listEl) return;
+
+      const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
+      if (!approved.length) {
+        sel.innerHTML = '<option value="">لا يوجد موظفون معتمدون بعد</option>';
+        if (statsEl) statsEl.textContent = '—';
+        listEl.innerHTML = '<div class="card-sub">اعتمد طلب موظف أولاً لتتمكن من إضافة المهام له.</div>';
+        return;
+      }
+
+      if (!selectedTaskEditorStaffId || !approved.some((u) => u.id === selectedTaskEditorStaffId)) {
+        selectedTaskEditorStaffId = approved[0].id;
+      }
+
+      sel.innerHTML = approved.map((u) => `<option value="${escapeAttr(u.id)}" ${u.id === selectedTaskEditorStaffId ? 'selected' : ''}>${escapeHtml(u.fullName)} — ${escapeHtml(u.role)}</option>`).join('');
+
+      const staffUser = approved.find((u) => u.id === selectedTaskEditorStaffId);
+      const scoreObj = getStaffTaskScoreTotal(selectedTaskEditorStaffId);
+      if (statsEl) {
+        statsEl.textContent = `صافي السكور: ${scoreObj.net} | مكتسب: +${scoreObj.earned} | مرفوض: -${scoreObj.deducted}`;
+      }
+
+      state.customStaffTasks = state.customStaffTasks || {};
+      const tasks = Array.isArray(state.customStaffTasks[selectedTaskEditorStaffId])
+        ? state.customStaffTasks[selectedTaskEditorStaffId]
+        : [];
+
+      if (!tasks.length) {
+        listEl.innerHTML = `<div class="sub-box"><div class="card-sub">لا توجد مهام مضافة لـ <strong>${escapeHtml(staffUser?.fullName || '')}</strong> حالياً.</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = tasks.map((t, idx) => `
+        <div class="staff-card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>#${idx + 1} — ${escapeHtml(t.title)}</strong>
+              <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${getTaskPriorityPoints(t.priority)} نقطة)</span>
+              <div class="card-sub" style="margin-top:4px;">
+                خيارات الموظف:
+                ${t.requireStatus !== false ? 'حالة (تمت/ما تمت) • ' : ''}
+                ${t.requireLink ? 'رابط • ' : ''}
+                ${t.requireImage ? 'صورة • ' : ''}
+                ${t.requireNote !== false ? 'ملاحظة' : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="startEditCustomTask('${escapeAttr(t.id)}')">تعديل</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomTaskForStaff('${escapeAttr(t.id)}')">حذف</button>
+            </div>
+          </div>
+          ${t.description ? `<div class="card-sub" style="margin-top:6px;">${escapeHtml(t.description)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function startEditCustomTask(taskId) {
+      const tasks = (state.customStaffTasks && state.customStaffTasks[selectedTaskEditorStaffId]) || [];
+      const t = tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      editingCustomTaskId = taskId;
+      document.getElementById('customTaskFormTitle').textContent = 'تعديل المهمة المحددة';
+      document.getElementById('customTaskSubmitBtn').textContent = 'حفظ التعديل';
+      document.getElementById('customTaskTitleInput').value = t.title || '';
+      document.getElementById('customTaskPrioritySelect').value = t.priority || 'عادية';
+      document.getElementById('customTaskDescInput').value = t.description || '';
+      document.getElementById('customTaskReqStatus').checked = t.requireStatus !== false;
+      document.getElementById('customTaskReqLink').checked = Boolean(t.requireLink);
+      document.getElementById('customTaskReqImage').checked = Boolean(t.requireImage);
+      document.getElementById('customTaskReqNote').checked = t.requireNote !== false;
+    }
+
+    function cancelEditCustomTask() {
+      editingCustomTaskId = '';
+      document.getElementById('customTaskFormTitle').textContent = 'إضافة مهمة جديدة للموظف';
+      document.getElementById('customTaskSubmitBtn').textContent = 'حفظ وإرسال المهمة للموظف';
+      document.getElementById('customTaskTitleInput').value = '';
+      document.getElementById('customTaskDescInput').value = '';
+      document.getElementById('customTaskPrioritySelect').value = 'عادية';
+      document.getElementById('customTaskReqStatus').checked = true;
+      document.getElementById('customTaskReqLink').checked = true;
+      document.getElementById('customTaskReqImage').checked = true;
+      document.getElementById('customTaskReqNote').checked = true;
+    }
+
+    function saveCustomTaskForSelectedStaff(e) {
+      e.preventDefault();
+      if (!selectedTaskEditorStaffId) {
+        showToast('اختر موظفاً أولاً');
+        return;
+      }
+      const title = document.getElementById('customTaskTitleInput').value.trim();
+      const priority = document.getElementById('customTaskPrioritySelect').value;
+      const description = document.getElementById('customTaskDescInput').value.trim();
+      const requireStatus = document.getElementById('customTaskReqStatus').checked;
+      const requireLink = document.getElementById('customTaskReqLink').checked;
+      const requireImage = document.getElementById('customTaskReqImage').checked;
+      const requireNote = document.getElementById('customTaskReqNote').checked;
+
+      state.customStaffTasks = state.customStaffTasks || {};
+      const list = Array.isArray(state.customStaffTasks[selectedTaskEditorStaffId])
+        ? state.customStaffTasks[selectedTaskEditorStaffId]
+        : [];
+
+      if (editingCustomTaskId) {
+        const idx = list.findIndex((x) => x.id === editingCustomTaskId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], title, priority, description, requireStatus, requireLink, requireImage, requireNote };
+        }
+        showToast('تم تعديل المهمة وتحديثها لدى الموظف فوراً');
+      } else {
+        list.push({
+          id: 'ctask-' + Date.now(),
+          title,
+          priority,
+          description,
+          requireStatus,
+          requireLink,
+          requireImage,
+          requireNote,
+          createdAt: getLocalDateStr()
+        });
+        showToast('تمت إضافة المهمة وإرسالها إلى الموظف فوراً');
+      }
+
+      state.customStaffTasks[selectedTaskEditorStaffId] = list;
+      cancelEditCustomTask();
+      saveState(state);
+      renderOwnerEditTasksPanel();
+    }
+
+    function deleteCustomTaskForStaff(taskId) {
+      state.customStaffTasks = state.customStaffTasks || {};
+      const list = Array.isArray(state.customStaffTasks[selectedTaskEditorStaffId])
+        ? state.customStaffTasks[selectedTaskEditorStaffId]
+        : [];
+      state.customStaffTasks[selectedTaskEditorStaffId] = list.filter((x) => x.id !== taskId);
+      saveState(state);
+      renderOwnerEditTasksPanel();
+      showToast('تم حذف المهمة من الموظف فوراً');
+    }
+
+    function selectTasksBucket(bucket) {
+      activeTasksBucket = ['completed', 'accumulated', 'rejected'].includes(bucket) ? bucket : 'completed';
+      selectedBucketStaffId = '';
+      renderOwnerTasksBucketsPanel();
+    }
+
+    function renderOwnerTasksBucketsPanel() {
+      const btnC = document.getElementById('btnBucketCompleted');
+      const btnA = document.getElementById('btnBucketAccumulated');
+      const btnR = document.getElementById('btnBucketRejected');
+      const staffListBox = document.getElementById('ownerTasksBucketStaffList');
+      const detailBox = document.getElementById('ownerTasksBucketDetailBox');
+      if (!btnC || !btnA || !btnR || !staffListBox || !detailBox) return;
+
+      btnC.className = activeTasksBucket === 'completed' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      btnA.className = activeTasksBucket === 'accumulated' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      btnR.className = activeTasksBucket === 'rejected' ? 'btn btn-danger btn-sm' : 'btn btn-outline btn-sm';
+
+      const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
+      if (!approved.length) {
+        staffListBox.innerHTML = '<div class="card-sub">لا يوجد موظفون معتمدون بعد.</div>';
+        detailBox.innerHTML = '';
+        return;
+      }
+
+      staffListBox.innerHTML = approved.map((u) => {
+        let count = 0;
+        if (activeTasksBucket === 'completed') {
+          count = (state.dailyReports || [])
+            .filter((r) => r.staffId === u.id && (r.status === 'green' || (Array.isArray(r.items) && r.items.some((it) => it.taskReviewStatus === 'موافق عليها'))))
+            .reduce((acc, rep) => acc + (rep.items || []).filter((it) => rep.status === 'green' || it.taskReviewStatus === 'موافق عليها').length, 0);
+        } else if (activeTasksBucket === 'accumulated') {
+          count = (state.accumulatedTasks || []).filter((t) => t.staffId === u.id).length;
+        } else {
+          count = (state.rejectedTasks || []).filter((t) => t.staffId === u.id).length;
+        }
+        return `
+          <button type="button" class="btn ${selectedBucketStaffId === u.id ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="selectedBucketStaffId = '${escapeAttr(u.id)}'; renderOwnerTasksBucketsPanel();">
+            <span>${escapeHtml(u.fullName)}</span>
+            <span class="badge badge-ok">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (!selectedBucketStaffId) {
+        detailBox.innerHTML = '<div class="card-sub">اضغط على اسم أي موظف لعرض مهامه الكلية في هذا القسم.</div>';
+        return;
+      }
+
+      const staffUser = approved.find((u) => u.id === selectedBucketStaffId);
+      const scoreObj = getStaffTaskScoreTotal(selectedBucketStaffId);
+
+      if (activeTasksBucket === 'completed') {
+        const doneItems = [];
+        (state.dailyReports || [])
+          .filter((r) => r.staffId === selectedBucketStaffId)
+          .forEach((rep) => {
+            (rep.items || []).forEach((it) => {
+              if (rep.status === 'green' || it.taskReviewStatus === 'موافق عليها') {
+                doneItems.push({ ...it, date: rep.date });
+              }
+            });
+          });
+        detailBox.innerHTML = `
+          <div class="sub-box tasks-box-green">
+            <div style="margin-bottom:8px;"><strong>المهام المنجزة الكلية لـ ${escapeHtml(staffUser?.fullName || '')}</strong> — صافي السكور: ${scoreObj.net}</div>
+            ${
+              doneItems.length
+                ? doneItems.map((it) => `<div class="sub-box" style="background:#fff; margin-bottom:6px;"><strong>${escapeHtml(it.label)}</strong> <span class="badge badge-green">+${Number(it.scorePoints || getTaskPriorityPoints(it.priority))} نقطة</span> <span class="card-sub">(${escapeHtml(it.date || '')})</span></div>`).join('')
+                : '<div class="card-sub">لا توجد مهام منجزة معتمدة لهذا الموظف بعد.</div>'
+            }
+          </div>
+        `;
+      } else if (activeTasksBucket === 'accumulated') {
+        const accList = (state.accumulatedTasks || []).filter((t) => t.staffId === selectedBucketStaffId);
+        detailBox.innerHTML = `
+          <div class="sub-box tasks-box-yellow">
+            <div style="margin-bottom:8px;"><strong>المهام المتراكمة الكلية لـ ${escapeHtml(staffUser?.fullName || '')}</strong></div>
+            ${
+              accList.length
+                ? accList.map((t) => `
+                    <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+                      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <div><strong>${escapeHtml(t.label)}</strong> <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${getTaskPriorityPoints(t.priority)} نقطة)</span></div>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="moveAccumulatedTaskToRejected('${escapeAttr(t.id)}')">نقل إلى المهام المرفوضة (خصم من السكور)</button>
+                      </div>
+                      ${t.ownerNote ? `<div class="card-sub" style="margin-top:4px;">ملاحظة: ${escapeHtml(t.ownerNote)}</div>` : ''}
+                    </div>
+                  `).join('')
+                : '<div class="card-sub">لا توجد مهام متراكمة لهذا الموظف.</div>'
+            }
+          </div>
+        `;
+      } else {
+        const rejList = (state.rejectedTasks || []).filter((t) => t.staffId === selectedBucketStaffId);
+        detailBox.innerHTML = `
+          <div class="sub-box tasks-box-red">
+            <div style="margin-bottom:8px;"><strong>المهام المرفوضة الكلية لـ ${escapeHtml(staffUser?.fullName || '')}</strong> — إجمالي المخصوم: -${scoreObj.deducted} نقطة</div>
+            ${
+              rejList.length
+                ? rejList.map((t) => `
+                    <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+                      <div><strong>${escapeHtml(t.label)}</strong> <span class="badge badge-late">-${Number(t.scorePoints || getTaskPriorityPoints(t.priority))} نقطة</span></div>
+                      ${t.ownerNote ? `<div class="card-sub" style="margin-top:4px;">سبب الرفض: ${escapeHtml(t.ownerNote)}</div>` : ''}
+                    </div>
+                  `).join('')
+                : '<div class="card-sub">لا توجد مهام مرفوضة لهذا الموظف.</div>'
+            }
+          </div>
+        `;
+      }
+    }
+
+    function moveAccumulatedTaskToRejected(taskId) {
+      const idx = (state.accumulatedTasks || []).findIndex((t) => t.id === taskId);
+      if (idx === -1) return;
+      const task = state.accumulatedTasks[idx];
+      state.accumulatedTasks.splice(idx, 1);
+      state.rejectedTasks = state.rejectedTasks || [];
+      state.rejectedTasks.unshift({
+        ...task,
+        movedToRejectedAt: getLocalDateStr(),
+        scorePoints: Number(task.scorePoints || getTaskPriorityPoints(task.priority))
+      });
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم نقل المهمة إلى المهام المرفوضة وخصم نقاطها من السكور');
     }
 
     function getPriorityWeight(priority) {
@@ -2036,8 +2468,9 @@
         const ev = getEvalForStaffUser(u);
         const reports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
         const approvedReportsCount = reports.filter((r) => r.status === 'green').length;
-        const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + (approvedReportsCount * 5) - (Number(ev.deductionTotal || 0) * 0.2);
-        return { user: u, ev, reports, approvedReportsCount, score };
+        const taskScoreObj = getStaffTaskScoreTotal(u.id);
+        const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + (approvedReportsCount * 5) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
+        return { user: u, ev, reports, approvedReportsCount, taskScoreObj, score };
       }).sort((a, b) => b.score - a.score).filter(({ user }) => {
         if (!term) return true;
         return `${user.fullName} ${user.role} ${user.phone}`.toLowerCase().includes(term);
@@ -2049,7 +2482,7 @@
         return;
       }
 
-      box.innerHTML = ranked.map(({ user, ev, approvedReportsCount }, idx) => {
+      box.innerHTML = ranked.map(({ user, ev, approvedReportsCount, taskScoreObj }, idx) => {
         const isRed = isWarning24hActive(ev), isGold = !isRed && isGoldProfileActive(ev);
         return `
           <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}" style="cursor:pointer;" onclick="openStaffProfile('${escapeAttr(user.id)}')">
@@ -2062,7 +2495,7 @@
                 </div>
               </div>
               <div style="font-size:12px; font-weight:700; color:var(--forest);">
-                نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
+                سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
               </div>
             </div>
           </div>
@@ -2072,7 +2505,7 @@
       if (!selectedStaffProfileId) { detailBox.innerHTML = ''; return; }
       const selected = ranked.find((x) => x.user.id === selectedStaffProfileId);
       if (!selected) { detailBox.innerHTML = ''; return; }
-      const { user, ev, reports, approvedReportsCount } = selected;
+      const { user, ev, reports, approvedReportsCount, taskScoreObj } = selected;
 
       detailBox.innerHTML = `
         <div class="sub-box" style="background:#fffdf9; border:2px solid var(--forest);">
@@ -2085,7 +2518,7 @@
           </div>
           <div class="grid-3" style="margin-bottom:12px;">
             <div class="kpi-box"><div class="kpi-num">${approvedReportsCount}</div><div class="kpi-label">تقارير معتمدة</div></div>
-            <div class="kpi-box"><div class="kpi-num">${ev.totalGoldStars || 0}</div><div class="kpi-label">النجوم الذهبية</div></div>
+            <div class="kpi-box"><div class="kpi-num">${taskScoreObj.net}</div><div class="kpi-label">صافي سكور المهام</div></div>
             <div class="kpi-box"><div class="kpi-num">${ev.totalWeekPoints || 0}</div><div class="kpi-label">نقاط الأسبوع</div></div>
           </div>
           <div class="sub-box" style="background:#fff;">
@@ -2188,18 +2621,56 @@
       renderOwnerDailyOperations();
     }
 
-    function ownerSaveTaskNoteAndStatus(reportId, itemIndex, decision) {
+    function ownerSaveTaskNoteAndStatus(reportId, itemIndex, decision, rejectDest = 'accumulated') {
       const rep = (state.dailyReports || []).find((r) => r.id === reportId);
       if (!rep || !Array.isArray(rep.items) || !rep.items[itemIndex]) return;
+      const it = rep.items[itemIndex];
       const noteInput = document.getElementById(`taskNote_${reportId}_${itemIndex}`);
       const noteText = noteInput ? noteInput.value.trim() : '';
-      rep.items[itemIndex].ownerNote = noteText;
-      if (decision === 'approve') rep.items[itemIndex].taskReviewStatus = 'موافق عليها';
-      else if (decision === 'reject') rep.items[itemIndex].taskReviewStatus = 'مرفوضة - بانتظار الإنجاز';
-      else if (noteText) rep.items[itemIndex].taskReviewStatus = rep.items[itemIndex].taskReviewStatus || 'ملاحظة مرسلة';
+      it.ownerNote = noteText;
+
+      const pts = Number(it.scorePoints || getTaskPriorityPoints(it.priority));
+
+      if (decision === 'approve') {
+        it.taskReviewStatus = 'موافق عليها';
+        state.accumulatedTasks = (state.accumulatedTasks || []).filter((t) => !(t.staffId === rep.staffId && t.label === it.label && t.originalDate === rep.date));
+        state.rejectedTasks = (state.rejectedTasks || []).filter((t) => !(t.staffId === rep.staffId && t.label === it.label && t.originalDate === rep.date));
+      } else if (decision === 'reject') {
+        it.taskReviewStatus = rejectDest === 'rejected' ? 'مرفوضة نهائياً (خصم سكور)' : 'مرفوضة - نُقلت للمتراكمة';
+        const specialObj = {
+          id: `stask_${reportId}_${itemIndex}_${Date.now()}`,
+          staffId: rep.staffId,
+          staffName: rep.staffName,
+          label: it.label,
+          priority: it.priority || 'عادية',
+          scorePoints: pts,
+          requireLink: Boolean(it.requireLink),
+          requireImage: Boolean(it.requireImage),
+          requireNote: it.requireNote !== false,
+          value: it.value || 'ما تمت',
+          link: it.link || '',
+          image: it.image || '',
+          staffNote: it.staffNote || '',
+          ownerNote: noteText,
+          originalDate: rep.date,
+          resubmitted: false
+        };
+        if (rejectDest === 'rejected') {
+          state.accumulatedTasks = (state.accumulatedTasks || []).filter((t) => !(t.staffId === rep.staffId && t.label === it.label && t.originalDate === rep.date));
+          state.rejectedTasks = state.rejectedTasks || [];
+          state.rejectedTasks.unshift(specialObj);
+          showToast(`تم نقل المهمة إلى المهام المرفوضة وخصم ${pts} نقطة من السكور`);
+        } else {
+          state.accumulatedTasks = state.accumulatedTasks || [];
+          state.accumulatedTasks.unshift(specialObj);
+          showToast('تم نقل المهمة إلى المهام المتراكمة لإنجازها وإعادة إرسالها');
+        }
+      } else if (noteText) {
+        it.taskReviewStatus = it.taskReviewStatus || 'ملاحظة مرسلة';
+      }
+
       saveState(state);
-      renderOwnerDailyOperations();
-      showToast('تم حفظ ملاحظة المهمة وحالتها');
+      renderOwnerAll();
     }
 
     function ownerRejectWholeReport(reportId) {
@@ -2291,7 +2762,19 @@
               rep
                 ? `
                   <ul style="padding-right:18px; margin-bottom:8px; font-size:14px;">
-                    ${(rep.items || []).map((it) => `<li><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)} ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest); font-weight:700;">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}</li>`).join('')}
+                    ${(rep.items || []).map((it) => {
+                      const safeLink = sanitizeExternalUrl(it.link);
+                      return `
+                        <li style="margin-bottom:6px;">
+                          <strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}
+                          <span class="badge ${getTaskPriorityBadgeClass(it.priority)}">${escapeHtml(it.priority || 'عادية')} (${Number(it.scorePoints || getTaskPriorityPoints(it.priority))} نقطة)</span>
+                          ${safeLink ? `<div><a href="${escapeAttr(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-top:4px;">فتح الرابط</a></div>` : ''}
+                          ${it.image ? `<div style="margin-top:4px;"><img src="${it.image}" class="id-thumb" alt="مرفق" /></div>` : ''}
+                          ${it.staffNote ? `<div class="card-sub">ملاحظة الموظف: ${escapeHtml(it.staffNote)}</div>` : ''}
+                          ${it.ownerNote ? `<div class="card-sub" style="color:var(--forest); font-weight:700;">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
+                        </li>
+                      `;
+                    }).join('')}
                   </ul>
                   ${
                     isReviewOpen
@@ -2299,12 +2782,13 @@
                         <div class="sub-box" style="margin-top:10px; background:#fffdf9;">
                           ${(rep.items || []).map((it, iIdx) => `
                             <div class="sub-box" style="background:#fff; margin-bottom:8px;">
-                              <div><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</div>
+                              <div><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)} ${it.taskReviewStatus ? `<span class="badge badge-warn">${escapeHtml(it.taskReviewStatus)}</span>` : ''}</div>
                               <input type="text" class="owner-note-input" style="margin-top:6px;" id="taskNote_${escapeAttr(rep.id)}_${iIdx}" value="${escapeAttr(it.ownerNote || '')}" placeholder="ملاحظة تحت هذه المهمة..." />
-                              <div style="display:flex; gap:6px; margin-top:6px;">
+                              <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'note')">حفظ الملاحظة</button>
                                 <button type="button" class="btn btn-primary btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'approve')">قبول المهمة</button>
-                                <button type="button" class="btn btn-danger btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'reject')">رفض المهمة</button>
+                                <button type="button" class="btn btn-gold btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'reject', 'accumulated')">رفض ← المهام المتراكمة</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="ownerSaveTaskNoteAndStatus('${escapeAttr(rep.id)}', ${iIdx}, 'reject', 'rejected')">رفض ← المهام المرفوضة (خصم سكور)</button>
                               </div>
                             </div>
                           `).join('')}
@@ -2526,8 +3010,9 @@
       if (!approved.length) { box.innerHTML = '<div class="card-sub">لا يوجد موظفون معتمدون بعد.</div>'; return; }
       const ranked = approved.map((u) => {
         const ev = getEvalForStaffUser(u);
-        const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) - (Number(ev.deductionTotal || 0) * 0.2);
-        return { u, ev, score };
+        const taskScoreObj = getStaffTaskScoreTotal(u.id);
+        const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
+        return { u, ev, taskScoreObj, score };
       }).sort((a, b) => b.score - a.score);
 
       box.innerHTML = ranked.map((item, idx) => {
@@ -2536,7 +3021,7 @@
           <div class="archive-rank-card ${idx === 0 ? 'top-performer' : ''}" onclick="selectedArchiveStaffId = selectedArchiveStaffId === '${escapeAttr(item.u.id)}' ? '' : '${escapeAttr(item.u.id)}'; renderOwnerArchive();">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <div><span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span> <strong>${escapeHtml(item.u.fullName)}</strong> — ${escapeHtml(item.u.role)}</div>
-              <div>نقاط: ${item.ev.totalWeekPoints || 0} | نجوم: ${item.ev.totalGoldStars || 0} | تقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐</div>
+              <div>سكور المهام: ${item.taskScoreObj.net} | نقاط: ${item.ev.totalWeekPoints || 0} | نجوم: ${item.ev.totalGoldStars || 0} | تقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐</div>
             </div>
             ${isExpanded ? `<div class="archive-drilldown-box">إجمالي الخصومات: $${item.ev.deductionTotal || 0} | عدد السجلات: ${(item.ev.logs || []).length}</div>` : ''}
           </div>
