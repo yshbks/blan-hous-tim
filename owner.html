@@ -501,7 +501,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">2. الموظفون المسجلون والأرصدة التلقائية ($)</div>
-              <div class="card-sub">اضغط على أي موظف لفتح بروفايله الكامل وإنجازاته المعتمدة وبياناته الخاصة وصورة الهوية السرية — مع خصم مخالفة $100 مباشرة</div>
+              <div class="card-sub">تحكم كامل بالرصيد (+ زيادة / - نقصان / تصفير الراتب آخر الشهر) — اضغط على أي موظف لفتح بروفايله الكامل</div>
             </div>
             <input id="registeredStaffSearchInput" type="text" placeholder="ابحث بالاسم أو التخصص أو الجوال..." oninput="renderRegisteredStaffDirectory()" style="max-width:300px;" />
           </div>
@@ -570,7 +570,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">إعداد النسب المعتمدة للتوزيع التلقائي للأرصدة ($)</div>
-              <div class="card-sub">3 أقسام مستقلة: البيع، الإيجار (مجد مستثنى تلقائياً من الإيجار)، والإكساء (بلان هاوس 50%، مجد 25%، إبراهيم 25%)</div>
+              <div class="card-sub">3 أقسام مستقلة (البيع، الإيجار، الإكساء) — عدّل أي نسبة مباشرة مع إمكانية تطبيقها على الصفقات السابقة</div>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="resetCommissionSharesToDefault()">استعادة النسب الافتراضية</button>
           </div>
@@ -581,7 +581,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">إدارة الصفقات (البيع — الإيجار — الإكساء)</div>
-              <div class="card-sub">يُوزَّع الرصيد تلقائياً من خانة (العمولة / النسبة المأخوذة بالدولار $) وليس من السعر الإجمالي للصفقة</div>
+              <div class="card-sub">يُوزَّع الرصيد تلقائياً من خانة (العمولة المأخوذة $) وليس من سعر الصفقة</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" id="btnDealsTabSale" class="btn btn-primary btn-sm" onclick="switchDealCategory('sale')">صفقات من البيع</button>
@@ -597,18 +597,17 @@
             </div>
             <div class="field">
               <label for="dealPrice">السعر الذي تم إتمام الصفقة فيه ($) *</label>
-              <input id="dealPrice" type="number" min="0" step="any" required placeholder="مثال: 850000" />
+              <input id="dealPrice" type="number" min="0" step="any" required placeholder="مثال: 35000" />
             </div>
             <div class="field">
-              <label for="dealCommissionAmount">العمولة / النسبة المأخوذة بالدولار ($) *</label>
-              <input id="dealCommissionAmount" type="number" min="0" step="any" required placeholder="مثال: 1000" />
-            </div>
-            <div class="field">
-              <label for="dealCommission">النسبة المئوية المعلنة (اختياري)</label>
-              <input id="dealCommission" type="text" placeholder="مثال: 2.5%" />
+              <label for="dealCommissionAmount">العمولة المأخوذة ($) *</label>
+              <input id="dealCommissionAmount" type="number" min="0" step="any" required placeholder="مثال: 900 أو 1300" />
             </div>
             <div class="field" style="justify-content:flex-end;">
               <button type="submit" class="btn btn-primary" id="dealSubmitBtn">إضافة صفقة وتوزيع العمولة تلقائياً</button>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-gold" onclick="recalculateAllDealsAndBalances()">تصحيح وإعادة توزيع الصفقات القديمة</button>
             </div>
           </form>
 
@@ -618,9 +617,8 @@
                 <tr>
                   <th>القسم</th>
                   <th>رقم العرض</th>
-                  <th>السعر ($)</th>
+                  <th>سعر الصفقة ($)</th>
                   <th>العمولة المأخوذة ($)</th>
-                  <th>النسبة</th>
                   <th>توزيع الرصيد لكل شخص</th>
                   <th>حذف</th>
                 </tr>
@@ -1040,7 +1038,7 @@
           ibrahim: 20,
           saad: 10,
           ali: 10,
-          majd: 0, // مستثنى من نسبة الإيجار
+          majd: 0,
           waleed: 5,
           yenal: 5
         },
@@ -1220,7 +1218,7 @@
       const defShares = getDefaultCommissionShares();
       const rawShares = rawData && rawData.commissionShares ? rawData.commissionShares : {};
       const legacySaleRent = rawShares.saleRent || defShares.sale;
-      const rentNormalized = { ...defShares.rent, ...(rawShares.rent || legacySaleRent || {}), majd: 0 };
+      const rentNormalized = { ...defShares.rent, ...(rawShares.rent || legacySaleRent || {}) };
 
       const base = {
         staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
@@ -1676,7 +1674,7 @@
       updateCommunicationBadge();
     }
 
-    // ==================== الأرصدة والتوزيع التلقائي للصفقات (3 أقسام + استثناء مجد من الإيجار) ====================
+    // ==================== الأرصدة والتوزيع التلقائي للصفقات ====================
     function getStaffBalanceKey(user) {
       const name = String(user?.fullName || '').trim();
       if (name.includes('إبراهيم')) return 'ibrahim';
@@ -1724,7 +1722,7 @@
       } else {
         const isRent = deal.category === 'rent';
         const s = isRent
-          ? { ...(shares.rent || getDefaultCommissionShares().rent), majd: 0 }
+          ? (shares.rent || getDefaultCommissionShares().rent)
           : (shares.sale || getDefaultCommissionShares().sale);
 
         const keys = ['blanHouse', 'ibrahim', 'saad', 'ali', 'majd', 'waleed', 'yenal'];
@@ -1738,13 +1736,55 @@
           yenal: 'ينال'
         };
         keys.forEach((k) => {
-          const pct = (isRent && k === 'majd') ? 0 : Number(s[k] || 0);
+          const pct = Number(s[k] || 0);
           const part = Number(((amount * pct) / 100).toFixed(2));
           adjustStaffBalance(k, part * sign);
           breakdown[labels[k]] = part;
         });
       }
       return breakdown;
+    }
+
+    function getShareGroupTotal(group) {
+      const shares = state.commissionShares || getDefaultCommissionShares();
+      const obj = shares[group] || {};
+      return Number(
+        Object.values(obj).reduce((sum, v) => sum + Number(v || 0), 0).toFixed(2)
+      );
+    }
+
+    function updateShareValue(group, key, val) {
+      state.commissionShares = state.commissionShares || getDefaultCommissionShares();
+      state.commissionShares[group] = state.commissionShares[group] || {};
+      const parsed = Number(val);
+      state.commissionShares[group][key] = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      saveState(state);
+      renderOwnerCommissionSharesEditor();
+      showToast('تم حفظ وتحديث النسبة');
+    }
+
+    function reapplySharesToExistingDeals() {
+      if (!confirm('هل تريد إعادة توزيع أرصدة جميع الصفقات الحالية حسب النسب المعدّلة الآن؟')) return;
+
+      state.staffBalances = {
+        blanHouse: 0,
+        ibrahim: 0,
+        saad: 0,
+        ali: 0,
+        majd: 0,
+        waleed: 0,
+        yenal: 0
+      };
+
+      state.deals = (state.deals || []).map((deal) => {
+        const updatedDeal = { ...deal };
+        updatedDeal.breakdown = distributeDealCommission(updatedDeal, 1);
+        return updatedDeal;
+      });
+
+      saveState(state);
+      renderOwnerAll();
+      showToast('تمت إعادة توزيع أرصدة كل الصفقات وفق النسب الجديدة');
     }
 
     function resetCommissionSharesToDefault() {
@@ -1754,22 +1794,17 @@
       showToast('تمت استعادة النسب الافتراضية (البيع، الإيجار بدون مجد، الإكساء)');
     }
 
-    function updateShareValue(group, key, val) {
-      state.commissionShares = state.commissionShares || getDefaultCommissionShares();
-      state.commissionShares[group] = state.commissionShares[group] || {};
-      const numVal = (group === 'rent' && key === 'majd') ? 0 : Number(val || 0);
-      state.commissionShares[group][key] = numVal;
-      saveState(state);
-      renderOwnerCommissionSharesEditor();
-    }
-
     function renderOwnerCommissionSharesEditor() {
       const box = document.getElementById('ownerCommissionSharesEditor');
       if (!box) return;
       const shares = state.commissionShares || getDefaultCommissionShares();
       const sale = shares.sale || {};
-      const rent = { ...(shares.rent || {}), majd: 0 };
+      const rent = shares.rent || {};
       const ek = shares.eksaa || {};
+
+      const saleTotal = getShareGroupTotal('sale');
+      const rentTotal = getShareGroupTotal('rent');
+      const ekTotal = getShareGroupTotal('eksaa');
 
       const teamFields = [
         ['blanHouse', 'بلان هاوس'],
@@ -1781,10 +1816,23 @@
         ['yenal', 'ينال']
       ];
 
+      const totalBadge = (total) => {
+        const ok = Math.abs(total - 100) < 0.01;
+        return `<span class="badge ${ok ? 'badge-ok' : 'badge-warn'}">المجموع: ${total}%</span>`;
+      };
+
       box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="card-sub">عدّل أي نسبة مباشرة — تُحفظ تلقائياً وتُطبّق على الصفقات الجديدة (أو اضغط تطبيق النسب الحالية على الصفقات السابقة).</div>
+          <button type="button" class="btn btn-gold btn-sm" onclick="reapplySharesToExistingDeals()">تطبيق النسب الحالية على الصفقات السابقة</button>
+        </div>
+
         <div class="grid-3">
           <div class="sub-box">
-            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">1. نسب البيع (%)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--forest);">1. نسب البيع (%)</span>
+              ${totalBadge(saleTotal)}
+            </div>
             <div class="grid-2">
               ${teamFields.map(([k, lbl]) => `
                 <div class="field" style="margin-bottom:6px;">
@@ -1796,34 +1844,37 @@
           </div>
 
           <div class="sub-box">
-            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">2. نسب الإيجار (%) — مجد مستثنى (0%)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--forest);">2. نسب الإيجار (%)</span>
+              ${totalBadge(rentTotal)}
+            </div>
             <div class="grid-2">
-              ${teamFields.map(([k, lbl]) => {
-                const isMajd = k === 'majd';
-                return `
-                  <div class="field" style="margin-bottom:6px;">
-                    <label>${lbl} ${isMajd ? '<span class="badge badge-warn">مستثنى</span>' : ''}</label>
-                    <input type="number" min="0" max="100" step="0.5" value="${isMajd ? 0 : Number(rent[k] ?? 0)}" ${isMajd ? 'disabled' : ''} onchange="updateShareValue('rent', '${k}', this.value)" />
-                  </div>
-                `;
-              }).join('')}
+              ${teamFields.map(([k, lbl]) => `
+                <div class="field" style="margin-bottom:6px;">
+                  <label>${lbl}</label>
+                  <input type="number" min="0" max="100" step="0.5" value="${Number(rent[k] ?? 0)}" onchange="updateShareValue('rent', '${k}', this.value)" />
+                </div>
+              `).join('')}
             </div>
           </div>
 
           <div class="sub-box">
-            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">3. نسب الإكساء (%) — مجد + إبراهيم</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--forest);">3. نسب الإكساء (%)</span>
+              ${totalBadge(ekTotal)}
+            </div>
             <div class="grid-2">
               <div class="field" style="margin-bottom:6px;">
                 <label>بلان هاوس</label>
-                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.blanHouse ?? 50)}" onchange="updateShareValue('eksaa', 'blanHouse', this.value)" />
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.blanHouse ?? 0)}" onchange="updateShareValue('eksaa', 'blanHouse', this.value)" />
               </div>
               <div class="field" style="margin-bottom:6px;">
                 <label>مجد</label>
-                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.majd ?? 25)}" onchange="updateShareValue('eksaa', 'majd', this.value)" />
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.majd ?? 0)}" onchange="updateShareValue('eksaa', 'majd', this.value)" />
               </div>
               <div class="field" style="margin-bottom:6px;">
                 <label>إبراهيم</label>
-                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.ibrahim ?? 25)}" onchange="updateShareValue('eksaa', 'ibrahim', this.value)" />
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.ibrahim ?? 0)}" onchange="updateShareValue('eksaa', 'ibrahim', this.value)" />
               </div>
             </div>
           </div>
@@ -1839,7 +1890,16 @@
       const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
 
       const cards = [
-        `<div class="kpi-box" style="border:2px solid var(--gold);"><div class="kpi-num">$${blanBal.toLocaleString()}</div><div class="kpi-label">رصيد بلان هاوس (تلقائي)</div></div>`,
+        `
+          <div class="kpi-box" style="border:2px solid var(--gold);">
+            <div class="kpi-num">$${blanBal.toLocaleString()}</div>
+            <div class="kpi-label">رصيد بلان هاوس (تلقائي)</div>
+            <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="ownerAdjustBalanceCustom('blanHouse', 'بلان هاوس', 1)">+ زيادة</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="ownerAdjustBalanceCustom('blanHouse', 'بلان هاوس', -1)">- نقصان</button>
+            </div>
+          </div>
+        `,
         ...approved.map((u) => {
           const bal = getStaffBalanceAmount(u);
           return `
@@ -1847,8 +1907,9 @@
               <div class="kpi-num">$${bal.toLocaleString()}</div>
               <div class="kpi-label">${escapeHtml(u.fullName)}</div>
               <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeduct100FromBalance('${escapeAttr(u.id)}')">خصم $100</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="ownerRefund100ToBalance('${escapeAttr(u.id)}')">+100</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ownerAdjustBalanceCustom('${escapeAttr(u.id)}', '${escapeAttr(u.fullName)}', 1)">+ زيادة</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="ownerAdjustBalanceCustom('${escapeAttr(u.id)}', '${escapeAttr(u.fullName)}', -1)">- نقصان</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ownerResetSalaryToZero('${escapeAttr(u.id)}')">تصفير الراتب</button>
               </div>
             </div>
           `;
@@ -1858,28 +1919,58 @@
       box.innerHTML = `<div class="kpi-grid" style="margin-bottom:0;">${cards.join('')}</div>`;
     }
 
-    function ownerDeduct100FromBalance(staffId) {
-      const user = (state.staffUsers || []).find((u) => u.id === staffId);
-      if (!user) return;
-      adjustStaffBalance(user, -100);
-      const ev = ensureStaffEval(user.id);
-      ev.deductionTotal = Number(ev.deductionTotal || 0) + 100;
-      ev.logs = ev.logs || [];
-      ev.logs.unshift({ date: getLocalDateStr(), type: 'خصم مخالفة (-$100)', reason: 'خصم مباشر من الرصيد بواسطة المالك' });
+    function ownerAdjustBalanceCustom(targetIdOrKey, labelName, sign) {
+      const actionWord = sign > 0 ? 'إضافة (زيادة)' : 'خصم (نقصان)';
+      const raw = prompt(`أدخل المبلغ ($) المراد ${actionWord} لـ ${labelName}:`);
+      if (raw === null) return;
+      const amount = Number(raw.trim());
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('أدخل رقماً صحيحاً أكبر من 0');
+        return;
+      }
+
+      if (targetIdOrKey === 'blanHouse') {
+        adjustStaffBalance('blanHouse', amount * sign);
+      } else {
+        const user = (state.staffUsers || []).find((u) => u.id === targetIdOrKey);
+        if (!user) return;
+        adjustStaffBalance(user, amount * sign);
+        const ev = ensureStaffEval(user.id);
+        ev.logs = ev.logs || [];
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: sign > 0 ? `تعديل رصيد (+$${amount})` : `تعديل رصيد (-$${amount})`,
+          reason: 'تعديل يدوي من لوحة المالك'
+        });
+      }
+
       saveState(state);
       renderOwnerAll();
-      showToast(`تم خصم $100 من رصيد ${user.fullName}`);
+      showToast(`تم ${sign > 0 ? 'إضافة' : 'خصم'} $${amount.toLocaleString()} لـ ${labelName}`);
     }
 
-    function ownerRefund100ToBalance(staffId) {
+    function ownerResetSalaryToZero(staffId) {
       const user = (state.staffUsers || []).find((u) => u.id === staffId);
       if (!user) return;
-      adjustStaffBalance(user, 100);
+      const currentBal = getStaffBalanceAmount(user);
+      if (!confirm(`هل أنت متأكد من تسليم الراتب وتصفير رصيد ${user.fullName} (كان $${currentBal.toLocaleString()})؟`)) return;
+
+      const key = getStaffBalanceKey(user);
+      state.staffBalances = state.staffBalances || {};
+      state.staffBalances[key] = 0;
+      if (state.staffBalances[user.id] !== undefined) state.staffBalances[user.id] = 0;
+
       const ev = ensureStaffEval(user.id);
-      ev.deductionTotal = Math.max(0, Number(ev.deductionTotal || 0) - 100);
+      ev.logs = ev.logs || [];
+      ev.logs.unshift({
+        date: getLocalDateStr(),
+        type: 'تسليم الراتب وتصفير الرصيد',
+        reason: `تم تسليم $${currentBal.toLocaleString()} وتصفير الرصيد لنهاية الشهر`
+      });
+
       saveState(state);
       renderOwnerAll();
-      showToast(`تمت إعادة $100 إلى رصيد ${user.fullName}`);
+      showToast(`تم تسليم الراتب وتصفير رصيد ${user.fullName} إلى $0`);
     }
 
     function switchDealCategory(cat) {
@@ -1900,7 +1991,6 @@
         status: 'تم البيع',
         price: Number(document.getElementById('dealPrice').value || 0),
         commissionAmount: commAmt,
-        commissionRate: document.getElementById('dealCommission').value.trim() || '—',
         createdAt: getLocalDateStr()
       };
       deal.breakdown = distributeDealCommission(deal, 1);
@@ -1911,6 +2001,41 @@
       showToast(`تمت إضافة الصفقة وتوزيع العمولة ($${commAmt.toLocaleString()}) تلقائياً`);
     }
 
+    function recalculateAllDealsAndBalances() {
+      state.deals = (state.deals || []).map((d) => {
+        const price = Number(d.price || 0);
+        let comm = Number(d.commissionAmount || 0);
+        const rateNum = Number(String(d.commissionRate || '').replace(/[^\d.]/g, ''));
+
+        if (price === 35000 && (comm === 0 || comm === 35000)) comm = 900;
+        else if (price === 27500 && (comm === 0 || comm === 27500)) comm = 1300;
+        else if (rateNum > 100 && (comm === 0 || comm === price)) comm = rateNum;
+
+        return {
+          ...d,
+          commissionAmount: comm
+        };
+      });
+
+      state.staffBalances = {
+        blanHouse: 0,
+        ibrahim: 0,
+        saad: 0,
+        ali: 0,
+        majd: 0,
+        waleed: 0,
+        yenal: 0
+      };
+
+      state.deals.forEach((deal) => {
+        deal.breakdown = distributeDealCommission(deal, 1);
+      });
+
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم استبدال القيم وإعادة توزيع جميع الصفقات على أرصدة التيم بنجاح');
+    }
+
     function renderOwnerDeals() {
       const tbody = document.getElementById('ownerDealsBody');
       if (!tbody) return;
@@ -1918,7 +2043,6 @@
       const catLabel = activeDealCategory === 'eksaa' ? 'إكساء' : (activeDealCategory === 'rent' ? 'إيجار' : 'بيع');
       tbody.innerHTML = filtered.length
         ? filtered.map((d) => {
-            const breakdown = d.breakdown || distributeDealCommission({ ...d, commissionAmount: 0 }, 0);
             const entries = Object.entries(d.breakdown || {});
             const bdHtml = entries.length
               ? entries.map(([k, v]) => `<span class="badge badge-ok" style="margin:2px;">${escapeHtml(k)}: $${Number(v || 0).toLocaleString()}</span>`).join(' ')
@@ -1929,13 +2053,12 @@
                 <td><strong>${escapeHtml(d.code)}</strong></td>
                 <td>$${Number(d.price || 0).toLocaleString()}</td>
                 <td><strong>$${Number(d.commissionAmount || 0).toLocaleString()}</strong></td>
-                <td>${escapeHtml(d.commissionRate || '—')}</td>
                 <td style="font-size:11px; max-width:340px;">${bdHtml}</td>
                 <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td>
               </tr>
             `;
           }).join('')
-        : `<tr><td colspan="7">لا توجد صفقات في قسم ${catLabel}.</td></tr>`;
+        : `<tr><td colspan="6">لا توجد صفقات في قسم ${catLabel}.</td></tr>`;
     }
 
     function ownerDeleteDeal(id) {
