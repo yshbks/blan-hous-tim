@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -51,7 +51,7 @@
       position: absolute;
       top: 44px;
       right: 0;
-      width: 300px;
+      width: 310px;
       background: var(--cream-card);
       border: 1px solid var(--cream-line);
       border-radius: 14px;
@@ -271,6 +271,10 @@
       margin-bottom: 12px;
     }
 
+    .tasks-box-green { background: #f2fbf6; border-color: #86efac; }
+    .tasks-box-yellow { background: #fefce8; border-color: #fde047; }
+    .tasks-box-red { background: #fef2f2; border-color: #fca5a5; }
+
     .admin-royal-msg {
       background: linear-gradient(145deg, #f3f6e8, #e6edd2) !important;
       border: 2px solid var(--olive-royal) !important;
@@ -289,20 +293,9 @@
       border-right: 5px solid var(--gold) !important;
     }
 
-    .task-strip-green {
-      background: #ecfdf3 !important;
-      border: 2px solid #16a34a !important;
-    }
-
-    .task-strip-yellow {
-      background: #fefce8 !important;
-      border: 2px solid #eab308 !important;
-    }
-
-    .task-strip-red {
-      background: #fef2f2 !important;
-      border: 2px solid #dc2626 !important;
-    }
+    .task-strip-green { background: #ecfdf3 !important; border: 2px solid #16a34a !important; }
+    .task-strip-yellow { background: #fefce8 !important; border: 2px solid #eab308 !important; }
+    .task-strip-red { background: #fef2f2 !important; border: 2px solid #dc2626 !important; }
 
     .action-composer-box {
       background: #f9f6ef;
@@ -450,6 +443,10 @@
         <button type="button" class="hamburger-item" onclick="openHamburgerSection('archive')">
           <span>سجل الأداء التراكمي</span>
         </button>
+        <button type="button" class="hamburger-item" onclick="openOwnerRulesPanel()">
+          <span>قوانين بلان هاوس</span>
+          <span class="badge badge-royal">16 بند</span>
+        </button>
       </div>
     </div>
     <a class="btn btn-outline btn-sm" href="staff.html">بوابة الموظف</a>
@@ -480,7 +477,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">متابعة المهام اليومية واعتمادها</div>
-              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — اضغط على اسم أي موظف لعرض مهامه</div>
+              <div class="card-sub">اختر (المهام اليومية) أو (المهام السابقة) — العطلة الرسمية الجمعة (إرسال اختياري) — اضغط على اسم أي موظف لعرض مهامه</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <button type="button" id="ownerDailySubBtn" class="btn btn-primary btn-sm" onclick="switchOwnerDailySubView('daily')">المهام اليومية</button>
@@ -519,11 +516,12 @@
         <div class="card" id="sec-registered-staff">
           <div class="card-header">
             <div>
-              <div class="card-title">2. الموظفون المسجلون (مرتبون حسب الأداء + بحث فوري)</div>
-              <div class="card-sub">اضغط على أي موظف لفتح بروفايله الكامل وإنجازاته المعتمدة وبياناته الخاصة وصورة الهوية السرية</div>
+              <div class="card-title">2. الموظفون المسجلون والأرصدة التلقائية ($)</div>
+              <div class="card-sub">اضغط على أي موظف لفتح بروفايله الكامل وإنجازاته المعتمدة وبياناته الخاصة وصورة الهوية السرية — مع خصم مخالفة $100 مباشرة</div>
             </div>
             <input id="registeredStaffSearchInput" type="text" placeholder="ابحث بالاسم أو التخصص أو الجوال..." oninput="renderRegisteredStaffDirectory()" style="max-width:300px;" />
           </div>
+          <div id="ownerStaffBalancesBar" style="margin-bottom:14px;"></div>
           <div id="ownerRegisteredStaffList"></div>
           <div id="ownerSelectedStaffProfileBox" style="margin-top:12px;"></div>
         </div>
@@ -542,7 +540,7 @@
         <div class="card" id="sec-evaluations">
           <div class="card-header">
             <div>
-              <div class="card-title">4. تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم، والنصائح</div>
+              <div class="card-title">4. تقييم الموظفين، النجوم الذهبية، نقطة الأسبوع، الإنذار والخصم ($100)، والنصائح</div>
               <div class="card-sub">صاحب نقطة الأسبوع يحصل على لون بروفايل ذهبي حتى صباح السبت، بينما الإنذار 24 ساعة لونه أحمر وتبقى النقاط والخصومات دائمة</div>
             </div>
           </div>
@@ -576,46 +574,71 @@
         </div>
       </section>
 
-      <!-- التبويب 3: قسم البيع -->
+      <!-- التبويب 3: قسم البيع (3 أقسام صفقات + إعداد النسب) -->
       <section id="tab-deals" class="owner-panel">
         <div class="kpi-grid">
           <div class="kpi-box"><div class="kpi-num" id="kpiProperties">0</div><div class="kpi-label">عقارات الإكساء</div></div>
           <div class="kpi-box"><div class="kpi-num" id="kpiWorkshops">0</div><div class="kpi-label">الورشات المجدولة</div></div>
           <div class="kpi-box"><div class="kpi-num" id="kpiStaff">0</div><div class="kpi-label">الموظفون النشطون</div></div>
-          <div class="kpi-box"><div class="kpi-num" id="kpiDeals">0</div><div class="kpi-label">عروض البيع</div></div>
+          <div class="kpi-box"><div class="kpi-num" id="kpiDeals">0</div><div class="kpi-label">إجمالي الصفقات</div></div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">قسم البيع — العقارات التي تم بيعها</div>
-              <div class="card-sub">إضافة وحذف الصفقات المبيعة (رقم العرض، السعر، النسبة المأخوذة، تم البيع) وتظهر للموظفين في قسم (العروض التي تم بيعها)</div>
+              <div class="card-title">إعداد النسب المعتمدة للتوزيع التلقائي للأرصدة ($)</div>
+              <div class="card-sub">البيع والإيجار: بلان هاوس 45%، إبراهيم 20%، سعد 10%، علي 10%، مجد 5%، وليد 5%، ينال 5% — الإكساء: بلان هاوس 50%، مجد 25%، إبراهيم 25%[span_2](start_span)[span_2](end_span)</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetCommissionSharesToDefault()">استعادة النسب الافتراضية</button>
+          </div>
+          <div id="ownerCommissionSharesEditor"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">إدارة الصفقات (البيع — الإيجار — الإكساء)</div>
+              <div class="card-sub">عند إضافة صفقة وتحديد العمولة المأخوذة بالدولار ($) يُوزَّع الرصيد تلقائياً حسب نوع الصفقة واستحقاق كل موظف</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnDealsTabSale" class="btn btn-primary btn-sm" onclick="switchDealCategory('sale')">صفقات من البيع</button>
+              <button type="button" id="btnDealsTabRent" class="btn btn-outline btn-sm" onclick="switchDealCategory('rent')">صفقات من الإيجار</button>
+              <button type="button" id="btnDealsTabEksaa" class="btn btn-outline btn-sm" onclick="switchDealCategory('eksaa')">صفقات من الإكساء</button>
             </div>
           </div>
+
           <form onsubmit="ownerAddDeal(event)" class="grid-3" style="margin-bottom:16px;">
             <div class="field">
               <label for="dealCode">رقم العرض *</label>
               <input id="dealCode" type="text" required placeholder="مثال: #102" />
             </div>
             <div class="field">
-              <label for="dealPrice">السعر الذي تم البيع فيه *</label>
-              <input id="dealPrice" type="number" min="0" required placeholder="مثال: 850000" />
+              <label for="dealPrice">السعر الذي تم إتمام الصفقة فيه ($) *</label>
+              <input id="dealPrice" type="number" min="0" step="any" required placeholder="مثال: 850000" />
             </div>
             <div class="field">
-              <label for="dealCommission">النسبة التي أخذناها من العقار *</label>
-              <input id="dealCommission" type="text" required placeholder="مثال: 2.5%" />
+              <label for="dealCommissionAmount">العمولة / النسبة المأخوذة بالدولار ($) *</label>
+              <input id="dealCommissionAmount" type="number" min="0" step="any" required placeholder="مثال: 1000" />
             </div>
-            <button type="submit" class="btn btn-primary">إضافة (تم البيع)</button>
+            <div class="field">
+              <label for="dealCommission">النسبة المئوية المعلنة (اختياري)</label>
+              <input id="dealCommission" type="text" placeholder="مثال: 2.5%" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="dealSubmitBtn">إضافة صفقة وتوزيع الرصيد تلقائياً</button>
+            </div>
           </form>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th>القسم</th>
                   <th>رقم العرض</th>
-                  <th>السعر الذي تم البيع فيه</th>
-                  <th>النسبة المأخوذة</th>
-                  <th>الحالة</th>
+                  <th>السعر ($)</th>
+                  <th>العمولة المأخوذة ($)</th>
+                  <th>النسبة</th>
+                  <th>توزيع الرصيد</th>
                   <th>حذف</th>
                 </tr>
               </thead>
@@ -625,8 +648,67 @@
         </div>
       </section>
 
-      <!-- التبويب 4: البيانات -->
+      <!-- التبويب 4: البيانات + دخل ومصاريف بلان هاوس (خاص بالمالك فقط) -->
       <section id="tab-system" class="owner-panel">
+        <div class="card" id="sec-blan-accounting">
+          <div class="card-header">
+            <div>
+              <div class="card-title">دخل ومصاريف بلان هاوس (خاص بالمالك فقط)</div>
+              <div class="card-sub">إدخال يدوي لمدخول بلان هاوس والمصاريف والجهة المصروف لها وحساب صافي الربح الشهري — غير ظاهر للموظفين</div>
+            </div>
+            <input id="accountingMonthFilter" type="month" onchange="renderBlanHouseAccounting()" style="width:auto; padding:6px 10px; font-size:13px;" />
+          </div>
+
+          <div class="grid-3" id="accountingSummaryCards" style="margin-bottom:14px;"></div>
+
+          <form onsubmit="ownerAddAccountingEntry(event)" class="sub-box" style="margin-bottom:14px;">
+            <div class="grid-3">
+              <div class="field">
+                <label for="accType">النوع *</label>
+                <select id="accType">
+                  <option value="income">دخل بلان هاوس (+)</option>
+                  <option value="expense">مصروف بلان هاوس (-)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="accAmount">المبلغ ($) *</label>
+                <input id="accAmount" type="number" min="0" step="any" required placeholder="مثال: 500" />
+              </div>
+              <div class="field">
+                <label for="accDate">التاريخ *</label>
+                <input id="accDate" type="date" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="accTarget">الجهة / السبب (لماذا صُرف أو من أين أتى) *</label>
+                <input id="accTarget" type="text" required placeholder="مثال: إعلانات ممولة / إيجار المكتب / عمولة إضافية" />
+              </div>
+              <div class="field">
+                <label for="accNotes">ملاحظات إضافية</label>
+                <input id="accNotes" type="text" placeholder="اختياري..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">إضافة للسجل المالي الشهري</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>النوع</th>
+                  <th>المبلغ ($)</th>
+                  <th>الجهة / السبب</th>
+                  <th>ملاحظات</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="accountingEntriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <div>
@@ -879,6 +961,24 @@
           </div>
         </div>
       </section>
+
+      <!-- التبويب 8: قوانين بلان هاوس (يُفتح من القائمة) -->
+      <section id="tab-rules" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">قوانين بلان هاوس (إدارة وتعديل)</div>
+              <div class="card-sub">تظهر هذه القوانين للموظفين في بوابة الموظف بعد خانة التواصل</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetRulesToDefault()">استعادة النص الافتراضي</button>
+          </div>
+          <div class="field">
+            <label for="ownerRulesTextarea">نص القوانين (بند في كل سطر)</label>
+            <textarea id="ownerRulesTextarea" style="min-height:360px;"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveOwnerRules()">حفظ وتحديث القوانين للموظفين</button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -923,8 +1023,46 @@
     const OWNER_PASS = 'OWNER2026';
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
-
     const WORK_END_HOUR = 21;
+
+    const DEFAULT_COMPANY_RULES = [
+      'على جميع موظفين بلان هاوس الالتزام بالصلاة في أوقاتها', //[span_3](start_span)[span_3](end_span)
+      'يجب على موظف بلان هاوس أن يكون إيجابياً ولا يحاول التثبيط من الآخرين تحت أي ظرف', //[span_4](start_span)[span_4](end_span)
+      'عدم التدخل في الآخرين في أعمالهم (التفهم) والتركيز على مهامك فقط', //[span_5](start_span)[span_5](end_span)
+      'الالتزام مهم جداً جداً جداً في أداء مهامك وعدم التأخير', //[span_6](start_span)[span_6](end_span)
+      'عدم مناقشة ومعارضة القرارات التي تأتي من الإدارة (أنت ما تعرف أكثر مني بشركتي)', //[span_7](start_span)[span_7](end_span)
+      'عدم تسريب معلومات أو محادثة أشخاص مهتمين في بلان هاوس على أرقام خارجية فقط أرقام بلان هاوس تحت أي ظرف', //[span_8](start_span)[span_8](end_span)
+      'أي صفقة خارج بلان هاوس تتم وأي موظف فيها يُفصل مباشرة', //[span_9](start_span)[span_9](end_span)
+      'الاهتمام بالمظهر الخارجي واللباس اللائق', //[span_10](start_span)[span_10](end_span)
+      'حضور اجتماعات التيم الدورية وعدم التخلف إلا لظروف قاهرة', //[span_11](start_span)[span_11](end_span)
+      'عدم جلب أشخاص إلى أي فرع من فروع بلان هاوس بداعي التسلية أو القرابة (فقط المهتمين بالعقارات)', //[span_12](start_span)[span_12](end_span)
+      'يُمنع السب والشتم تحت أي ظرف', //[span_13](start_span)[span_13](end_span)
+      'عدم مناداة إبراهيم حويش بالمدير أو مديري فقط (الأستاذ إبراهيم أو أستاذ إبراهيم) إلا إذا كان يجب عليك أن تحكي راح أخلي المدير يحكي معك فقط', //[span_14](start_span)[span_14](end_span)
+      'النسب والدفعات المالية سوف تُسلّم كل شهر يُمنع طلب دفعة مسبقة أو نسبة قبل نهاية الشهر', //[span_15](start_span)[span_15](end_span)
+      'كن صادقاً بطرح وإعلام العميل بجميع التفاصيل التي يريدها ولا تخبئ أو تكذب تحت أي ظرف في سبيل إتمام البيع ومن يكسر هذه القاعدة سوف يُفصل', //[span_16](start_span)[span_16](end_span)
+      'كن محترماً واعلم أنك تمثل بلان هاوس داخل العمل', //[span_17](start_span)[span_17](end_span)
+      'أي موظف يتلقى 3 إنذارات يُفصل بعدها', //[span_18](start_span)[span_18](end_span)
+      '(هذه القواعد معدة لضمان استمرار بلان هاوس والتخلي عن أي موظف يعيق تقدمها)' //[span_19](start_span)[span_19](end_span)
+    ];
+
+    function getDefaultCommissionShares() {
+      return {
+        saleRent: {
+          blanHouse: 45, //[span_20](start_span)[span_20](end_span)
+          ibrahim: 20, //[span_21](start_span)[span_21](end_span)
+          saad: 10, //[span_22](start_span)[span_22](end_span)
+          ali: 10, //[span_23](start_span)[span_23](end_span)
+          majd: 5, //[span_24](start_span)[span_24](end_span)
+          waleed: 5, //[span_25](start_span)[span_25](end_span)
+          yenal: 5 //[span_26](start_span)[span_26](end_span)
+        },
+        eksaa: {
+          blanHouse: 50, //[span_27](start_span)[span_27](end_span)
+          majd: 25, //[span_28](start_span)[span_28](end_span)
+          ibrahim: 25 //[span_29](start_span)[span_29](end_span)
+        }
+      };
+    }
 
     const CORE_SPECIALTIES = [
       'مسؤول التواصل الاجتماعي ومتابعة العملاء',
@@ -983,6 +1121,14 @@
       switchTasksCenterMode(mode || 'edit');
     }
 
+    function openOwnerRulesPanel() {
+      document.getElementById('ownerHamburgerMenu')?.classList.remove('open');
+      document.querySelectorAll('.owner-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById('tab-rules').classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      renderOwnerRulesPanel();
+    }
+
     function switchTasksCenterMode(mode) {
       tasksCenterMode = mode === 'tasks' ? 'tasks' : 'edit';
       document.getElementById('ownerEditTasksView').style.display = tasksCenterMode === 'edit' ? 'block' : 'none';
@@ -1016,6 +1162,10 @@
       return `${y}-${m}-${day}`;
     }
 
+    function getCurrentMonthStr() {
+      return getLocalDateStr().slice(0, 7);
+    }
+
     function getUpcomingSaturdayEndStr(fromDate = new Date()) {
       const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
       const day = d.getDay();
@@ -1024,11 +1174,11 @@
       return getLocalDateStr(d);
     }
 
-    function isSundayOffDay(dateStr) {
+    function isFridayOffDay(dateStr) {
       const parts = String(dateStr || '').split('-');
-      if (parts.length !== 3) return new Date().getDay() === 0;
+      if (parts.length !== 3) return new Date().getDay() === 5;
       const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return dt.getDay() === 0;
+      return dt.getDay() === 5;
     }
 
     function isPastEndOfWorkDay() {
@@ -1079,11 +1229,28 @@
     }
 
     function normalizeState(rawData) {
+      const defShares = getDefaultCommissionShares();
+      const rawShares = rawData && rawData.commissionShares ? rawData.commissionShares : {};
       const base = {
         staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
         properties: Array.isArray(rawData && rawData.properties) ? rawData.properties : [],
         workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
-        deals: Array.isArray(rawData && rawData.deals) ? rawData.deals : [],
+        deals: Array.isArray(rawData && rawData.deals) ? rawData.deals.map((d) => ({
+          ...d,
+          category: ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale',
+          commissionAmount: Number(d.commissionAmount ?? d.price ?? 0)
+        })) : [],
+        commissionShares: {
+          saleRent: { ...defShares.saleRent, ...(rawShares.saleRent || {}) },
+          eksaa: { ...defShares.eksaa, ...(rawShares.eksaa || {}) }
+        },
+        staffBalances: (rawData && typeof rawData.staffBalances === 'object' && !Array.isArray(rawData.staffBalances))
+          ? rawData.staffBalances
+          : {},
+        accountingEntries: Array.isArray(rawData && rawData.accountingEntries) ? rawData.accountingEntries : [],
+        companyRules: Array.isArray(rawData && rawData.companyRules) && rawData.companyRules.length
+          ? rawData.companyRules
+          : [...DEFAULT_COMPANY_RULES],
         dailyReports: Array.isArray(rawData && rawData.dailyReports) ? rawData.dailyReports : [],
         customStaffTasks: (rawData && typeof rawData.customStaffTasks === 'object' && !Array.isArray(rawData.customStaffTasks))
           ? rawData.customStaffTasks
@@ -1237,6 +1404,7 @@
     let editingCustomTaskId = '';
     let activeTasksBucket = 'completed';
     let selectedBucketStaffId = '';
+    let activeDealCategory = 'sale';
 
     function copyTextToClipboard(text, msg) {
       const val = String(text || '').trim();
@@ -1277,6 +1445,12 @@
       }
       if (!document.getElementById('ownerArchiveDateInput').value) {
         document.getElementById('ownerArchiveDateInput').value = getLocalDateStr();
+      }
+      if (!document.getElementById('accountingMonthFilter').value) {
+        document.getElementById('accountingMonthFilter').value = getCurrentMonthStr();
+      }
+      if (!document.getElementById('accDate').value) {
+        document.getElementById('accDate').value = getLocalDateStr();
       }
       renderOwnerAll();
       if (notify) showToast('تم فتح لوحة المالك');
@@ -1496,17 +1670,348 @@
       renderOwnerProperties();
       renderOwnerWorkshops();
       renderOwnerPendingStaff();
+      renderOwnerStaffBalancesBar();
       renderRegisteredStaffDirectory();
       renderOwnerEvaluations();
       renderOwnerStaff();
       renderOwnerArchive();
+      renderOwnerCommissionSharesEditor();
       renderOwnerDeals();
+      renderBlanHouseAccounting();
       renderOwnerCommunication();
       if (tasksCenterMode === 'edit') renderOwnerEditTasksPanel();
       else renderOwnerTasksBucketsPanel();
       updateCommunicationBadge();
     }
 
+    // ==================== الأرصدة والتوزيع التلقائي للصفقات ====================
+    function getStaffBalanceKey(user) {
+      const name = String(user?.fullName || '').trim();
+      if (name.includes('إبراهيم')) return 'ibrahim';
+      if (name.includes('سعد')) return 'saad';
+      if (name.includes('علي')) return 'ali';
+      if (name.includes('مجد')) return 'majd';
+      if (name.includes('وليد')) return 'waleed';
+      if (name.includes('ينال')) return 'yenal';
+      return user?.id || name;
+    }
+
+    function getStaffBalanceAmount(user) {
+      state.staffBalances = state.staffBalances || {};
+      const key = getStaffBalanceKey(user);
+      const byKey = Number(state.staffBalances[key] ?? 0);
+      const byId = Number(state.staffBalances[user.id] ?? 0);
+      return key === user.id ? byId : Number((byKey + (key !== user.id ? byId : 0)).toFixed(2));
+    }
+
+    function adjustStaffBalance(keyOrUser, delta) {
+      state.staffBalances = state.staffBalances || {};
+      const key = typeof keyOrUser === 'string' ? keyOrUser : getStaffBalanceKey(keyOrUser);
+      const current = Number(state.staffBalances[key] ?? 0);
+      state.staffBalances[key] = Number((current + Number(delta || 0)).toFixed(2));
+    }
+
+    function distributeDealCommission(deal, sign = 1) {
+      const amount = Number(deal.commissionAmount || 0);
+      if (!amount || amount <= 0) return {};
+      const shares = state.commissionShares || getDefaultCommissionShares();
+      const breakdown = {};
+
+      if (deal.category === 'eksaa') {
+        const s = shares.eksaa || getDefaultCommissionShares().eksaa;
+        const blanAmt = Number(((amount * Number(s.blanHouse || 0)) / 100).toFixed(2));
+        const majdAmt = Number(((amount * Number(s.majd || 0)) / 100).toFixed(2));
+        const ibrahimAmt = Number(((amount * Number(s.ibrahim || 0)) / 100).toFixed(2));
+        adjustStaffBalance('blanHouse', blanAmt * sign);
+        adjustStaffBalance('majd', majdAmt * sign);
+        adjustStaffBalance('ibrahim', ibrahimAmt * sign);
+        breakdown['بلان هاوس'] = blanAmt;
+        breakdown['مجد'] = majdAmt;
+        breakdown['إبراهيم'] = ibrahimAmt;
+      } else {
+        const s = shares.saleRent || getDefaultCommissionShares().saleRent;
+        const keys = ['blanHouse', 'ibrahim', 'saad', 'ali', 'majd', 'waleed', 'yenal'];
+        const labels = {
+          blanHouse: 'بلان هاوس',
+          ibrahim: 'إبراهيم',
+          saad: 'سعد',
+          ali: 'علي',
+          majd: 'مجد',
+          waleed: 'وليد',
+          yenal: 'ينال'
+        };
+        keys.forEach((k) => {
+          const part = Number(((amount * Number(s[k] || 0)) / 100).toFixed(2));
+          adjustStaffBalance(k, part * sign);
+          breakdown[labels[k]] = part;
+        });
+      }
+      return breakdown;
+    }
+
+    function resetCommissionSharesToDefault() {
+      state.commissionShares = getDefaultCommissionShares();
+      saveState(state);
+      renderOwnerCommissionSharesEditor();
+      showToast('تمت استعادة النسب الافتراضية');
+    }
+
+    function updateShareValue(group, key, val) {
+      state.commissionShares = state.commissionShares || getDefaultCommissionShares();
+      state.commissionShares[group] = state.commissionShares[group] || {};
+      state.commissionShares[group][key] = Number(val || 0);
+      saveState(state);
+      renderOwnerCommissionSharesEditor();
+    }
+
+    function renderOwnerCommissionSharesEditor() {
+      const box = document.getElementById('ownerCommissionSharesEditor');
+      if (!box) return;
+      const shares = state.commissionShares || getDefaultCommissionShares();
+      const sr = shares.saleRent || {};
+      const ek = shares.eksaa || {};
+
+      const srFields = [
+        ['blanHouse', 'بلان هاوس'],
+        ['ibrahim', 'إبراهيم'],
+        ['saad', 'سعد'],
+        ['ali', 'علي'],
+        ['majd', 'مجد'],
+        ['waleed', 'وليد'],
+        ['yenal', 'ينال']
+      ];
+
+      box.innerHTML = `
+        <div class="grid-2">
+          <div class="sub-box">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">نسب البيع والإيجار (%)</div>
+            <div class="grid-3">
+              ${srFields.map(([k, lbl]) => `
+                <div class="field" style="margin-bottom:6px;">
+                  <label>${lbl}</label>
+                  <input type="number" min="0" max="100" step="0.5" value="${Number(sr[k] ?? 0)}" onchange="updateShareValue('saleRent', '${k}', this.value)" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="sub-box">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">نسب الإكساء (%) — مجد + إبراهيم فقط</div>
+            <div class="grid-3">
+              <div class="field" style="margin-bottom:6px;">
+                <label>بلان هاوس</label>
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.blanHouse ?? 50)}" onchange="updateShareValue('eksaa', 'blanHouse', this.value)" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>مجد</label>
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.majd ?? 25)}" onchange="updateShareValue('eksaa', 'majd', this.value)" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>إبراهيم</label>
+                <input type="number" min="0" max="100" step="0.5" value="${Number(ek.ibrahim ?? 25)}" onchange="updateShareValue('eksaa', 'ibrahim', this.value)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOwnerStaffBalancesBar() {
+      const box = document.getElementById('ownerStaffBalancesBar');
+      if (!box) return;
+      state.staffBalances = state.staffBalances || {};
+      const blanBal = Number(state.staffBalances.blanHouse ?? 0);
+      const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
+
+      const cards = [
+        `<div class="kpi-box" style="border:2px solid var(--gold);"><div class="kpi-num">$${blanBal.toLocaleString()}</div><div class="kpi-label">رصيد بلان هاوس (تلقائي)</div></div>`,
+        ...approved.map((u) => {
+          const bal = getStaffBalanceAmount(u);
+          return `
+            <div class="kpi-box">
+              <div class="kpi-num">$${bal.toLocaleString()}</div>
+              <div class="kpi-label">${escapeHtml(u.fullName)}</div>
+              <div style="display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeduct100FromBalance('${escapeAttr(u.id)}')">خصم $100</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ownerRefund100ToBalance('${escapeAttr(u.id)}')">+100</button>
+              </div>
+            </div>
+          `;
+        })
+      ];
+
+      box.innerHTML = `<div class="kpi-grid" style="margin-bottom:0;">${cards.join('')}</div>`;
+    }
+
+    function ownerDeduct100FromBalance(staffId) {
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
+      if (!user) return;
+      adjustStaffBalance(user, -100);
+      const ev = ensureStaffEval(user.id);
+      ev.deductionTotal = Number(ev.deductionTotal || 0) + 100;
+      ev.logs = ev.logs || [];
+      ev.logs.unshift({ date: getLocalDateStr(), type: 'خصم مخالفة (-$100)', reason: 'خصم مباشر من الرصيد بواسطة المالك' });
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تم خصم $100 من رصيد ${user.fullName}`);
+    }
+
+    function ownerRefund100ToBalance(staffId) {
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
+      if (!user) return;
+      adjustStaffBalance(user, 100);
+      const ev = ensureStaffEval(user.id);
+      ev.deductionTotal = Math.max(0, Number(ev.deductionTotal || 0) - 100);
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تمت إعادة $100 إلى رصيد ${user.fullName}`);
+    }
+
+    function switchDealCategory(cat) {
+      activeDealCategory = ['sale', 'rent', 'eksaa'].includes(cat) ? cat : 'sale';
+      document.getElementById('btnDealsTabSale').className = activeDealCategory === 'sale' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnDealsTabRent').className = activeDealCategory === 'rent' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnDealsTabEksaa').className = activeDealCategory === 'eksaa' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      renderOwnerDeals();
+    }
+
+    function ownerAddDeal(e) {
+      e.preventDefault();
+      const commAmt = Number(document.getElementById('dealCommissionAmount').value || 0);
+      const deal = {
+        id: 'deal-' + Date.now(),
+        category: activeDealCategory,
+        code: document.getElementById('dealCode').value.trim(),
+        status: 'تم البيع',
+        price: Number(document.getElementById('dealPrice').value || 0),
+        commissionAmount: commAmt,
+        commissionRate: document.getElementById('dealCommission').value.trim() || '—',
+        createdAt: getLocalDateStr()
+      };
+      deal.breakdown = distributeDealCommission(deal, 1);
+      state.deals.unshift(deal);
+      e.target.reset();
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تمت إضافة الصفقة وتوزيع $${commAmt.toLocaleString()} تلقائياً`);
+    }
+
+    function renderOwnerDeals() {
+      const tbody = document.getElementById('ownerDealsBody');
+      if (!tbody) return;
+      const filtered = (state.deals || []).filter((d) => (d.category || 'sale') === activeDealCategory);
+      const catLabel = activeDealCategory === 'eksaa' ? 'إكساء' : (activeDealCategory === 'rent' ? 'إيجار' : 'بيع');
+      tbody.innerHTML = filtered.length
+        ? filtered.map((d) => {
+            const bdText = d.breakdown
+              ? Object.entries(d.breakdown).map(([k, v]) => `${k}: $${v}`).join(' • ')
+              : '—';
+            return `
+              <tr>
+                <td><span class="badge badge-ok">${catLabel}</span></td>
+                <td><strong>${escapeHtml(d.code)}</strong></td>
+                <td>$${Number(d.price || 0).toLocaleString()}</td>
+                <td><strong>$${Number(d.commissionAmount || 0).toLocaleString()}</strong></td>
+                <td>${escapeHtml(d.commissionRate || '—')}</td>
+                <td style="font-size:11px;">${escapeHtml(bdText)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="7">لا توجد صفقات في قسم ${catLabel}.</td></tr>`;
+    }
+
+    function ownerDeleteDeal(id) {
+      const deal = (state.deals || []).find((d) => d.id === id);
+      if (deal) distributeDealCommission(deal, -1);
+      recordDeletedId('deals', id);
+      state.deals = (state.deals || []).filter((d) => d.id !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف الصفقة وعكس أثرها المالي تلقائياً');
+    }
+
+    // ==================== دخل ومصاريف بلان هاوس (خاص بالمالك فقط) ====================
+    function ownerAddAccountingEntry(e) {
+      e.preventDefault();
+      state.accountingEntries = state.accountingEntries || [];
+      state.accountingEntries.unshift({
+        id: 'acc-' + Date.now(),
+        type: document.getElementById('accType').value,
+        amount: Number(document.getElementById('accAmount').value || 0),
+        date: document.getElementById('accDate').value || getLocalDateStr(),
+        target: document.getElementById('accTarget').value.trim(),
+        notes: document.getElementById('accNotes').value.trim()
+      });
+      document.getElementById('accAmount').value = '';
+      document.getElementById('accTarget').value = '';
+      document.getElementById('accNotes').value = '';
+      saveState(state);
+      renderBlanHouseAccounting();
+      showToast('تم تسجيل القيد المالي لبلان هاوس');
+    }
+
+    function ownerDeleteAccountingEntry(id) {
+      state.accountingEntries = (state.accountingEntries || []).filter((x) => x.id !== id);
+      saveState(state);
+      renderBlanHouseAccounting();
+    }
+
+    function renderBlanHouseAccounting() {
+      const cardsBox = document.getElementById('accountingSummaryCards');
+      const tbody = document.getElementById('accountingEntriesBody');
+      if (!cardsBox || !tbody) return;
+      const month = document.getElementById('accountingMonthFilter')?.value || getCurrentMonthStr();
+      const entries = (state.accountingEntries || []).filter((e) => String(e.date || '').startsWith(month));
+
+      const income = entries.filter((e) => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const expense = entries.filter((e) => e.type === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const net = income - expense;
+
+      cardsBox.innerHTML = `
+        <div class="kpi-box"><div class="kpi-num" style="color:var(--ok);">+$${income.toLocaleString()}</div><div class="kpi-label">دخل بلان هاوس (${month})</div></div>
+        <div class="kpi-box"><div class="kpi-num" style="color:var(--danger);">-$${expense.toLocaleString()}</div><div class="kpi-label">مصاريف بلان هاوس (${month})</div></div>
+        <div class="kpi-box" style="border:2px solid var(--forest);"><div class="kpi-num">$${net.toLocaleString()}</div><div class="kpi-label">صافي ربح بلان هاوس (${month})</div></div>
+      `;
+
+      tbody.innerHTML = entries.length
+        ? entries.map((e) => `
+            <tr>
+              <td>${escapeHtml(e.date)}</td>
+              <td><span class="badge ${e.type === 'income' ? 'badge-green' : 'badge-late'}">${e.type === 'income' ? 'دخل' : 'مصروف'}</span></td>
+              <td>$${Number(e.amount || 0).toLocaleString()}</td>
+              <td><strong>${escapeHtml(e.target)}</strong></td>
+              <td>${escapeHtml(e.notes || '—')}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="ownerDeleteAccountingEntry('${escapeAttr(e.id)}')">حذف</button></td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="6">لا توجد قيود مالية مسجلة لهذا الشهر.</td></tr>';
+    }
+
+    // ==================== قوانين بلان هاوس ====================
+    function renderOwnerRulesPanel() {
+      const ta = document.getElementById('ownerRulesTextarea');
+      if (!ta) return;
+      const rules = Array.isArray(state.companyRules) && state.companyRules.length ? state.companyRules : DEFAULT_COMPANY_RULES;
+      ta.value = rules.join('\n');
+    }
+
+    function saveOwnerRules() {
+      const ta = document.getElementById('ownerRulesTextarea');
+      if (!ta) return;
+      const lines = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      state.companyRules = lines.length ? lines : [...DEFAULT_COMPANY_RULES];
+      saveState(state);
+      showToast('تم حفظ وتحديث قوانين بلان هاوس للموظفين');
+    }
+
+    function resetRulesToDefault() {
+      state.companyRules = [...DEFAULT_COMPANY_RULES];
+      saveState(state);
+      renderOwnerRulesPanel();
+      showToast('تمت استعادة القوانين الافتراضية');
+    }
+
+    // ==================== المهام المخصصة وسلال المهام ====================
     function renderOwnerEditTasksPanel() {
       const sel = document.getElementById('taskEditorStaffSelect');
       const statsEl = document.getElementById('taskEditorStaffStats');
@@ -1782,6 +2287,7 @@
       showToast('تم نقل المهمة إلى المهام المرفوضة وخصم نقاطها من السكور');
     }
 
+    // ==================== المخططات الأسبوعية والشهرية والسنوية ====================
     function getPriorityWeight(priority) {
       if (priority === 'مهمة جداً') return 3;
       if (priority === 'مهمة') return 2;
@@ -2110,6 +2616,7 @@
       `;
     }
 
+    // ==================== الأفكار والتواصل الخاص والتواصل الجماعي ====================
     function ownerAwardIdeaStar(ideaId) {
       const idea = (state.ideas || []).find((i) => i.id === ideaId);
       if (!idea) return;
@@ -2412,6 +2919,7 @@
       }).join('');
     }
 
+    // ==================== الموظفون والبروفايل والسجل التراكمي ====================
     function ownerApproveStaffUser(id) {
       const user = (state.staffUsers || []).find((u) => u.id === id);
       if (!user) return;
@@ -2469,8 +2977,9 @@
         const reports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
         const approvedReportsCount = reports.filter((r) => r.status === 'green').length;
         const taskScoreObj = getStaffTaskScoreTotal(u.id);
+        const balance = getStaffBalanceAmount(u);
         const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + (approvedReportsCount * 5) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
-        return { user: u, ev, reports, approvedReportsCount, taskScoreObj, score };
+        return { user: u, ev, reports, approvedReportsCount, taskScoreObj, balance, score };
       }).sort((a, b) => b.score - a.score).filter(({ user }) => {
         if (!term) return true;
         return `${user.fullName} ${user.role} ${user.phone}`.toLowerCase().includes(term);
@@ -2482,7 +2991,7 @@
         return;
       }
 
-      box.innerHTML = ranked.map(({ user, ev, approvedReportsCount, taskScoreObj }, idx) => {
+      box.innerHTML = ranked.map(({ user, ev, approvedReportsCount, taskScoreObj, balance }, idx) => {
         const isRed = isWarning24hActive(ev), isGold = !isRed && isGoldProfileActive(ev);
         return `
           <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}" style="cursor:pointer;" onclick="openStaffProfile('${escapeAttr(user.id)}')">
@@ -2495,7 +3004,7 @@
                 </div>
               </div>
               <div style="font-size:12px; font-weight:700; color:var(--forest);">
-                سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
+                الرصيد: $${balance.toLocaleString()} | سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
               </div>
             </div>
           </div>
@@ -2505,7 +3014,7 @@
       if (!selectedStaffProfileId) { detailBox.innerHTML = ''; return; }
       const selected = ranked.find((x) => x.user.id === selectedStaffProfileId);
       if (!selected) { detailBox.innerHTML = ''; return; }
-      const { user, ev, reports, approvedReportsCount, taskScoreObj } = selected;
+      const { user, ev, reports, approvedReportsCount, taskScoreObj, balance } = selected;
 
       detailBox.innerHTML = `
         <div class="sub-box" style="background:#fffdf9; border:2px solid var(--forest);">
@@ -2517,9 +3026,9 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="selectedStaffProfileId = ''; renderRegisteredStaffDirectory();">إغلاق البروفايل</button>
           </div>
           <div class="grid-3" style="margin-bottom:12px;">
+            <div class="kpi-box"><div class="kpi-num">$${balance.toLocaleString()}</div><div class="kpi-label">الرصيد الحالي</div></div>
             <div class="kpi-box"><div class="kpi-num">${approvedReportsCount}</div><div class="kpi-label">تقارير معتمدة</div></div>
             <div class="kpi-box"><div class="kpi-num">${taskScoreObj.net}</div><div class="kpi-label">صافي سكور المهام</div></div>
-            <div class="kpi-box"><div class="kpi-num">${ev.totalWeekPoints || 0}</div><div class="kpi-label">نقاط الأسبوع</div></div>
           </div>
           <div class="sub-box" style="background:#fff;">
             <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">البيانات الخاصة بالموظف (سرية للمالك)</div>
@@ -2532,6 +3041,7 @@
       `;
     }
 
+    // ==================== المهام اليومية والمراجعة ====================
     function getWorkflowColorLabel(status) {
       if (status === 'green' || status === 'معتمد') return '<span class="badge badge-green">أخضر — معتمد من المالك</span>';
       if (status === 'blue' || status === 'بانتظار المراجعة') return '<span class="badge badge-blue">أزرق — بانتظار مراجعة المالك</span>';
@@ -2698,7 +3208,7 @@
       const box = document.getElementById('ownerDailySummaryContainer');
       if (!box) return;
       const selectedDate = document.getElementById('ownerReportDateFilter')?.value || getLocalDateStr();
-      const sundayMode = isSundayOffDay(selectedDate);
+      const fridayOff = isFridayOffDay(selectedDate);
       const isToday = selectedDate === getLocalDateStr();
 
       const approvedStaff = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
@@ -2708,8 +3218,8 @@
       }
 
       const reportsForDate = (state.dailyReports || []).filter((r) => r.date === selectedDate);
-      const sundayBanner = sundayMode
-        ? `<div class="badge badge-gold" style="margin-bottom:12px;">يوم الأحد (${escapeHtml(selectedDate)}) عطلة رسمية — الإرسال اختياري.</div>`
+      const fridayBanner = fridayOff
+        ? `<div class="badge badge-gold" style="margin-bottom:12px;">يوم الجمعة (${escapeHtml(selectedDate)}) عطلة رسمية — الإرسال اختياري بدون تنبيهات تأخير.</div>`
         : '';
 
       const selectorStripHtml = `
@@ -2729,12 +3239,12 @@
 
       const listToRender = selectedDailyStaffId ? approvedStaff.filter((u) => u.id === selectedDailyStaffId) : approvedStaff;
 
-      box.innerHTML = sundayBanner + selectorStripHtml + listToRender.map((u) => {
+      box.innerHTML = fridayBanner + selectorStripHtml + listToRender.map((u) => {
         const rep = reportsForDate.find((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
         const ev = getEvalForStaffUser(u);
-        const lateAlert = (!rep && isToday && !sundayMode && isPastEndOfWorkDay())
+        const lateAlert = (!rep && isToday && !fridayOff && isPastEndOfWorkDay())
           ? '<span class="badge badge-late">لم يُرسل بعد (تجاوز 9:00 م)</span>'
-          : (!rep ? `<span class="badge badge-warn">${sundayMode ? 'عطلة الأحد (اختياري)' : 'لم يُرسل بعد'}</span>` : '');
+          : (!rep ? `<span class="badge badge-warn">${fridayOff ? 'عطلة الجمعة (اختياري)' : 'لم يُرسل بعد'}</span>` : '');
 
         const reviewKey = `${selectedDate}_${u.id}`;
         const isReviewOpen = activeReviewKey === reviewKey || selectedDailyStaffId === u.id;
@@ -2825,6 +3335,7 @@
       showToast('تم اعتماد الملخص باللون الأخضر ونقل المهام المعتمدة إلى المهام السابقة');
     }
 
+    // ==================== العقارات المجدولة للتصوير ====================
     function ownerSetPhotoScheduleState(photoId, nextState) {
       const item = (state.photoSchedule || []).find((p) => p.id === photoId);
       if (!item) return;
@@ -2882,6 +3393,7 @@
       `;
     }
 
+    // ==================== التقييم والخصم ($100) والنصائح ====================
     function openActionComposer(staffId, actionType) {
       activeComposer = (activeComposer.staffId === staffId && activeComposer.actionType === actionType)
         ? { staffId: '', actionType: '' }
@@ -2890,11 +3402,13 @@
     }
 
     function ownerUndoWarningAndDeduction(staffId) {
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
       const ev = ensureStaffEval(staffId);
       ev.warning24h = null;
       ev.deductionTotal = Math.max(0, Number(ev.deductionTotal || 0) - 100);
+      if (user) adjustStaffBalance(user, 100);
       ev.logs = ev.logs || [];
-      ev.logs.unshift({ date: getLocalDateStr(), type: 'تراجع عن الإنذار والخصم', reason: 'تم الحذف بواسطة المالك' });
+      ev.logs.unshift({ date: getLocalDateStr(), type: 'تراجع عن الإنذار والخصم (+$100)', reason: 'تم الحذف بواسطة المالك' });
       saveState(state);
       renderOwnerAll();
       showToast('تم التراجع عن الإنذار والخصم');
@@ -2911,18 +3425,19 @@
 
       box.innerHTML = approved.map((u) => {
         const ev = getEvalForStaffUser(u);
+        const bal = getStaffBalanceAmount(u);
         const isRed = isWarning24hActive(ev), isGold = !isRed && isGoldProfileActive(ev);
         const isOpen = activeComposer.staffId === u.id && activeComposer.actionType;
         return `
           <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}">
             <div style="margin-bottom:8px;">
               <strong>${escapeHtml(u.fullName)}</strong> <span class="card-sub">(${escapeHtml(u.role)})</span>
-              <div class="card-sub">التقييم: <strong>${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</strong> | النجوم: <strong>${ev.goldStarsCycle || 0}/5</strong> | نقاط الأسبوع: <strong>${ev.totalWeekPoints || 0}</strong> | الخصومات: <strong>$${ev.deductionTotal || 0}</strong></div>
+              <div class="card-sub">الرصيد: <strong>$${bal.toLocaleString()}</strong> | التقييم: <strong>${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</strong> | النجوم: <strong>${ev.goldStarsCycle || 0}/5</strong> | نقاط الأسبوع: <strong>${ev.totalWeekPoints || 0}</strong> | الخصومات: <strong>$${ev.deductionTotal || 0}</strong></div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-gold btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'grant_gold_star')">منح نجمة ذهبية</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'grant_week_point')">منح نقطة الأسبوع</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'warning_24h_deduct')">إنذار وخصم 24 ساعة</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'warning_24h_deduct')">إنذار وخصم $100 (24 ساعة)</button>
               ${(isRed || Number(ev.deductionTotal || 0) > 0) ? `<button type="button" class="btn btn-outline btn-sm" onclick="ownerUndoWarningAndDeduction('${escapeAttr(u.id)}')">تراجع</button>` : ''}
               <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'advice')">إرسال نصيحة</button>
             </div>
@@ -2943,6 +3458,7 @@
     }
 
     function submitComposerAction(staffId, actionType) {
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
       const ev = ensureStaffEval(staffId);
       ev.logs = ev.logs || [];
       const reason = (document.getElementById(`reason_${staffId}`)?.value || '').trim();
@@ -2964,6 +3480,7 @@
         ev.logs.unshift({ date: getLocalDateStr(), type: 'نقطة الأسبوع 🏆', reason });
       } else if (actionType === 'warning_24h_deduct') {
         ev.deductionTotal = (ev.deductionTotal || 0) + 100;
+        if (user) adjustStaffBalance(user, -100);
         ev.warning24h = { reason, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() };
         ev.logs.unshift({ date: getLocalDateStr(), type: 'إنذار وخصم (24 ساعة + $100)', reason });
       } else if (actionType === 'advice') {
@@ -3021,7 +3538,7 @@
           <div class="archive-rank-card ${idx === 0 ? 'top-performer' : ''}" onclick="selectedArchiveStaffId = selectedArchiveStaffId === '${escapeAttr(item.u.id)}' ? '' : '${escapeAttr(item.u.id)}'; renderOwnerArchive();">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <div><span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span> <strong>${escapeHtml(item.u.fullName)}</strong> — ${escapeHtml(item.u.role)}</div>
-              <div>سكور المهام: ${item.taskScoreObj.net} | نقاط: ${item.ev.totalWeekPoints || 0} | نجوم: ${item.ev.totalGoldStars || 0} | تقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐</div>
+              <div>الرصيد: $${getStaffBalanceAmount(item.u).toLocaleString()} | سكور المهام: ${item.taskScoreObj.net} | نقاط: ${item.ev.totalWeekPoints || 0} | نجوم: ${item.ev.totalGoldStars || 0} | تقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐</div>
             </div>
             ${isExpanded ? `<div class="archive-drilldown-box">إجمالي الخصومات: $${item.ev.deductionTotal || 0} | عدد السجلات: ${(item.ev.logs || []).length}</div>` : ''}
           </div>
@@ -3029,36 +3546,7 @@
       }).join('');
     }
 
-    function ownerAddDeal(e) {
-      e.preventDefault();
-      state.deals.unshift({
-        id: 'deal-' + Date.now(),
-        code: document.getElementById('dealCode').value.trim(),
-        status: 'تم البيع',
-        price: Number(document.getElementById('dealPrice').value),
-        commissionRate: document.getElementById('dealCommission').value.trim()
-      });
-      e.target.reset();
-      saveState(state);
-      renderOwnerAll();
-    }
-
-    function renderOwnerDeals() {
-      const tbody = document.getElementById('ownerDealsBody');
-      if (!tbody) return;
-      const list = state.deals || [];
-      tbody.innerHTML = list.length
-        ? list.map((d) => `<tr><td><strong>${escapeHtml(d.code)}</strong></td><td>${Number(d.price || 0).toLocaleString()}</td><td>${escapeHtml(d.commissionRate || '—')}</td><td><span class="badge badge-green">تم البيع</span></td><td><button class="btn btn-danger btn-sm" onclick="ownerDeleteDeal('${escapeAttr(d.id)}')">حذف</button></td></tr>`).join('')
-        : '<tr><td colspan="5">لا توجد صفقات.</td></tr>';
-    }
-
-    function ownerDeleteDeal(id) {
-      recordDeletedId('deals', id);
-      state.deals = (state.deals || []).filter((d) => d.id !== id);
-      saveState(state);
-      renderOwnerAll();
-    }
-
+    // ==================== العقارات والورشات والنسخ الاحتياطي ====================
     function clearOwnerPropForm() { document.getElementById('oPropId').value = ''; document.getElementById('ownerPropForm').reset(); }
 
     function editOwnerProperty(id) {
