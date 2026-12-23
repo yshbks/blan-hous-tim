@@ -187,7 +187,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 840px;
+      min-width: 720px;
       font-size: 13px;
     }
 
@@ -291,6 +291,26 @@
     .yenal-large-property-box textarea {
       font-size: 15px;
       font-weight: 600;
+    }
+
+    .balance-top-banner {
+      background: linear-gradient(135deg, var(--forest), var(--forest-soft));
+      color: #fff;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .balance-top-amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f9df97;
     }
 
     .rating-hero-box {
@@ -655,6 +675,15 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="logoutSession()">خروج</button>
             </div>
           </div>
+
+          <div class="balance-top-banner">
+            <div>
+              <div style="font-size:13px; opacity:0.9;">رصيدك المجمّع الحالي (يُصفّر عند تسليم الراتب آخر الشهر)</div>
+              <div style="font-size:12px; color:#e5dec9; margin-top:2px;">يتحدث تلقائياً عند توزيع العمولات أو تعديل الرصيد من لوحة المالك</div>
+            </div>
+            <div class="balance-top-amount" id="staffMyBalanceAmount">$0</div>
+          </div>
+
           <div id="myProfileDetails" style="font-size:14px; display:flex; flex-direction:column; gap:6px;"></div>
 
           <div class="sub-box" style="margin-top:14px; margin-bottom:0;">
@@ -725,7 +754,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">العروض التي تم بيعها (البيع — الإيجار — الإكساء)</div>
-              <div class="card-sub">الصفقات والعمولات المأخوذة وتوزيع الرصيد لكل شخص (مجد مستثنى من نسبة الإيجار)</div>
+              <div class="card-sub">يعرض العقار الذي تم بيعه ونسبتك الخاصة فقط وكم طلع لك من العرض</div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" id="btnStaffDealsAll" class="btn btn-primary btn-sm" onclick="switchStaffDealsFilter('all')">الكل</button>
@@ -735,7 +764,7 @@
               <span class="badge badge-green" id="soldDealsCountBadge">0 صفقة</span>
             </div>
           </div>
-          <div id="staffCommissionRatesBoard" class="grid-3" style="margin-bottom:14px;"></div>
+          <div id="staffCommissionRatesBoard" style="display:none;"></div>
           <div id="staffSoldDealsContainer"></div>
         </div>
       </section>
@@ -866,27 +895,26 @@
 
     const DEFAULT_COMMISSION_RATES = {
       sale: [
-        { name: 'إبراهيم حويش (المالك)', pct: 40 },
-        { name: 'سعد', pct: 25 },
-        { name: 'علي', pct: 15 },
-        { name: 'مجد', pct: 10 },
+        { name: 'بلان هاوس', pct: 45 },
+        { name: 'إبراهيم', pct: 20 },
+        { name: 'سعد', pct: 10 },
+        { name: 'علي', pct: 10 },
+        { name: 'مجد', pct: 5 },
         { name: 'وليد', pct: 5 },
         { name: 'ينال', pct: 5 }
       ],
       rent: [
-        { name: 'إبراهيم حويش (المالك)', pct: 45 },
-        { name: 'سعد', pct: 30 },
-        { name: 'علي', pct: 15 },
+        { name: 'بلان هاوس', pct: 45 },
+        { name: 'إبراهيم', pct: 20 },
+        { name: 'سعد', pct: 10 },
+        { name: 'علي', pct: 10 },
         { name: 'وليد', pct: 5 },
         { name: 'ينال', pct: 5 }
       ],
       eksaa: [
-        { name: 'إبراهيم حويش (المالك)', pct: 40 },
-        { name: 'سعد', pct: 20 },
-        { name: 'علي', pct: 15 },
-        { name: 'مجد', pct: 15 },
-        { name: 'وليد', pct: 5 },
-        { name: 'ينال', pct: 5 }
+        { name: 'بلان هاوس', pct: 50 },
+        { name: 'مجد', pct: 25 },
+        { name: 'إبراهيم', pct: 25 }
       ]
     };
 
@@ -1103,21 +1131,92 @@
       return 0;
     }
 
+    function normalizePersonKey(name) {
+      return String(name || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/^(أ\.|أستاذ|الأستاذ|د\.|دكتور)\s+/i, '')
+        .toLowerCase();
+    }
+
+    function isSameStaffPerson(labelName, user) {
+      if (!user) return false;
+      const normLabel = normalizePersonKey(labelName);
+      if (!normLabel) return false;
+
+      const fullName = String(user.fullName || '').trim();
+      const normFull = normalizePersonKey(fullName);
+      const firstName = normalizePersonKey(fullName.split(/\s+/)[0] || '');
+
+      if (normLabel === normFull || (firstName && normLabel === firstName)) return true;
+
+      const aliases = [
+        { key: 'ibrahim', tokens: ['إبراهيم', 'ابراهيم', 'ibrahim'] },
+        { key: 'saad', tokens: ['سعد', 'saad'] },
+        { key: 'ali', tokens: ['علي', 'ali'] },
+        { key: 'majd', tokens: ['مجد', 'majd'] },
+        { key: 'waleed', tokens: ['وليد', 'وليد', 'waleed', 'walid'] },
+        { key: 'yenal', tokens: ['ينال', 'yenal'] },
+        { key: 'haidar', tokens: ['حيدر', 'haidar', 'haydar'] }
+      ];
+
+      for (const entry of aliases) {
+        const userMatches = entry.tokens.some((t) => normFull.includes(t.toLowerCase()));
+        const labelMatches = entry.tokens.some((t) => normLabel === t.toLowerCase() || normLabel.includes(t.toLowerCase()));
+        if (userMatches && labelMatches) return true;
+      }
+
+      if (normFull.length >= 3 && normLabel.includes(normFull)) return true;
+      if (firstName.length >= 3 && normLabel.includes(firstName)) return true;
+      return false;
+    }
+
     function getCommissionRatesByCategory() {
-      const custom = state.commissionRates || {};
-      const sanitizeList = (list, excludeMajd) => {
-        const arr = Array.isArray(list) && list.length ? list : [];
-        return arr
-          .filter((row) => !(excludeMajd && String(row.name || '').includes('مجد')))
-          .map((row) => ({
-            name: String(row.name || '').trim(),
-            pct: Math.max(0, Number(row.pct || 0))
-          }));
+      const shares = state.commissionShares || {};
+      const labelMap = {
+        blanHouse: 'بلان هاوس',
+        ibrahim: 'إبراهيم',
+        saad: 'سعد',
+        ali: 'علي',
+        majd: 'مجد',
+        waleed: 'وليد',
+        yenal: 'ينال',
+        haidar: 'حيدر'
       };
+
+      const fromOwnerShares = (groupObj, fallbackList) => {
+        if (!groupObj) return fallbackList;
+        if (Array.isArray(groupObj)) {
+          const rows = groupObj
+            .filter((r) => r && (r.name || r.label))
+            .map((r) => ({
+              name: String(r.name || r.label).trim(),
+              pct: Math.max(0, Number(r.pct ?? r.value ?? 0))
+            }));
+          return rows.length ? rows : fallbackList;
+        }
+        if (typeof groupObj === 'object') {
+          const rows = Object.entries(groupObj).map(([k, v]) => {
+            if (v && typeof v === 'object') {
+              return {
+                name: String(v.name || labelMap[k] || k).trim(),
+                pct: Math.max(0, Number(v.pct ?? v.value ?? 0))
+              };
+            }
+            return {
+              name: labelMap[k] || k,
+              pct: Math.max(0, Number(v || 0))
+            };
+          });
+          return rows.length ? rows : fallbackList;
+        }
+        return fallbackList;
+      };
+
       return {
-        sale: sanitizeList(custom.sale, false).length ? sanitizeList(custom.sale, false) : DEFAULT_COMMISSION_RATES.sale,
-        rent: sanitizeList(custom.rent, true).length ? sanitizeList(custom.rent, true) : DEFAULT_COMMISSION_RATES.rent,
-        eksaa: sanitizeList(custom.eksaa, false).length ? sanitizeList(custom.eksaa, false) : DEFAULT_COMMISSION_RATES.eksaa
+        sale: fromOwnerShares(shares.sale, DEFAULT_COMMISSION_RATES.sale),
+        rent: fromOwnerShares(shares.rent, DEFAULT_COMMISSION_RATES.rent),
+        eksaa: fromOwnerShares(shares.eksaa, DEFAULT_COMMISSION_RATES.eksaa)
       };
     }
 
@@ -1125,20 +1224,12 @@
       const category = ['sale', 'rent', 'eksaa'].includes(deal.category) ? deal.category : 'sale';
       const commissionTotal = parseDealCommissionAmount(deal);
 
-      if (Array.isArray(deal.distribution) && deal.distribution.length) {
-        return deal.distribution
-          .filter((row) => !(category === 'rent' && String(row.name || '').includes('مجد')))
-          .map((row) => {
-            const pct = Number(row.pct ?? row.sharePct ?? 0);
-            const amount = row.amount !== undefined && row.amount !== null
-              ? Number(parseNumericAmount(row.amount).toFixed(2))
-              : Number(((commissionTotal * pct) / 100).toFixed(2));
-            return {
-              name: String(row.name || 'عضو'),
-              pct,
-              amount
-            };
-          });
+      if (deal.breakdown && typeof deal.breakdown === 'object' && Object.keys(deal.breakdown).length) {
+        return Object.entries(deal.breakdown).map(([name, amount]) => ({
+          name,
+          pct: commissionTotal > 0 ? Number(((Number(amount || 0) / commissionTotal) * 100).toFixed(1)) : 0,
+          amount: Number(Number(amount || 0).toFixed(2))
+        }));
       }
 
       const ratesBoard = getCommissionRatesByCategory();
@@ -1148,6 +1239,18 @@
         pct: s.pct,
         amount: Number(((commissionTotal * s.pct) / 100).toFixed(2))
       }));
+    }
+
+    function getMyDealShare(deal, user) {
+      const dist = computeDealCommissionDistribution(deal);
+      const matched = dist.find((row) => isSameStaffPerson(row.name, user));
+      if (matched) {
+        return {
+          pct: Number(matched.pct || 0),
+          amount: Number(matched.amount || 0)
+        };
+      }
+      return { pct: 0, amount: 0 };
     }
 
     function defaultSystemState() {
@@ -1179,21 +1282,11 @@
             notes: 'فريق من 4 عمال، الالتزام بموعد تسليم الطيان خلال 18 يوماً.'
           }
         ],
-        deals: [
-          {
-            id: 'deal-301',
-            category: 'sale',
-            code: '#101',
-            status: 'تم البيع',
-            price: 850000,
-            commissionAmount: 1000,
-            commissionRate: '1000$'
-          }
-        ],
-        commissionRates: {
-          sale: DEFAULT_COMMISSION_RATES.sale,
-          rent: DEFAULT_COMMISSION_RATES.rent,
-          eksaa: DEFAULT_COMMISSION_RATES.eksaa
+        deals: [],
+        commissionShares: {
+          sale: { blanHouse: 45, ibrahim: 20, saad: 10, ali: 10, majd: 5, waleed: 5, yenal: 5 },
+          rent: { blanHouse: 45, ibrahim: 20, saad: 10, ali: 10, majd: 0, waleed: 5, yenal: 5 },
+          eksaa: { blanHouse: 50, majd: 25, ibrahim: 25 }
         },
         staffBalances: {},
         companyRules: [...DEFAULT_COMPANY_RULES],
@@ -1232,9 +1325,9 @@
         properties: Array.isArray(rawData.properties) ? rawData.properties : base.properties,
         workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
-        commissionRates: (rawData.commissionRates && typeof rawData.commissionRates === 'object' && !Array.isArray(rawData.commissionRates))
-          ? rawData.commissionRates
-          : base.commissionRates,
+        commissionShares: (rawData.commissionShares && typeof rawData.commissionShares === 'object' && !Array.isArray(rawData.commissionShares))
+          ? rawData.commissionShares
+          : base.commissionShares,
         staffBalances: (rawData.staffBalances && typeof rawData.staffBalances === 'object' && !Array.isArray(rawData.staffBalances))
           ? rawData.staffBalances
           : {},
@@ -1321,18 +1414,33 @@
     let customTaskImagesDraft = {};
 
     function getStaffBalanceForDisplay(user) {
+      if (!user) return 0;
       const balances = state.staffBalances || {};
-      const name = String(user?.fullName || '').trim();
-      let key = user?.id || '';
-      if (name.includes('إبراهيم')) key = 'ibrahim';
-      else if (name.includes('سعد')) key = 'saad';
-      else if (name.includes('علي')) key = 'ali';
-      else if (name.includes('مجد')) key = 'majd';
-      else if (name.includes('وليد')) key = 'waleed';
-      else if (name.includes('ينال')) key = 'yenal';
-      const byKey = Number(balances[key] ?? 0);
-      const byId = key !== user.id ? Number(balances[user.id] ?? 0) : 0;
-      return Number((byKey + byId).toFixed(2));
+      if (Object.prototype.hasOwnProperty.call(balances, user.id) && balances[user.id] !== undefined && balances[user.id] !== null) {
+        return Number(Number(balances[user.id] || 0).toFixed(2));
+      }
+
+      const name = String(user.fullName || '').trim();
+      let aliasKey = '';
+      if (isSameStaffPerson('إبراهيم', user)) aliasKey = 'ibrahim';
+      else if (isSameStaffPerson('سعد', user)) aliasKey = 'saad';
+      else if (isSameStaffPerson('علي', user)) aliasKey = 'ali';
+      else if (isSameStaffPerson('مجد', user)) aliasKey = 'majd';
+      else if (isSameStaffPerson('وليد', user)) aliasKey = 'waleed';
+      else if (isSameStaffPerson('ينال', user)) aliasKey = 'yenal';
+      else if (isSameStaffPerson('حيدر', user)) aliasKey = 'haidar';
+
+      if (aliasKey && Object.prototype.hasOwnProperty.call(balances, aliasKey)) {
+        return Number(Number(balances[aliasKey] || 0).toFixed(2));
+      }
+
+      for (const [key, val] of Object.entries(balances)) {
+        if (isSameStaffPerson(key, user) || (name && normalizePersonKey(key) === normalizePersonKey(name))) {
+          return Number(Number(val || 0).toFixed(2));
+        }
+      }
+
+      return 0;
     }
 
     function getEvalForStaff(user) {
@@ -1910,6 +2018,7 @@
       const detailsEl = document.getElementById('myProfileDetails');
       const badgeEl = document.getElementById('profileRoleBadge');
       const avatarEl = document.getElementById('myProfileAvatar');
+      const balBannerEl = document.getElementById('staffMyBalanceAmount');
 
       if (!currentStaff || currentStaff.status !== 'معتمد') {
         card.style.display = 'none';
@@ -1931,6 +2040,8 @@
 
       const taskScores = getStaffTaskScoreTotal(currentStaff.id);
       const balance = getStaffBalanceForDisplay(currentStaff);
+      if (balBannerEl) balBannerEl.textContent = `$${balance.toLocaleString()}`;
+
       const isRed = isWarning24hActive(ev);
       const isGold = !isRed && ev.weekPointActive && new Date().getDay() !== 6;
 
@@ -1969,7 +2080,7 @@
         ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة (يبقى السجل والخصم دائماً)</span></div>` : ''}
         ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى صباح السبت (${escapeHtml(ev.goldUntilDate || 'السبت')})</span></div>` : ''}
         <div class="rating-hero-box">
-          <div>الرصيد التلقائي: <strong>$${balance.toLocaleString()}</strong> | إجمالي الخصومات: <strong>$${Number(ev.deductionTotal || 0).toLocaleString()}</strong></div>
+          <div>الرصيد المجمّع: <strong>$${balance.toLocaleString()}</strong> | إجمالي الخصومات: <strong>$${Number(ev.deductionTotal || 0).toLocaleString()}</strong></div>
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
           <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0} | صافي سكور المهام: ${taskScores.net} (مكتسب: +${taskScores.earned} | مرفوض: -${taskScores.deducted})</div>
@@ -2069,32 +2180,7 @@
       renderSoldDealsForStaff();
     }
 
-    function renderCommissionRatesBoard() {
-      const board = document.getElementById('staffCommissionRatesBoard');
-      if (!board) return;
-      const rates = getCommissionRatesByCategory();
-
-      const renderCard = (title, badgeClass, rows, note) => `
-        <div class="sub-box" style="margin-bottom:0; background:#fff;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong>${escapeHtml(title)}</strong>
-            <span class="badge ${badgeClass}">${rows.length} حصص</span>
-          </div>
-          <div class="dist-chips">
-            ${rows.map((r) => `<span class="dist-chip">${escapeHtml(r.name)}: ${r.pct}%</span>`).join('')}
-          </div>
-          ${note ? `<div class="card-sub" style="margin-top:8px;">${escapeHtml(note)}</div>` : ''}
-        </div>
-      `;
-
-      board.innerHTML =
-        renderCard('نسب البيع', 'badge-green', rates.sale, 'تُطبق على صفقات البيع') +
-        renderCard('نسب الإيجار', 'badge-blue', rates.rent, 'مجد مستثنى من نسبة الإيجار') +
-        renderCard('نسب الإكساء', 'badge-gold', rates.eksaa, 'تُطبق على عقود الإكساء');
-    }
-
     function renderSoldDealsForStaff() {
-      renderCommissionRatesBoard();
       const container = document.getElementById('staffSoldDealsContainer');
       const badge = document.getElementById('soldDealsCountBadge');
       if (!container) return;
@@ -2120,8 +2206,7 @@
                 <th>القسم</th>
                 <th>رقم العرض</th>
                 <th>السعر الإجمالي ($)</th>
-                <th>العمولة المأخوذة ($)</th>
-                <th>توزيع الرصيد لكل شخص</th>
+                <th>نسبتك وكم طلع لك</th>
                 <th>الحالة</th>
               </tr>
             </thead>
@@ -2130,24 +2215,14 @@
                 const cat = ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale';
                 const catLabel = cat === 'eksaa' ? 'إكساء' : (cat === 'rent' ? 'إيجار' : 'بيع');
                 const catBadge = cat === 'eksaa' ? 'badge-gold' : (cat === 'rent' ? 'badge-blue' : 'badge-green');
-                const commissionAmt = parseDealCommissionAmount(d);
-                const rateLabel = String(d.commissionRate || '').trim();
-                const dist = computeDealCommissionDistribution(d);
+                const myShare = getMyDealShare(d, currentStaff);
                 return `
                   <tr>
                     <td><span class="badge ${catBadge}">${catLabel}</span></td>
                     <td><strong>${escapeHtml(d.code || '—')}</strong></td>
-                    <td>${Number(parseNumericAmount(d.price)).toLocaleString()}$</td>
+                    <td>$${Number(parseNumericAmount(d.price)).toLocaleString()}</td>
                     <td>
-                      <span class="badge badge-gold" style="font-size:12px;">$${commissionAmt.toLocaleString()}</span>
-                      ${rateLabel ? `<div class="card-sub" style="margin-top:4px;">${escapeHtml(rateLabel)}</div>` : ''}
-                    </td>
-                    <td>
-                      <div class="dist-chips">
-                        ${dist.map((row) => `
-                          <span class="dist-chip">${escapeHtml(row.name)}: $${Number(row.amount).toLocaleString()} (${row.pct}%)</span>
-                        `).join('')}
-                      </div>
+                      <span class="dist-chip">نسبتك: ${myShare.pct}% — طلع لك: $${Number(myShare.amount).toLocaleString()}</span>
                     </td>
                     <td><span class="badge badge-green">${escapeHtml(d.status || 'تم البيع')}</span></td>
                   </tr>
