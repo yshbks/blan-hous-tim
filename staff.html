@@ -187,7 +187,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 840px;
       font-size: 13px;
     }
 
@@ -262,6 +262,22 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    .dist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dist-chip {
+      background: #f7f3ea;
+      border: 1px solid #d6cbb4;
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      color: var(--forest-dark);
+      font-weight: 600;
     }
 
     .yenal-large-property-box {
@@ -709,7 +725,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">العروض التي تم بيعها (البيع — الإيجار — الإكساء)</div>
-              <div class="card-sub">الصفقات والعروض المضافة من قسم البيع في لوحة المالك مع النسبة المأخوذة</div>
+              <div class="card-sub">الصفقات والعمولات المأخوذة وتوزيع الرصيد لكل شخص (مجد مستثنى من نسبة الإيجار)</div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" id="btnStaffDealsAll" class="btn btn-primary btn-sm" onclick="switchStaffDealsFilter('all')">الكل</button>
@@ -719,6 +735,7 @@
               <span class="badge badge-green" id="soldDealsCountBadge">0 صفقة</span>
             </div>
           </div>
+          <div id="staffCommissionRatesBoard" class="grid-3" style="margin-bottom:14px;"></div>
           <div id="staffSoldDealsContainer"></div>
         </div>
       </section>
@@ -846,6 +863,32 @@
       'أي موظف يتلقى 3 إنذارات يُفصل بعدها',
       '(هذه القواعد معدة لضمان استمرار بلان هاوس والتخلي عن أي موظف يعيق تقدمها)'
     ];
+
+    const DEFAULT_COMMISSION_RATES = {
+      sale: [
+        { name: 'إبراهيم حويش (المالك)', pct: 40 },
+        { name: 'سعد', pct: 25 },
+        { name: 'علي', pct: 15 },
+        { name: 'مجد', pct: 10 },
+        { name: 'وليد', pct: 5 },
+        { name: 'ينال', pct: 5 }
+      ],
+      rent: [
+        { name: 'إبراهيم حويش (المالك)', pct: 45 },
+        { name: 'سعد', pct: 30 },
+        { name: 'علي', pct: 15 },
+        { name: 'وليد', pct: 5 },
+        { name: 'ينال', pct: 5 }
+      ],
+      eksaa: [
+        { name: 'إبراهيم حويش (المالك)', pct: 40 },
+        { name: 'سعد', pct: 20 },
+        { name: 'علي', pct: 15 },
+        { name: 'مجد', pct: 15 },
+        { name: 'وليد', pct: 5 },
+        { name: 'ينال', pct: 5 }
+      ]
+    };
 
     const CORE_SPECIALTIES = [
       'مسؤول التواصل الاجتماعي ومتابعة العملاء',
@@ -1033,6 +1076,80 @@
       };
     }
 
+    function parseNumericAmount(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const str = String(val ?? '').trim();
+      if (!str) return 0;
+      const match = str.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+      if (!match) return 0;
+      const num = Number(match[0]);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function parseDealCommissionAmount(deal) {
+      if (!deal || typeof deal !== 'object') return 0;
+      if (deal.commissionAmount !== undefined && deal.commissionAmount !== null && String(deal.commissionAmount).trim() !== '') {
+        return Math.max(0, parseNumericAmount(deal.commissionAmount));
+      }
+      const rateText = String(deal.commissionRate || '').trim();
+      if (rateText) {
+        if (rateText.includes('%')) {
+          const pct = parseNumericAmount(rateText);
+          const price = Math.max(0, parseNumericAmount(deal.price));
+          return Number(((price * pct) / 100).toFixed(2));
+        }
+        return Math.max(0, parseNumericAmount(rateText));
+      }
+      return 0;
+    }
+
+    function getCommissionRatesByCategory() {
+      const custom = state.commissionRates || {};
+      const sanitizeList = (list, excludeMajd) => {
+        const arr = Array.isArray(list) && list.length ? list : [];
+        return arr
+          .filter((row) => !(excludeMajd && String(row.name || '').includes('مجد')))
+          .map((row) => ({
+            name: String(row.name || '').trim(),
+            pct: Math.max(0, Number(row.pct || 0))
+          }));
+      };
+      return {
+        sale: sanitizeList(custom.sale, false).length ? sanitizeList(custom.sale, false) : DEFAULT_COMMISSION_RATES.sale,
+        rent: sanitizeList(custom.rent, true).length ? sanitizeList(custom.rent, true) : DEFAULT_COMMISSION_RATES.rent,
+        eksaa: sanitizeList(custom.eksaa, false).length ? sanitizeList(custom.eksaa, false) : DEFAULT_COMMISSION_RATES.eksaa
+      };
+    }
+
+    function computeDealCommissionDistribution(deal) {
+      const category = ['sale', 'rent', 'eksaa'].includes(deal.category) ? deal.category : 'sale';
+      const commissionTotal = parseDealCommissionAmount(deal);
+
+      if (Array.isArray(deal.distribution) && deal.distribution.length) {
+        return deal.distribution
+          .filter((row) => !(category === 'rent' && String(row.name || '').includes('مجد')))
+          .map((row) => {
+            const pct = Number(row.pct ?? row.sharePct ?? 0);
+            const amount = row.amount !== undefined && row.amount !== null
+              ? Number(parseNumericAmount(row.amount).toFixed(2))
+              : Number(((commissionTotal * pct) / 100).toFixed(2));
+            return {
+              name: String(row.name || 'عضو'),
+              pct,
+              amount
+            };
+          });
+      }
+
+      const ratesBoard = getCommissionRatesByCategory();
+      const shares = ratesBoard[category] || ratesBoard.sale;
+      return shares.map((s) => ({
+        name: s.name,
+        pct: s.pct,
+        amount: Number(((commissionTotal * s.pct) / 100).toFixed(2))
+      }));
+    }
+
     function defaultSystemState() {
       return {
         staffUsers: [],
@@ -1068,11 +1185,16 @@
             category: 'sale',
             code: '#101',
             status: 'تم البيع',
-            price: 1450000,
-            commissionAmount: 36250,
-            commissionRate: '2.5%'
+            price: 850000,
+            commissionAmount: 1000,
+            commissionRate: '1000$'
           }
         ],
+        commissionRates: {
+          sale: DEFAULT_COMMISSION_RATES.sale,
+          rent: DEFAULT_COMMISSION_RATES.rent,
+          eksaa: DEFAULT_COMMISSION_RATES.eksaa
+        },
         staffBalances: {},
         companyRules: [...DEFAULT_COMPANY_RULES],
         dailyReports: [],
@@ -1110,6 +1232,9 @@
         properties: Array.isArray(rawData.properties) ? rawData.properties : base.properties,
         workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
+        commissionRates: (rawData.commissionRates && typeof rawData.commissionRates === 'object' && !Array.isArray(rawData.commissionRates))
+          ? rawData.commissionRates
+          : base.commissionRates,
         staffBalances: (rawData.staffBalances && typeof rawData.staffBalances === 'object' && !Array.isArray(rawData.staffBalances))
           ? rawData.staffBalances
           : {},
@@ -1944,13 +2069,38 @@
       renderSoldDealsForStaff();
     }
 
+    function renderCommissionRatesBoard() {
+      const board = document.getElementById('staffCommissionRatesBoard');
+      if (!board) return;
+      const rates = getCommissionRatesByCategory();
+
+      const renderCard = (title, badgeClass, rows, note) => `
+        <div class="sub-box" style="margin-bottom:0; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>${escapeHtml(title)}</strong>
+            <span class="badge ${badgeClass}">${rows.length} حصص</span>
+          </div>
+          <div class="dist-chips">
+            ${rows.map((r) => `<span class="dist-chip">${escapeHtml(r.name)}: ${r.pct}%</span>`).join('')}
+          </div>
+          ${note ? `<div class="card-sub" style="margin-top:8px;">${escapeHtml(note)}</div>` : ''}
+        </div>
+      `;
+
+      board.innerHTML =
+        renderCard('نسب البيع', 'badge-green', rates.sale, 'تُطبق على صفقات البيع') +
+        renderCard('نسب الإيجار', 'badge-blue', rates.rent, 'مجد مستثنى من نسبة الإيجار') +
+        renderCard('نسب الإكساء', 'badge-gold', rates.eksaa, 'تُطبق على عقود الإكساء');
+    }
+
     function renderSoldDealsForStaff() {
+      renderCommissionRatesBoard();
       const container = document.getElementById('staffSoldDealsContainer');
       const badge = document.getElementById('soldDealsCountBadge');
       if (!container) return;
 
       const soldDeals = (state.deals || []).filter((d) => {
-        const isSold = String(d.status || '').includes('تم البيع');
+        const isSold = String(d.status || '').includes('تم البيع') || String(d.status || '').includes('مكتمل') || String(d.status || '').includes('تم');
         if (!isSold) return false;
         if (activeStaffDealsFilter === 'all') return true;
         return (d.category || 'sale') === activeStaffDealsFilter;
@@ -1969,23 +2119,37 @@
               <tr>
                 <th>القسم</th>
                 <th>رقم العرض</th>
-                <th>السعر الذي تم البيع فيه ($)</th>
+                <th>السعر الإجمالي ($)</th>
                 <th>العمولة المأخوذة ($)</th>
-                <th>النسبة المأخوذة</th>
+                <th>توزيع الرصيد لكل شخص</th>
                 <th>الحالة</th>
               </tr>
             </thead>
             <tbody>
               ${soldDeals.map((d) => {
-                const catLabel = d.category === 'eksaa' ? 'إكساء' : (d.category === 'rent' ? 'إيجار' : 'بيع');
+                const cat = ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale';
+                const catLabel = cat === 'eksaa' ? 'إكساء' : (cat === 'rent' ? 'إيجار' : 'بيع');
+                const catBadge = cat === 'eksaa' ? 'badge-gold' : (cat === 'rent' ? 'badge-blue' : 'badge-green');
+                const commissionAmt = parseDealCommissionAmount(d);
+                const rateLabel = String(d.commissionRate || '').trim();
+                const dist = computeDealCommissionDistribution(d);
                 return `
                   <tr>
-                    <td><span class="badge badge-ok">${catLabel}</span></td>
+                    <td><span class="badge ${catBadge}">${catLabel}</span></td>
                     <td><strong>${escapeHtml(d.code || '—')}</strong></td>
-                    <td><strong>$${Number(d.price || 0).toLocaleString()}</strong></td>
-                    <td>$${Number(d.commissionAmount || 0).toLocaleString()}</td>
-                    <td><span class="badge badge-gold" style="font-size:12px;">${escapeHtml(d.commissionRate || d.commission || 'غير محددة')}</span></td>
-                    <td><span class="badge badge-green">تم البيع</span></td>
+                    <td>${Number(parseNumericAmount(d.price)).toLocaleString()}$</td>
+                    <td>
+                      <span class="badge badge-gold" style="font-size:12px;">$${commissionAmt.toLocaleString()}</span>
+                      ${rateLabel ? `<div class="card-sub" style="margin-top:4px;">${escapeHtml(rateLabel)}</div>` : ''}
+                    </td>
+                    <td>
+                      <div class="dist-chips">
+                        ${dist.map((row) => `
+                          <span class="dist-chip">${escapeHtml(row.name)}: $${Number(row.amount).toLocaleString()} (${row.pct}%)</span>
+                        `).join('')}
+                      </div>
+                    </td>
+                    <td><span class="badge badge-green">${escapeHtml(d.status || 'تم البيع')}</span></td>
                   </tr>
                 `;
               }).join('')}
