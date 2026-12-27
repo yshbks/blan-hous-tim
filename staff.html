@@ -482,6 +482,21 @@
       border: 1px solid var(--cream-line);
     }
 
+    .gallery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gallery-img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--cream-line);
+    }
+
     .rules-list-ol {
       padding-right: 22px;
       display: flex;
@@ -565,11 +580,11 @@
                       <option value="مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس">مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس</option>
                       <option value="كاتب محتوى وإعلانات عقارية">كاتب محتوى وإعلانات عقارية</option>
                       <option value="وجه إعلامي لبلان هاوس">وجه إعلامي لبلان هاوس</option>
+                      <option value="مشرف إكساء وتنفيذ مواقع">مشرف إكساء وتنفيذ مواقع</option>
                     </optgroup>
                     <optgroup label="التخصصات المستقبلية في بلان هاوس">
                       <option value="منسّق معاينات ومبيعات ميدانية">منسّق معاينات ومبيعات ميدانية</option>
                       <option value="منسّق استقطاب ملاك وعروض عقارية">منسّق استقطاب ملاك وعروض عقارية</option>
-                      <option value="مشرف إكساء وتنفيذ مواقع">مشرف إكساء وتنفيذ مواقع</option>
                       <option value="حاسب كميات ومشتريات إكساء">حاسب كميات ومشتريات إكساء</option>
                       <option value="منسّق جودة وتدقيق بيانات (QC)">منسّق جودة وتدقيق بيانات (QC)</option>
                     </optgroup>
@@ -698,13 +713,13 @@
         </div>
       </section>
 
-      <!-- القسم 2: مهامي -->
+      <!-- القسم 2: مهامي + خانتا موظف الإكساء (الملخص اليومي للإكساء + الورشات) -->
       <section id="sec-tasks" class="section-panel">
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">مهامي</div>
-              <div class="card-sub">المهام اليومية | المهام السابقة | المهام المتراكمة (غير المنجزة) | المهام المرفوضة</div>
+              <div class="card-sub">المهام اليومية | المهام السابقة | المهام المتراكمة (غير المنجزة) | المهام المرفوضة | أدوات الإكساء</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" id="btnViewDailyTasks" class="btn btn-primary btn-sm" onclick="switchTasksSubView('daily')">المهام اليومية</button>
@@ -717,6 +732,11 @@
                 <span>المهام المرفوضة</span>
                 <span id="badgeRejectedCount" class="badge badge-red" style="display:none;">0</span>
               </button>
+              <button type="button" id="btnViewEksaaDailySummary" class="btn btn-gold btn-sm" style="display:none;" onclick="switchTasksSubView('eksaa-summary')">
+                <span>الملخص اليومي للإكساء</span>
+                <span id="badgeEksaaPropsCount" class="badge badge-royal" style="margin-right:4px;">0</span>
+              </button>
+              <button type="button" id="btnViewEksaaWorkshops" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('eksaa-workshops')">الورشات</button>
               <button type="button" id="btnViewScheduledProps" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('scheduled')">العقارات المجدولة</button>
             </div>
           </div>
@@ -724,6 +744,8 @@
           <div id="myPreviousTasksContainer" style="display:none;"></div>
           <div id="myAccumulatedTasksContainer" style="display:none;"></div>
           <div id="myRejectedTasksContainer" style="display:none;"></div>
+          <div id="myEksaaSummaryContainer" style="display:none;"></div>
+          <div id="myEksaaWorkshopsContainer" style="display:none;"></div>
           <div id="myScheduledPropsContainer" style="display:none;"></div>
         </div>
       </section>
@@ -873,6 +895,15 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
+    const SYRIAN_EKSAA_STAGES = [
+      '1. الاستلام والتأسيس (كهرباء + صحية)',
+      '2. الطينة (اللياسة)',
+      '3. البلاط والرخام',
+      '4. الجبس والأسقف المستعارة + الأبواب والشبابيك',
+      '5. الدهان والأخشاب',
+      '6. الفينيشينغ والتسليم على المفتاح'
+    ];
+
     const DEFAULT_COMPANY_RULES = [
       'على جميع موظفين بلان هاوس الالتزام بالصلاة في أوقاتها',
       'يجب على موظف بلان هاوس أن يكون إيجابياً ولا يحاول التثبيط من الآخرين تحت أي ظرف',
@@ -923,13 +954,13 @@
       'منتج ومحرّك فيديو عقاري',
       'مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس',
       'كاتب محتوى وإعلانات عقارية',
-      'وجه إعلامي لبلان هاوس'
+      'وجه إعلامي لبلان هاوس',
+      'مشرف إكساء وتنفيذ مواقع'
     ];
 
     const FUTURE_SPECIALTIES = [
       'منسّق معاينات ومبيعات ميدانية',
       'منسّق استقطاب ملاك وعروض عقارية',
-      'مشرف إكساء وتنفيذ مواقع',
       'حاسب كميات ومشتريات إكساء',
       'منسّق جودة وتدقيق بيانات (QC)'
     ];
@@ -1155,7 +1186,7 @@
         { key: 'saad', tokens: ['سعد', 'saad'] },
         { key: 'ali', tokens: ['علي', 'ali'] },
         { key: 'majd', tokens: ['مجد', 'majd'] },
-        { key: 'waleed', tokens: ['وليد', 'وليد', 'waleed', 'walid'] },
+        { key: 'waleed', tokens: ['وليد', 'waleed', 'walid'] },
         { key: 'yenal', tokens: ['ينال', 'yenal'] },
         { key: 'haidar', tokens: ['حيدر', 'haidar', 'haydar'] }
       ];
@@ -1260,13 +1291,20 @@
           {
             id: 'prop-101',
             title: 'شقة A12 — حي الياسمين',
+            propertyType: 'شقة',
             area: 150,
             durationDays: 120,
             clientCost: 95000,
+            clientPaid: 45000,
             progress: 45,
-            stage: 'تأسيس وطيان',
+            stage: SYRIAN_EKSAA_STAGES[1],
             updateSummary: 'تم إنهاء أعمال التأسيس الأولية وبدء أعمال الطيان في الغرف الرئيسية والصالة.',
             internalNotes: 'مراجعة تكلفة المواد مع المورد قبل الدفعة الثانية.',
+            expenses: [],
+            progressImages: [],
+            publishedWeeklySummary: '',
+            publishedWeeklyImages: [],
+            publishedAt: '',
             viewerToken: 'vh-a12-9041'
           }
         ],
@@ -1277,6 +1315,9 @@
             trade: 'طيان',
             ownerName: 'ورشة النور للطيان — أبو خالد',
             phone: '0501112233',
+            workersCount: 4,
+            commitment: 'ملتزمة',
+            speed: 'متوسط',
             cost: 14000,
             status: 'قيد التنفيذ',
             notes: 'فريق من 4 عمال، الالتزام بموعد تسليم الطيان خلال 18 يوماً.'
@@ -1291,6 +1332,7 @@
         staffBalances: {},
         companyRules: [...DEFAULT_COMPANY_RULES],
         dailyReports: [],
+        eksaaDailyLogs: [],
         customStaffTasks: {},
         accumulatedTasks: [],
         rejectedTasks: [],
@@ -1313,6 +1355,31 @@
       };
     }
 
+    function normalizePropertyItem(p) {
+      const item = p && typeof p === 'object' ? p : {};
+      const expenses = Array.isArray(item.expenses) ? item.expenses : [];
+      const progressImages = Array.isArray(item.progressImages) ? item.progressImages : [];
+      const publishedWeeklyImages = Array.isArray(item.publishedWeeklyImages) ? item.publishedWeeklyImages : [];
+      return {
+        ...item,
+        propertyType: item.propertyType || item.title || 'عقار',
+        area: Number(item.area || 0),
+        durationDays: Number(item.durationDays || 0),
+        clientCost: Number(item.clientCost || 0),
+        clientPaid: Number(item.clientPaid ?? item.clientCost ?? 0),
+        progress: Math.max(0, Math.min(100, Number(item.progress || 0))),
+        stage: item.stage || SYRIAN_EKSAA_STAGES[0],
+        updateSummary: String(item.updateSummary || ''),
+        internalNotes: String(item.internalNotes || ''),
+        expenses,
+        progressImages,
+        publishedWeeklySummary: String(item.publishedWeeklySummary || ''),
+        publishedWeeklyImages,
+        publishedAt: String(item.publishedAt || ''),
+        viewerToken: item.viewerToken || ('vh-' + Math.random().toString(36).slice(2, 8))
+      };
+    }
+
     function normalizeSystemState(rawData) {
       const base = defaultSystemState();
       if (!rawData || typeof rawData !== 'object') return base;
@@ -1322,7 +1389,7 @@
 
       const merged = {
         staffUsers: Array.isArray(rawData.staffUsers) ? rawData.staffUsers : [],
-        properties: Array.isArray(rawData.properties) ? rawData.properties : base.properties,
+        properties: Array.isArray(rawData.properties) ? rawData.properties.map(normalizePropertyItem) : base.properties,
         workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
         commissionShares: (rawData.commissionShares && typeof rawData.commissionShares === 'object' && !Array.isArray(rawData.commissionShares))
@@ -1335,6 +1402,7 @@
           ? rawData.companyRules
           : [...DEFAULT_COMPANY_RULES],
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
+        eksaaDailyLogs: Array.isArray(rawData.eksaaDailyLogs) ? rawData.eksaaDailyLogs : [],
         customStaffTasks: (rawData.customStaffTasks && typeof rawData.customStaffTasks === 'object' && !Array.isArray(rawData.customStaffTasks))
           ? rawData.customStaffTasks
           : {},
@@ -1412,6 +1480,445 @@
     let activeStaffDealsFilter = 'all';
     let yenalSelectedPhotoIds = [];
     let customTaskImagesDraft = {};
+
+    let selectedEksaaPropId = (state.properties[0] && state.properties[0].id) || '';
+    let eksaaExpenseDraftRows = {};
+    let eksaaPhotosDraft = {};
+
+    function isEksaaRole(role) {
+      const r = String(role || '');
+      return r.includes('إكساء') || r.includes('اكساء') || r.includes('تنفيذ مواقع') || r.includes('كميات');
+    }
+
+    function getPropertySpentTotal(prop) {
+      const expenses = Array.isArray(prop.expenses) ? prop.expenses : [];
+      const expSum = expenses.reduce((sum, e) => sum + Math.max(0, parseNumericAmount(e.cost)), 0);
+      const wsSum = (state.workshops || [])
+        .filter((w) => w.propertyId === prop.id)
+        .reduce((sum, w) => sum + Math.max(0, parseNumericAmount(w.cost)), 0);
+      return Number((expSum + wsSum).toFixed(2));
+    }
+
+    function getPropertyAvailableBudget(prop) {
+      const paid = Math.max(0, parseNumericAmount(prop.clientPaid));
+      const cost = Math.max(0, parseNumericAmount(prop.clientCost));
+      return paid > 0 ? paid : cost;
+    }
+
+    function buildClientViewerUrl(prop) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('viewer', prop.viewerToken || '');
+      url.searchParams.set('prop', prop.id || '');
+      return url.toString();
+    }
+
+    function ensureEksaaDraft(prop) {
+      if (!eksaaExpenseDraftRows[prop.id]) {
+        eksaaExpenseDraftRows[prop.id] = [{ id: 'exp-draft-' + Date.now(), item: '', cost: '' }];
+      }
+      if (!eksaaPhotosDraft[prop.id]) {
+        eksaaPhotosDraft[prop.id] = [];
+      }
+    }
+
+    function addEksaaExpenseRow(propId) {
+      const prop = (state.properties || []).find((p) => p.id === propId);
+      if (!prop) return;
+      ensureEksaaDraft(prop);
+      eksaaExpenseDraftRows[propId].push({ id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), item: '', cost: '' });
+      renderEksaaDailySummary();
+    }
+
+    function removeEksaaExpenseRow(propId, rowId) {
+      const arr = eksaaExpenseDraftRows[propId] || [];
+      eksaaExpenseDraftRows[propId] = arr.filter((r) => r.id !== rowId);
+      if (!eksaaExpenseDraftRows[propId].length) {
+        eksaaExpenseDraftRows[propId] = [{ id: 'exp-' + Date.now(), item: '', cost: '' }];
+      }
+      renderEksaaDailySummary();
+    }
+
+    function updateEksaaExpenseDraftRow(propId, rowId, field, value) {
+      const arr = eksaaExpenseDraftRows[propId] || [];
+      const row = arr.find((r) => r.id === rowId);
+      if (row) row[field] = value;
+    }
+
+    function handleEksaaMultiPhotosUpload(propId, event) {
+      const files = Array.from((event.target && event.target.files) || []);
+      if (!files.length) return;
+      const prop = (state.properties || []).find((p) => p.id === propId);
+      if (!prop) return;
+      ensureEksaaDraft(prop);
+
+      let loaded = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = function () {
+          compressImageDataUrl(reader.result, 720, 0.72, (compressed) => {
+            eksaaPhotosDraft[propId].push(compressed);
+            loaded += 1;
+            if (loaded === files.length) {
+              renderEksaaDailySummary();
+              showToast(`تم إرفاق ${files.length} صورة للتقدم`);
+            }
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeEksaaDraftPhoto(propId, index) {
+      if (!eksaaPhotosDraft[propId]) return;
+      eksaaPhotosDraft[propId].splice(index, 1);
+      renderEksaaDailySummary();
+    }
+
+    function saveAndSendEksaaDailySummary(propId) {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      const propIndex = (state.properties || []).findIndex((p) => p.id === propId);
+      if (propIndex === -1) return;
+      const prop = normalizePropertyItem(state.properties[propIndex]);
+      ensureEksaaDraft(prop);
+
+      const propTypeVal = (document.getElementById(`eksaaType_${propId}`)?.value || prop.propertyType || prop.title || '').trim();
+      const areaVal = Math.max(0, parseNumericAmount(document.getElementById(`eksaaArea_${propId}`)?.value));
+      const durationVal = Math.max(0, parseNumericAmount(document.getElementById(`eksaaDuration_${propId}`)?.value));
+      const progressVal = Math.max(0, Math.min(100, parseNumericAmount(document.getElementById(`eksaaProgress_${propId}`)?.value)));
+      const stageVal = document.getElementById(`eksaaStage_${propId}`)?.value || prop.stage;
+      const clientPaidVal = Math.max(0, parseNumericAmount(document.getElementById(`eksaaPaid_${propId}`)?.value));
+      const summaryVal = (document.getElementById(`eksaaSummary_${propId}`)?.value || '').trim();
+      const secretNoteVal = (document.getElementById(`eksaaSecret_${propId}`)?.value || '').trim();
+
+      const validNewExpenses = (eksaaExpenseDraftRows[propId] || [])
+        .map((r) => ({
+          id: r.id || ('exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+          item: String(r.item || '').trim(),
+          cost: Math.max(0, parseNumericAmount(r.cost)),
+          addedBy: currentStaff.fullName,
+          date: getLocalDateStr(),
+          secretOnly: true
+        }))
+        .filter((r) => r.item && r.cost > 0);
+
+      const nextExpenses = [...(prop.expenses || []), ...validNewExpenses];
+      const nextImages = [...(prop.progressImages || []), ...(eksaaPhotosDraft[propId] || [])];
+
+      prop.propertyType = propTypeVal || prop.title;
+      prop.title = propTypeVal || prop.title;
+      prop.area = areaVal;
+      prop.durationDays = durationVal;
+      prop.progress = progressVal;
+      prop.stage = stageVal;
+      prop.clientPaid = clientPaidVal;
+      if (!prop.clientCost) prop.clientCost = clientPaidVal;
+      prop.updateSummary = summaryVal;
+      prop.internalNotes = secretNoteVal;
+      prop.expenses = nextExpenses;
+      prop.progressImages = nextImages;
+
+      state.properties[propIndex] = prop;
+
+      const spentTotal = getPropertySpentTotal(prop);
+      const remainingBudget = Math.max(0, getPropertyAvailableBudget(prop) - spentTotal);
+
+      state.eksaaDailyLogs = state.eksaaDailyLogs || [];
+      state.eksaaDailyLogs.unshift({
+        id: 'elog-' + Date.now(),
+        propertyId: prop.id,
+        propertyTitle: prop.propertyType || prop.title,
+        staffId: currentStaff.id,
+        staffName: currentStaff.fullName,
+        date: getLocalDateStr(),
+        time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }),
+        stage: stageVal,
+        progress: progressVal,
+        availableBudget: getPropertyAvailableBudget(prop),
+        spentTotal,
+        remainingBudget,
+        newExpenses: validNewExpenses,
+        summary: summaryVal,
+        ownerSecretNote: secretNoteVal,
+        imagesCount: (eksaaPhotosDraft[propId] || []).length
+      });
+
+      eksaaExpenseDraftRows[propId] = [{ id: 'exp-' + Date.now(), item: '', cost: '' }];
+      eksaaPhotosDraft[propId] = [];
+
+      saveState(state);
+      renderEksaaDailySummary();
+      showToast('تم إرسال الملخص اليومي للإكساء والمصاريف السرية للمالك وحفظ التقدم');
+    }
+
+    function addEksaaWorkshopFromStaff(e) {
+      e.preventDefault();
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+
+      const propertyId = document.getElementById('wsPropSelect')?.value || (state.properties[0] && state.properties[0].id) || '';
+      const trade = (document.getElementById('wsTradeInput')?.value || '').trim();
+      const ownerName = (document.getElementById('wsOwnerNameInput')?.value || '').trim();
+      const phone = normalizePhoneExact(document.getElementById('wsPhoneInput')?.value);
+      const workersCount = Math.max(1, parseNumericAmount(document.getElementById('wsWorkersInput')?.value || 1));
+      const commitment = document.getElementById('wsCommitmentSelect')?.value || 'ملتزمة';
+      const speed = document.getElementById('wsSpeedSelect')?.value || 'متوسط';
+      const cost = Math.max(0, parseNumericAmount(document.getElementById('wsCostInput')?.value || 0));
+      const notes = (document.getElementById('wsNotesInput')?.value || '').trim();
+
+      if (!trade || !phone) {
+        showToast('يرجى إدخال تخصص الورشة ورقم صاحب الورشة');
+        return;
+      }
+
+      const wsObj = {
+        id: 'ws-' + Date.now(),
+        propertyId,
+        trade,
+        ownerName: ownerName || `ورشة ${trade}`,
+        phone,
+        workersCount,
+        commitment,
+        speed,
+        cost,
+        status: commitment,
+        notes: `عدد الأشخاص: ${workersCount} | الالتزام: ${commitment} | السرعة: ${speed}${notes ? ' | ' + notes : ''}`,
+        addedBy: currentStaff.fullName,
+        createdAt: getLocalDateStr()
+      };
+
+      state.workshops = state.workshops || [];
+      state.workshops.unshift(wsObj);
+      saveState(state);
+      e.target.reset();
+      renderEksaaWorkshops();
+      showToast('تم حفظ الورشة وإرسالها مباشرة إلى الورشات المجدولة في لوحة المالك');
+    }
+
+    function renderEksaaDailySummary() {
+      const box = document.getElementById('myEksaaSummaryContainer');
+      if (!box) return;
+      const props = (state.properties || []).map(normalizePropertyItem);
+      const badge = document.getElementById('badgeEksaaPropsCount');
+      if (badge) badge.textContent = String(props.length);
+
+      if (!props.length) {
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد مشاريع قيد التنفيذ مضافة من لوحة المالك بعد.</div></div>';
+        return;
+      }
+
+      if (!props.some((p) => p.id === selectedEksaaPropId)) {
+        selectedEksaaPropId = props[0].id;
+      }
+      const prop = props.find((p) => p.id === selectedEksaaPropId) || props[0];
+      ensureEksaaDraft(prop);
+
+      const availableBudget = getPropertyAvailableBudget(prop);
+      const spentTotal = getPropertySpentTotal(prop);
+      const remainingBudget = Math.max(0, availableBudget - spentTotal);
+      const clientLink = buildClientViewerUrl(prop);
+      const draftExpenses = eksaaExpenseDraftRows[prop.id] || [];
+      const draftPhotos = eksaaPhotosDraft[prop.id] || [];
+      const savedExpenses = Array.isArray(prop.expenses) ? prop.expenses : [];
+      const savedPhotos = Array.isArray(prop.progressImages) ? prop.progressImages : [];
+
+      box.innerHTML = `
+        <div class="sub-box" style="background:#fffdf4; border:2px solid var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="font-size:16px;">الملخص اليومي للإكساء (عدد الشقق/المشاريع: ${props.length})</div>
+              <div class="card-sub">تحديث يومي فوري يذهب للمالك مع المصاريف السرية والملاحظة الداخلية، والعميل يرى الرصيد والملخص المنشور فقط</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select onchange="selectedEksaaPropId = this.value; renderEksaaDailySummary();" style="min-width:220px;">
+                ${props.map((p) => `<option value="${escapeAttr(p.id)}" ${p.id === prop.id ? 'selected' : ''}>${escapeHtml(p.propertyType || p.title)} (${p.progress}%)</option>`).join('')}
+              </select>
+              <button type="button" class="btn btn-gold btn-sm" onclick="copyTextToClipboard('${escapeAttr(clientLink)}', 'تم نسخ رابط العميل للمشروع')">نسخ رابط العميل</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="sub-box" style="margin-bottom:0; background:#fff;">
+              <div class="card-sub">المبلغ المتوفر (دفعات العميل)</div>
+              <div style="font-size:18px; font-weight:800; color:var(--forest);">$${availableBudget.toLocaleString()}</div>
+            </div>
+            <div class="sub-box" style="margin-bottom:0; background:#fff;">
+              <div class="card-sub">المصاريف المصروفة (للمالك)</div>
+              <div style="font-size:18px; font-weight:800; color:var(--danger);">$${spentTotal.toLocaleString()}</div>
+            </div>
+            <div class="sub-box" style="margin-bottom:0; background:#fff;">
+              <div class="card-sub">المتبقي</div>
+              <div style="font-size:18px; font-weight:800; color:var(--ok);">$${remainingBudget.toLocaleString()}</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>1. اسم / نوع العقار</label>
+              <input id="eksaaType_${escapeAttr(prop.id)}" type="text" value="${escapeAttr(prop.propertyType || prop.title || '')}" placeholder="شقة، محل، فيلا، مكتب..." />
+            </div>
+            <div class="field">
+              <label>2. مساحة العقار (م²)</label>
+              <input id="eksaaArea_${escapeAttr(prop.id)}" type="number" value="${escapeAttr(prop.area || 0)}" />
+            </div>
+            <div class="field">
+              <label>3. مدة التسليم (بالأيام)</label>
+              <input id="eksaaDuration_${escapeAttr(prop.id)}" type="number" value="${escapeAttr(prop.durationDays || 0)}" />
+            </div>
+            <div class="field">
+              <label>4. نسبة الإنجاز (%)</label>
+              <input id="eksaaProgress_${escapeAttr(prop.id)}" type="number" min="0" max="100" value="${escapeAttr(prop.progress || 0)}" />
+            </div>
+            <div class="field">
+              <label>5. المرحلة الحالية (السوق السوري)</label>
+              <select id="eksaaStage_${escapeAttr(prop.id)}">
+                ${SYRIAN_EKSAA_STAGES.map((st) => `<option value="${escapeAttr(st)}" ${prop.stage === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>6. المبلغ المتوفر / دفعات العميل ($)</label>
+              <input id="eksaaPaid_${escapeAttr(prop.id)}" type="number" value="${escapeAttr(availableBudget)}" />
+            </div>
+          </div>
+
+          <div class="sub-box" style="background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong>مصاريف جديدة (سرية للمالك فقط — لا تظهر للعميل)</strong>
+                <div class="card-sub">أضف أكثر من سطر: ماذا تم شراؤه/جلبه وكم كلف</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addEksaaExpenseRow('${escapeAttr(prop.id)}')">+ مصروف جديد</button>
+            </div>
+            ${draftExpenses.map((row) => `
+              <div class="grid-2" style="margin-bottom:8px; align-items:end;">
+                <input type="text" value="${escapeAttr(row.item || '')}" placeholder="شو اللي جابه (مثال: 25 كيس إسمنت / كابلات)" oninput="updateEksaaExpenseDraftRow('${escapeAttr(prop.id)}', '${escapeAttr(row.id)}', 'item', this.value)" />
+                <div style="display:flex; gap:6px;">
+                  <input type="number" value="${escapeAttr(row.cost || '')}" placeholder="كم كلفه ($)" oninput="updateEksaaExpenseDraftRow('${escapeAttr(prop.id)}', '${escapeAttr(row.id)}', 'cost', this.value)" />
+                  <button type="button" class="btn btn-danger btn-sm" onclick="removeEksaaExpenseRow('${escapeAttr(prop.id)}', '${escapeAttr(row.id)}')">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+            ${savedExpenses.length ? `<div class="card-sub" style="margin-top:6px;">عدد البنود المحفوظة مسبقاً لهذا العقار: <strong>${savedExpenses.length}</strong> بند (تظهر تفاصيلها للمالك فقط).</div>` : ''}
+          </div>
+
+          <div class="sub-box" style="background:#fff;">
+            <label>صور متعددة للتقدم الأسبوعي / المرحلي للعقار</label>
+            <input type="file" accept="image/*" multiple onchange="handleEksaaMultiPhotosUpload('${escapeAttr(prop.id)}', event)" style="margin-top:6px;" />
+            ${draftPhotos.length ? `
+              <div class="gallery-grid">
+                ${draftPhotos.map((src, i) => `
+                  <div style="position:relative;">
+                    <img src="${src}" class="gallery-img" alt="صورة تقدم" />
+                    <button type="button" class="btn btn-danger btn-sm" style="position:absolute; top:4px; left:4px; padding:2px 6px;" onclick="removeEksaaDraftPhoto('${escapeAttr(prop.id)}', ${i})">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${savedPhotos.length ? `<div class="card-sub" style="margin-top:6px;">الصور المحفوظة مسبقاً في المشروع: <strong>${savedPhotos.length}</strong> صورة.</div>` : ''}
+          </div>
+
+          <div class="field">
+            <label>7. الملخص العام (يُعتمد من المالك للنشر الأسبوعي للعميل)</label>
+            <textarea id="eksaaSummary_${escapeAttr(prop.id)}" placeholder="اكتب ملخص التقدم العام للعقار...">${escapeHtml(prop.updateSummary || '')}</textarea>
+          </div>
+
+          <div class="field">
+            <label>8. ملاحظة داخلية سرية للمالك فقط (لا تصل للعميل أبداً)</label>
+            <textarea id="eksaaSecret_${escapeAttr(prop.id)}" placeholder="ملاحظات سرية أو تحذيرات للمالك...">${escapeHtml(prop.internalNotes || '')}</textarea>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="saveAndSendEksaaDailySummary('${escapeAttr(prop.id)}')">حفظ وإرسال الملخص اليومي للمالك</button>
+            <button type="button" class="btn btn-outline" onclick="copyTextToClipboard('${escapeAttr(clientLink)}', 'تم نسخ رابط العميل للمشروع')">نسخ رابط العميل</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEksaaWorkshops() {
+      const box = document.getElementById('myEksaaWorkshopsContainer');
+      if (!box) return;
+      const props = state.properties || [];
+      const workshops = (state.workshops || []).slice(0, 15);
+
+      box.innerHTML = `
+        <div class="sub-box" style="background:#fff;">
+          <div class="card-title" style="font-size:16px; margin-bottom:6px;">إضافة ورشة جديدة (تُرسل مباشرة إلى الورشات المجدولة في لوحة المالك)</div>
+          <form onsubmit="addEksaaWorkshopFromStaff(event)">
+            <div class="grid-3">
+              <div class="field">
+                <label for="wsPropSelect">المشروع / العقار</label>
+                <select id="wsPropSelect">
+                  ${props.map((p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.propertyType || p.title)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wsTradeInput">تخصص الورشة *</label>
+                <input id="wsTradeInput" type="text" required placeholder="كهرباء، صحية، بلاط، طينة، دهان، جبس..." />
+              </div>
+              <div class="field">
+                <label for="wsOwnerNameInput">اسم صاحب الورشة</label>
+                <input id="wsOwnerNameInput" type="text" placeholder="مثال: أبو خالد" />
+              </div>
+              <div class="field">
+                <label for="wsPhoneInput">رقم صاحب الورشة *</label>
+                <input id="wsPhoneInput" type="tel" required placeholder="0940482628" />
+              </div>
+              <div class="field">
+                <label for="wsWorkersInput">عدد الأشخاص في الورشة *</label>
+                <input id="wsWorkersInput" type="number" min="1" required value="3" />
+              </div>
+              <div class="field">
+                <label for="wsCommitmentSelect">تقييم الالتزام</label>
+                <select id="wsCommitmentSelect">
+                  <option value="ملتزمة">ملتزمة</option>
+                  <option value="ممتازة">ممتازة</option>
+                  <option value="جيدة">جيدة</option>
+                  <option value="متوسطة">متوسطة</option>
+                  <option value="سيئة">سيئة</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wsSpeedSelect">سرعة / نسبة الإنجاز</label>
+                <select id="wsSpeedSelect">
+                  <option value="سريع">سريع</option>
+                  <option value="متوسط" selected>متوسط</option>
+                  <option value="بطيء">بطيء</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wsCostInput">تكلفة / دفعة الورشة ($)</label>
+                <input id="wsCostInput" type="number" min="0" placeholder="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="wsNotesInput">ملخص عن الورشة</label>
+              <textarea id="wsNotesInput" placeholder="اكتب ملخصاً عن أداء الورشة وملاحظاتك..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ وإرسال الورشة للمالك</button>
+          </form>
+        </div>
+        <div class="sub-box" style="margin-bottom:0;">
+          <div class="card-title" style="font-size:15px; margin-bottom:8px;">الورشات المسجلة حديثاً (${workshops.length})</div>
+          ${workshops.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>التخصص</th><th>صاحب الورشة</th><th>الرقم</th><th>الالتزام / السرعة</th><th>الملخص</th></tr></thead>
+                <tbody>
+                  ${workshops.map((w) => `
+                    <tr>
+                      <td><strong>${escapeHtml(w.trade)}</strong></td>
+                      <td>${escapeHtml(w.ownerName || '—')}</td>
+                      <td>${escapeHtml(normalizePhoneExact(w.phone))}</td>
+                      <td><span class="badge badge-ok">${escapeHtml(w.commitment || w.status || 'ملتزمة')}</span> <span class="badge badge-blue">${escapeHtml(w.speed || 'متوسط')}</span></td>
+                      <td>${escapeHtml(w.notes || '—')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div class="card-sub">لا توجد ورشات مسجلة بعد.</div>'}
+        </div>
+      `;
+    }
 
     function getStaffBalanceForDisplay(user) {
       if (!user) return 0;
@@ -1498,6 +2005,7 @@
       const rejCount = getStaffRejectedTasks(currentStaff.id).length;
       const accBadge = document.getElementById('badgeAccumulatedCount');
       const rejBadge = document.getElementById('badgeRejectedCount');
+      const eksaaBadge = document.getElementById('badgeEksaaPropsCount');
       if (accBadge) {
         accBadge.style.display = accCount > 0 ? 'inline-block' : 'none';
         accBadge.textContent = String(accCount);
@@ -1506,6 +2014,7 @@
         rejBadge.style.display = rejCount > 0 ? 'inline-block' : 'none';
         rejBadge.textContent = String(rejCount);
       }
+      if (eksaaBadge) eksaaBadge.textContent = String((state.properties || []).length);
     }
 
     function copyTextToClipboard(text, msg) {
@@ -1694,12 +2203,7 @@
           else if (activeStaffCommTab === 'team') markStaffTeamSeen();
         }
         renderProfileCard();
-        updateTaskSubViewBadges();
-        renderMyDailyTasks();
-        renderPreviousTasks();
-        renderAccumulatedTasks();
-        renderRejectedTasks();
-        renderScheduledPropertiesForYenal();
+        refreshTasksSectionVisibility();
         renderSummaries();
         renderSoldDealsForStaff();
         renderGroupChatMessages();
@@ -1941,12 +2445,7 @@
       persistStaffSession(found, 'sec-profile');
       saveState(state);
       applySessionGateUI('sec-profile');
-      updateTaskSubViewBadges();
-      renderMyDailyTasks();
-      renderPreviousTasks();
-      renderAccumulatedTasks();
-      renderRejectedTasks();
-      renderScheduledPropertiesForYenal();
+      refreshTasksSectionVisibility();
       renderSummaries();
       renderSoldDealsForStaff();
       renderGroupChatMessages();
@@ -2118,12 +2617,7 @@
       if (btnEl) btnEl.classList.add('active');
 
       if (tabId === 'sec-tasks') {
-        updateTaskSubViewBadges();
-        renderMyDailyTasks();
-        renderPreviousTasks();
-        renderAccumulatedTasks();
-        renderRejectedTasks();
-        renderScheduledPropertiesForYenal();
+        refreshTasksSectionVisibility();
       } else if (tabId === 'sec-progress') {
         renderSummaries();
       } else if (tabId === 'sec-sold') {
@@ -2137,6 +2631,19 @@
         renderProfileCard();
       }
       updateMessageCounterBadges();
+    }
+
+    function refreshTasksSectionVisibility() {
+      updateTaskSubViewBadges();
+      const isEksaa = currentStaff && isEksaaRole(currentStaff.role);
+      const eksaaSummaryBtn = document.getElementById('btnViewEksaaDailySummary');
+      const eksaaWsBtn = document.getElementById('btnViewEksaaWorkshops');
+      if (eksaaSummaryBtn) eksaaSummaryBtn.style.display = isEksaa ? 'inline-flex' : 'none';
+      if (eksaaWsBtn) eksaaWsBtn.style.display = isEksaa ? 'inline-flex' : 'none';
+      if (!isEksaa && (activeTasksSubView === 'eksaa-summary' || activeTasksSubView === 'eksaa-workshops')) {
+        activeTasksSubView = 'daily';
+      }
+      switchTasksSubView(activeTasksSubView);
     }
 
     function switchStaffCommTab(subTab) {
@@ -2315,35 +2822,44 @@
     }
 
     function switchTasksSubView(mode) {
-      activeTasksSubView = ['daily', 'previous', 'accumulated', 'rejected', 'scheduled'].includes(mode) ? mode : 'daily';
-      const dailyEl = document.getElementById('myDailyTasksContainer');
-      const prevEl = document.getElementById('myPreviousTasksContainer');
-      const accEl = document.getElementById('myAccumulatedTasksContainer');
-      const rejEl = document.getElementById('myRejectedTasksContainer');
-      const schedEl = document.getElementById('myScheduledPropsContainer');
+      const allowed = ['daily', 'previous', 'accumulated', 'rejected', 'eksaa-summary', 'eksaa-workshops', 'scheduled'];
+      activeTasksSubView = allowed.includes(mode) ? mode : 'daily';
 
-      const btnDaily = document.getElementById('btnViewDailyTasks');
-      const btnPrev = document.getElementById('btnViewPreviousTasks');
-      const btnAcc = document.getElementById('btnViewAccumulatedTasks');
-      const btnRej = document.getElementById('btnViewRejectedTasks');
-      const btnSched = document.getElementById('btnViewScheduledProps');
+      const panels = {
+        daily: 'myDailyTasksContainer',
+        previous: 'myPreviousTasksContainer',
+        accumulated: 'myAccumulatedTasksContainer',
+        rejected: 'myRejectedTasksContainer',
+        'eksaa-summary': 'myEksaaSummaryContainer',
+        'eksaa-workshops': 'myEksaaWorkshopsContainer',
+        scheduled: 'myScheduledPropsContainer'
+      };
+      Object.entries(panels).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = key === activeTasksSubView ? 'block' : 'none';
+      });
 
-      if (dailyEl) dailyEl.style.display = activeTasksSubView === 'daily' ? 'block' : 'none';
-      if (prevEl) prevEl.style.display = activeTasksSubView === 'previous' ? 'block' : 'none';
-      if (accEl) accEl.style.display = activeTasksSubView === 'accumulated' ? 'block' : 'none';
-      if (rejEl) rejEl.style.display = activeTasksSubView === 'rejected' ? 'block' : 'none';
-      if (schedEl) schedEl.style.display = activeTasksSubView === 'scheduled' ? 'block' : 'none';
-
-      if (btnDaily) btnDaily.className = activeTasksSubView === 'daily' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (btnPrev) btnPrev.className = activeTasksSubView === 'previous' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (btnAcc) btnAcc.className = activeTasksSubView === 'accumulated' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (btnRej) btnRej.className = activeTasksSubView === 'rejected' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (btnSched) btnSched.className = activeTasksSubView === 'scheduled' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      const buttons = {
+        daily: 'btnViewDailyTasks',
+        previous: 'btnViewPreviousTasks',
+        accumulated: 'btnViewAccumulatedTasks',
+        rejected: 'btnViewRejectedTasks',
+        'eksaa-summary': 'btnViewEksaaDailySummary',
+        'eksaa-workshops': 'btnViewEksaaWorkshops',
+        scheduled: 'btnViewScheduledProps'
+      };
+      Object.entries(buttons).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = key === activeTasksSubView ? 'btn btn-primary btn-sm' : (key === 'eksaa-summary' ? 'btn btn-gold btn-sm' : 'btn btn-outline btn-sm');
+      });
 
       updateTaskSubViewBadges();
       if (activeTasksSubView === 'previous') renderPreviousTasks();
       else if (activeTasksSubView === 'accumulated') renderAccumulatedTasks();
       else if (activeTasksSubView === 'rejected') renderRejectedTasks();
+      else if (activeTasksSubView === 'eksaa-summary') renderEksaaDailySummary();
+      else if (activeTasksSubView === 'eksaa-workshops') renderEksaaWorkshops();
       else if (activeTasksSubView === 'scheduled') renderScheduledPropertiesForYenal();
       else renderMyDailyTasks();
     }
@@ -3122,12 +3638,12 @@
       const propId = params.get('prop');
       if (!token || !propId) return false;
 
-      const prop = state.properties.find((p) => p.id === propId && p.viewerToken === token);
+      const propRaw = (state.properties || []).find((p) => p.id === propId && p.viewerToken === token);
       document.getElementById('mainAppShell').style.display = 'none';
       const box = document.getElementById('isolatedViewerView');
       box.style.display = 'block';
 
-      if (!prop) {
+      if (!propRaw) {
         box.innerHTML = `
           <div class="card">
             <div class="card-title">رابط المشاهد غير صالح أو منتهي</div>
@@ -3137,18 +3653,42 @@
         return true;
       }
 
+      const prop = normalizePropertyItem(propRaw);
+      const availableBudget = getPropertyAvailableBudget(prop);
+      const spentTotal = getPropertySpentTotal(prop);
+      const remainingBudget = Math.max(0, availableBudget - spentTotal);
+      const weeklySummary = prop.publishedWeeklySummary || prop.updateSummary || 'لا يوجد ملخص منشور بعد.';
+      const weeklyImages = (prop.publishedWeeklyImages && prop.publishedWeeklyImages.length) ? prop.publishedWeeklyImages : (prop.progressImages || []);
       const publicWorkshops = state.workshops.filter((w) => w.propertyId === prop.id);
+
       box.innerHTML = `
         <div class="viewer-isolated-banner">
           <div style="font-size:12px; opacity:0.85;">بلان هاوس — عرض متابعة العقار المحدد للعميل</div>
-          <h2 style="font-size:20px; margin-top:4px;">${escapeHtml(prop.title)}</h2>
+          <h2 style="font-size:20px; margin-top:4px;">${escapeHtml(prop.propertyType || prop.title)}</h2>
+        </div>
+
+        <div class="balance-top-banner">
+          <div>
+            <div style="font-size:13px; opacity:0.92;">المبلغ المتوفر (دفعات العميل)</div>
+            <div class="balance-top-amount">$${availableBudget.toLocaleString()}</div>
+          </div>
+          <div style="display:flex; gap:18px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px; opacity:0.88;">المصاريف التي تم صرفها</div>
+              <div style="font-size:20px; font-weight:800; color:#fecaca;">$${spentTotal.toLocaleString()}</div>
+            </div>
+            <div>
+              <div style="font-size:12px; opacity:0.88;">المتبقي</div>
+              <div style="font-size:20px; font-weight:800; color:#bbf7d0;">$${remainingBudget.toLocaleString()}</div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">حالة الإكساء والتقدم</div>
-              <div class="card-sub">عرض مخصص لهذا العقار فقط</div>
+              <div class="card-sub">${prop.publishedAt ? 'آخر نشر أسبوعي معتمد: ' + escapeHtml(prop.publishedAt) : 'عرض مخصص لهذا العقار فقط'}</div>
             </div>
             <span class="badge badge-ok">${escapeHtml(prop.stage)}</span>
           </div>
@@ -3164,9 +3704,18 @@
           </div>
 
           <div style="background:#f8f5ee; padding:12px; border-radius:10px; border:1px solid var(--cream-line);">
-            <strong>آخر التحديثات:</strong>
-            <p class="wrapped-desc-box" style="margin-top:4px; font-size:14px;">${escapeHtml(prop.updateSummary)}</p>
+            <strong>الملخص العام:</strong>
+            <p class="wrapped-desc-box" style="margin-top:4px; font-size:14px;">${escapeHtml(weeklySummary)}</p>
           </div>
+
+          ${weeklyImages.length ? `
+            <div style="margin-top:14px;">
+              <strong>صور التقدم:</strong>
+              <div class="gallery-grid">
+                ${weeklyImages.map((src) => `<img src="${src}" class="gallery-img" alt="صورة تقدم العقار" />`).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <div class="card">
