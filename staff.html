@@ -221,40 +221,14 @@
     .badge-red { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
     .badge-royal { background: var(--olive-bg); color: var(--olive-royal); border: 1px solid var(--gold); }
 
-    .tasks-box-yellow {
-      background: #fffbeb;
-      border: 2px solid #ecc94b;
-    }
+    .tasks-box-yellow { background: #fffbeb; border: 2px solid #ecc94b; }
+    .tasks-box-blue { background: #f0f7ff; border: 2px solid #63b3ed; }
+    .tasks-box-green { background: #f0fdf4; border: 2px solid #48bb78; }
+    .tasks-box-red { background: #fef2f2; border: 2px solid #dc2626; }
 
-    .tasks-box-blue {
-      background: #f0f7ff;
-      border: 2px solid #63b3ed;
-    }
-
-    .tasks-box-green {
-      background: #f0fdf4;
-      border: 2px solid #48bb78;
-    }
-
-    .tasks-box-red {
-      background: #fef2f2;
-      border: 2px solid #dc2626;
-    }
-
-    .task-strip-green {
-      background: #ecfdf3 !important;
-      border: 2px solid #16a34a !important;
-    }
-
-    .task-strip-yellow {
-      background: #fefce8 !important;
-      border: 2px solid #eab308 !important;
-    }
-
-    .task-strip-red {
-      background: #fef2f2 !important;
-      border: 2px solid #dc2626 !important;
-    }
+    .task-strip-green { background: #ecfdf3 !important; border: 2px solid #16a34a !important; }
+    .task-strip-yellow { background: #fefce8 !important; border: 2px solid #eab308 !important; }
+    .task-strip-red { background: #fef2f2 !important; border: 2px solid #dc2626 !important; }
 
     .sub-box {
       background: #faf7f0;
@@ -264,11 +238,7 @@
       margin-bottom: 12px;
     }
 
-    .dist-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .dist-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .dist-chip {
       background: #f7f3ea;
@@ -280,18 +250,10 @@
       font-weight: 600;
     }
 
-    .yenal-large-property-box {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--forest-dark);
-    }
-
+    .yenal-large-property-box { font-size: 16px; font-weight: 700; color: var(--forest-dark); }
     .yenal-large-property-box input,
     .yenal-large-property-box select,
-    .yenal-large-property-box textarea {
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .yenal-large-property-box textarea { font-size: 15px; font-weight: 600; }
 
     .balance-top-banner {
       background: linear-gradient(135deg, var(--forest), var(--forest-soft));
@@ -307,11 +269,7 @@
       flex-wrap: wrap;
     }
 
-    .balance-top-amount {
-      font-size: 28px;
-      font-weight: 800;
-      color: #f9df97;
-    }
+    .balance-top-amount { font-size: 28px; font-weight: 800; color: #f9df97; }
 
     .rating-hero-box {
       background: #fbf8f1;
@@ -386,6 +344,24 @@
       height: 100%;
       background: linear-gradient(90deg, var(--forest), var(--gold));
       transition: width 0.25s ease;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 2px;
+      background: #f1ece0;
+      color: var(--forest);
+      border: 1px solid var(--cream-line);
+    }
+
+    .stage-pill.done {
+      background: #e3f4ec;
+      color: var(--ok);
+      border-color: #86efac;
     }
 
     .toast {
@@ -482,12 +458,7 @@
       border: 1px solid var(--cream-line);
     }
 
-    .gallery-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .gallery-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
     .gallery-img {
       width: 110px;
@@ -497,13 +468,7 @@
       border: 1px solid var(--cream-line);
     }
 
-    .rules-list-ol {
-      padding-right: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 14px;
-    }
+    .rules-list-ol { padding-right: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
   </style>
 </head>
 <body class="pre-login-mode">
@@ -534,7 +499,6 @@
 
   <div id="mainAppShell">
     <main class="container">
-      <!-- القسم 1: التسجيل والدخول والملف الشخصي -->
       <section id="sec-profile" class="section-panel active">
         <div id="authFormsGrid" class="grid-2">
           <div class="card">
@@ -713,7 +677,6 @@
         </div>
       </section>
 
-      <!-- القسم 2: مهامي + خانتا موظف الإكساء (الملخص اليومي للإكساء + الورشات) -->
       <section id="sec-tasks" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -750,7 +713,6 @@
         </div>
       </section>
 
-      <!-- القسم 3: تقدم بلان هاوس -->
       <section id="sec-progress" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -770,7 +732,6 @@
         </div>
       </section>
 
-      <!-- القسم 4: العروض التي تم بيعها -->
       <section id="sec-sold" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -791,7 +752,6 @@
         </div>
       </section>
 
-      <!-- القسم 5: التواصل وطرح الأفكار وقوانين بلان هاوس -->
       <section id="sec-ideas" class="section-panel">
         <div class="card">
           <div class="card-header">
@@ -1098,15 +1058,7 @@
       const score = Number((earned * 10).toFixed(1));
       const maxScore = Number((totalWeight * 10).toFixed(1));
 
-      return {
-        percent,
-        score,
-        maxScore,
-        doneCount,
-        inProgressCount,
-        missedCount,
-        totalCount: list.length
-      };
+      return { percent, score, maxScore, doneCount, inProgressCount, missedCount, totalCount: list.length };
     }
 
     function computeGoalsProgress(goalsData) {
@@ -1125,14 +1077,7 @@
         ? Math.min(100, Math.round((annualOwnStats.percent * 0.6) + (monthlyPercent * 0.4)))
         : Math.min(100, Math.round(monthlyPercent * 0.6));
 
-      return {
-        weeklyPercent,
-        monthlyPercent,
-        annualPercent,
-        weeklyStats,
-        monthlyOwnStats,
-        annualOwnStats
-      };
+      return { weeklyPercent, monthlyPercent, annualPercent, weeklyStats, monthlyOwnStats, annualOwnStats };
     }
 
     function parseNumericAmount(val) {
@@ -1234,10 +1179,7 @@
                 pct: Math.max(0, Number(v.pct ?? v.value ?? 0))
               };
             }
-            return {
-              name: labelMap[k] || k,
-              pct: Math.max(0, Number(v || 0))
-            };
+            return { name: labelMap[k] || k, pct: Math.max(0, Number(v || 0)) };
           });
           return rows.length ? rows : fallbackList;
         }
@@ -1275,12 +1217,7 @@
     function getMyDealShare(deal, user) {
       const dist = computeDealCommissionDistribution(deal);
       const matched = dist.find((row) => isSameStaffPerson(row.name, user));
-      if (matched) {
-        return {
-          pct: Number(matched.pct || 0),
-          amount: Number(matched.amount || 0)
-        };
-      }
+      if (matched) return { pct: Number(matched.pct || 0), amount: Number(matched.amount || 0) };
       return { pct: 0, amount: 0 };
     }
 
@@ -1298,6 +1235,7 @@
             clientPaid: 45000,
             progress: 45,
             stage: SYRIAN_EKSAA_STAGES[1],
+            stages: SYRIAN_EKSAA_STAGES.map((name, idx) => ({ index: idx + 1, name, done: idx < 2 })),
             updateSummary: 'تم إنهاء أعمال التأسيس الأولية وبدء أعمال الطيان في الغرف الرئيسية والصالة.',
             internalNotes: 'مراجعة تكلفة المواد مع المورد قبل الدفعة الثانية.',
             expenses: [],
@@ -1341,25 +1279,30 @@
         ideas: [],
         groupMessages: [],
         privateMessages: [],
-        deletedIds: {
-          properties: [],
-          workshops: [],
-          deals: [],
-          staffUsers: []
-        },
-        goals: {
-          weekly: [],
-          monthly: [],
-          annual: []
-        }
+        deletedIds: { properties: [], workshops: [], deals: [], staffUsers: [] },
+        goals: { weekly: [], monthly: [], annual: [] }
       };
     }
 
     function normalizePropertyItem(p) {
       const item = p && typeof p === 'object' ? p : {};
       const expenses = Array.isArray(item.expenses) ? item.expenses : [];
-      const progressImages = Array.isArray(item.progressImages) ? item.progressImages : [];
+      const progressImages = (Array.isArray(item.progressImages) && item.progressImages.length)
+        ? item.progressImages
+        : (Array.isArray(item.photos) ? item.photos : []);
       const publishedWeeklyImages = Array.isArray(item.publishedWeeklyImages) ? item.publishedWeeklyImages : [];
+      const stages = Array.isArray(item.stages) && item.stages.length === 6
+        ? item.stages.map((st, idx) => ({
+            index: idx + 1,
+            name: st.name || SYRIAN_EKSAA_STAGES[idx],
+            done: Boolean(st.done)
+          }))
+        : SYRIAN_EKSAA_STAGES.map((name, idx) => ({
+            index: idx + 1,
+            name,
+            done: Math.max(0, Math.min(100, Number(item.progress || 0))) >= Math.round(((idx + 1) / 6) * 100)
+          }));
+
       return {
         ...item,
         propertyType: item.propertyType || item.title || 'عقار',
@@ -1369,10 +1312,12 @@
         clientPaid: Number(item.clientPaid ?? item.clientCost ?? 0),
         progress: Math.max(0, Math.min(100, Number(item.progress || 0))),
         stage: item.stage || SYRIAN_EKSAA_STAGES[0],
+        stages,
         updateSummary: String(item.updateSummary || ''),
         internalNotes: String(item.internalNotes || ''),
         expenses,
         progressImages,
+        photos: progressImages,
         publishedWeeklySummary: String(item.publishedWeeklySummary || ''),
         publishedWeeklyImages,
         publishedAt: String(item.publishedAt || ''),
@@ -1459,9 +1404,7 @@
       const clean = normalizeSystemState(nextState);
       state = clean;
       const seq = ++pendingWriteSeq;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
       db.ref(DB_PATH).set(clean).then(() => {
         if (seq === pendingWriteSeq && typeof onDone === 'function') onDone(true);
       }).catch(() => {
@@ -1594,6 +1537,7 @@
         .map((r) => ({
           id: r.id || ('exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
           item: String(r.item || '').trim(),
+          desc: String(r.item || '').trim(),
           cost: Math.max(0, parseNumericAmount(r.cost)),
           addedBy: currentStaff.fullName,
           date: getLocalDateStr(),
@@ -1610,12 +1554,18 @@
       prop.durationDays = durationVal;
       prop.progress = progressVal;
       prop.stage = stageVal;
+      prop.stages = SYRIAN_EKSAA_STAGES.map((name, idx) => ({
+        index: idx + 1,
+        name,
+        done: progressVal >= Math.round(((idx + 1) / 6) * 100)
+      }));
       prop.clientPaid = clientPaidVal;
       if (!prop.clientCost) prop.clientCost = clientPaidVal;
       prop.updateSummary = summaryVal;
       prop.internalNotes = secretNoteVal;
       prop.expenses = nextExpenses;
       prop.progressImages = nextImages;
+      prop.photos = nextImages;
 
       state.properties[propIndex] = prop;
 
@@ -1946,7 +1896,6 @@
           return Number(Number(val || 0).toFixed(2));
         }
       }
-
       return 0;
     }
 
@@ -1995,7 +1944,6 @@
       rejected.forEach((t) => {
         deducted += Number(t.scorePoints || getTaskPriorityPoints(t.priority));
       });
-
       return { earned, deducted, net: earned - deducted };
     }
 
@@ -2024,11 +1972,7 @@
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).then(() => {
-          showToast(msg || 'تم نسخ الموقع للصقه في خرائط جوجل');
-        }).catch(() => {
-          fallbackCopyText(val, msg);
-        });
+        navigator.clipboard.writeText(val).then(() => showToast(msg || 'تم نسخ الموقع للصقه في خرائط جوجل')).catch(() => fallbackCopyText(val, msg));
       } else {
         fallbackCopyText(val, msg);
       }
@@ -2057,13 +2001,8 @@
       );
     }
 
-    function markStaffTeamSeen() {
-      localStorage.setItem(STAFF_COMM_SEEN_KEY, String((state.groupMessages || []).length));
-    }
-
-    function markStaffIdeasSeen() {
-      localStorage.setItem(STAFF_IDEAS_SEEN_KEY, String((state.ideas || []).length));
-    }
+    function markStaffTeamSeen() { localStorage.setItem(STAFF_COMM_SEEN_KEY, String((state.groupMessages || []).length)); }
+    function markStaffIdeasSeen() { localStorage.setItem(STAFF_IDEAS_SEEN_KEY, String((state.ideas || []).length)); }
 
     function updateMessageCounterBadges() {
       const teamCount = (state.groupMessages || []).length;
@@ -2084,42 +2023,23 @@
       if (hdrBadge) hdrBadge.textContent = `${teamCount} رسالة`;
 
       if (teamTabBadge) {
-        if (unreadTeam > 0) {
-          teamTabBadge.style.display = 'inline-block';
-          teamTabBadge.textContent = String(unreadTeam);
-        } else {
-          teamTabBadge.style.display = 'none';
-          teamTabBadge.textContent = '0';
-        }
+        teamTabBadge.style.display = unreadTeam > 0 ? 'inline-block' : 'none';
+        teamTabBadge.textContent = unreadTeam > 0 ? String(unreadTeam) : '0';
       }
-
       if (ideasTabBadge) {
-        if (unreadIdeas > 0) {
-          ideasTabBadge.style.display = 'inline-block';
-          ideasTabBadge.textContent = String(unreadIdeas);
-        } else {
-          ideasTabBadge.style.display = 'none';
-          ideasTabBadge.textContent = '0';
-        }
+        ideasTabBadge.style.display = unreadIdeas > 0 ? 'inline-block' : 'none';
+        ideasTabBadge.textContent = unreadIdeas > 0 ? String(unreadIdeas) : '0';
       }
-
       if (navBadge) {
-        if (totalUnread <= 0) {
-          navBadge.style.display = 'none';
-          navBadge.textContent = '0';
-        } else {
-          navBadge.style.display = 'inline-block';
-          navBadge.textContent = String(totalUnread);
-        }
+        navBadge.style.display = totalUnread > 0 ? 'inline-block' : 'none';
+        navBadge.textContent = totalUnread > 0 ? String(totalUnread) : '0';
       }
     }
 
     function loadSavedSessionTab(userId) {
       try {
         const saved = JSON.parse(localStorage.getItem(STAFF_SESSION_KEY) || 'null');
-        if (saved && saved.userId === userId && saved.activeTab) {
-          return saved.activeTab;
-        }
+        if (saved && saved.userId === userId && saved.activeTab) return saved.activeTab;
       } catch (e) {}
       return 'sec-profile';
     }
@@ -2190,9 +2110,7 @@
         restoreStaffSessionOnLoad();
       } else {
         const updatedUser = state.staffUsers.find((u) => u.id === currentStaff.id);
-        if (updatedUser) {
-          currentStaff = updatedUser;
-        }
+        if (updatedUser) currentStaff = updatedUser;
       }
 
       applySessionGateUI();
@@ -2223,9 +2141,7 @@
           if ((del.workshops || []).length) remote.workshops = remote.workshops.filter((x) => !del.workshops.includes(x.id));
           if ((del.deals || []).length) remote.deals = remote.deals.filter((x) => !del.deals.includes(x.id));
           state = remote;
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (e) {}
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         } else {
           db.ref(DB_PATH).set(normalizeSystemState(state)).catch(() => {});
         }
@@ -2241,14 +2157,8 @@
       window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
     }
 
-    function openTermsModal() {
-      document.getElementById('termsModal').classList.add('open');
-    }
-
-    function closeTermsModal() {
-      document.getElementById('termsModal').classList.remove('open');
-    }
-
+    function openTermsModal() { document.getElementById('termsModal').classList.add('open'); }
+    function closeTermsModal() { document.getElementById('termsModal').classList.remove('open'); }
     function acceptTermsFromModal() {
       document.getElementById('regTermsCheck').checked = true;
       closeTermsModal();
@@ -2258,16 +2168,10 @@
     function compressImageDataUrl(dataUrl, maxDim, quality, cb) {
       const img = new Image();
       img.onload = function () {
-        let w = img.width;
-        let h = img.height;
+        let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
-          if (w >= h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
+          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
         }
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, w);
@@ -2276,9 +2180,7 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         cb(canvas.toDataURL('image/jpeg', quality));
       };
-      img.onerror = function () {
-        cb(dataUrl);
-      };
+      img.onerror = function () { cb(dataUrl); };
       img.src = dataUrl;
     }
 
@@ -2294,9 +2196,7 @@
         document.getElementById('idPreviewImg').src = attachedIdBase64;
         iWrap.style.display = 'flex';
       }
-      if (attachedProfileBase64 || attachedIdBase64) {
-        box.style.display = 'flex';
-      }
+      if (attachedProfileBase64 || attachedIdBase64) box.style.display = 'flex';
     }
 
     function previewProfileFile(event) {
@@ -2366,30 +2266,17 @@
       const password = document.getElementById('regPassword').value;
 
       const normalizedNewName = normalizeTripletName(fullName);
-      const duplicateName = (state.staffUsers || []).some(
-        (u) => normalizeTripletName(u.fullName) === normalizedNewName
-      );
-      if (duplicateName) {
+      if ((state.staffUsers || []).some((u) => normalizeTripletName(u.fullName) === normalizedNewName)) {
         showToast('هذا الاسم الثلاثي مسجل مسبقاً ولا يمكن تكراره أو انتحاله');
         return;
       }
 
       const submitBtn = document.getElementById('staffRegisterSubmitBtn');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'جاري إرسال الطلب...';
-      }
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'جاري إرسال الطلب...'; }
 
       const user = {
         id: 'emp-' + Date.now(),
-        fullName,
-        age,
-        gender,
-        phone,
-        role,
-        specialtyCategory,
-        details,
-        password,
+        fullName, age, gender, phone, role, specialtyCategory, details, password,
         profilePhoto: attachedProfileBase64,
         idPhoto: attachedIdBase64,
         termsAccepted: true,
@@ -2402,10 +2289,7 @@
       state.staffUsers.push(user);
 
       saveState(state, () => {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'إرسال طلب التسجيل إلى قائمة الانتظار';
-        }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إرسال طلب التسجيل إلى قائمة الانتظار'; }
         e.target.reset();
         onSpecialtySelectionChange();
         attachedProfileBase64 = '';
@@ -2429,11 +2313,7 @@
         (u) => (normalizePhoneExact(u.phone) === normalizePhoneExact(identifier) || normalizeTripletName(u.fullName) === normalizeTripletName(identifier)) && u.password === password
       );
 
-      if (!found) {
-        showToast('بيانات الدخول أو كلمة سر الموظف غير صحيحة');
-        return;
-      }
-
+      if (!found) { showToast('بيانات الدخول أو كلمة سر الموظف غير صحيحة'); return; }
       if (found.status !== 'معتمد') {
         document.getElementById('pendingNoticeBox').style.display = 'block';
         showToast('حسابك لا يزال في قائمة الانتظار ولم تتم الموافقة عليه من مدير بلان هاوس بعد');
@@ -2456,9 +2336,7 @@
 
     function isWarning24hActive(ev) {
       if (!ev || !ev.warning24h) return false;
-      if (ev.warning24h.expiresAt) {
-        return Date.now() < new Date(ev.warning24h.expiresAt).getTime();
-      }
+      if (ev.warning24h.expiresAt) return Date.now() < new Date(ev.warning24h.expiresAt).getTime();
       return true;
     }
 
@@ -2519,10 +2397,7 @@
       const avatarEl = document.getElementById('myProfileAvatar');
       const balBannerEl = document.getElementById('staffMyBalanceAmount');
 
-      if (!currentStaff || currentStaff.status !== 'معتمد') {
-        card.style.display = 'none';
-        return;
-      }
+      if (!currentStaff || currentStaff.status !== 'معتمد') { card.style.display = 'none'; return; }
 
       const evRaw = getEvalForStaff(currentStaff);
       const ev = {
@@ -2545,21 +2420,14 @@
       const isGold = !isRed && ev.weekPointActive && new Date().getDay() !== 6;
 
       card.classList.remove('staff-gold-card', 'staff-red-card');
-      if (isRed) {
-        card.classList.add('staff-red-card');
-      } else if (isGold) {
-        card.classList.add('staff-gold-card');
-      }
+      if (isRed) card.classList.add('staff-red-card');
+      else if (isGold) card.classList.add('staff-gold-card');
 
       card.style.display = 'block';
       badgeEl.textContent = currentStaff.role;
 
-      if (currentStaff.profilePhoto) {
-        avatarEl.src = currentStaff.profilePhoto;
-        avatarEl.style.display = 'block';
-      } else {
-        avatarEl.style.display = 'none';
-      }
+      if (currentStaff.profilePhoto) { avatarEl.src = currentStaff.profilePhoto; avatarEl.style.display = 'block'; }
+      else { avatarEl.style.display = 'none'; }
 
       const recentLogs = (ev.logs || []).map((l) => {
         const safeVideo = sanitizeExternalUrl(l.videoUrl);
@@ -2616,20 +2484,15 @@
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
 
-      if (tabId === 'sec-tasks') {
-        refreshTasksSectionVisibility();
-      } else if (tabId === 'sec-progress') {
-        renderSummaries();
-      } else if (tabId === 'sec-sold') {
-        renderSoldDealsForStaff();
-      } else if (tabId === 'sec-ideas') {
+      if (tabId === 'sec-tasks') refreshTasksSectionVisibility();
+      else if (tabId === 'sec-progress') renderSummaries();
+      else if (tabId === 'sec-sold') renderSoldDealsForStaff();
+      else if (tabId === 'sec-ideas') {
         switchStaffCommTab(activeStaffCommTab);
         renderGroupChatMessages();
         renderStaffIdeas();
         renderStaffCompanyRules();
-      } else if (tabId === 'sec-profile') {
-        renderProfileCard();
-      }
+      } else if (tabId === 'sec-profile') renderProfileCard();
       updateMessageCounterBadges();
     }
 
@@ -2648,20 +2511,12 @@
 
     function switchStaffCommTab(subTab) {
       activeStaffCommTab = ['team', 'ideas', 'rules'].includes(subTab) ? subTab : 'team';
-      const teamBtn = document.getElementById('btnStaffCommTeam');
-      const ideasBtn = document.getElementById('btnStaffCommIdeas');
-      const rulesBtn = document.getElementById('btnStaffCommRules');
-      const teamBox = document.getElementById('staffCommTeamBox');
-      const ideasBox = document.getElementById('staffCommIdeasBox');
-      const rulesBox = document.getElementById('staffCommRulesBox');
-
-      if (teamBtn) teamBtn.className = activeStaffCommTab === 'team' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (ideasBtn) ideasBtn.className = activeStaffCommTab === 'ideas' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-      if (rulesBtn) rulesBtn.className = activeStaffCommTab === 'rules' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-
-      if (teamBox) teamBox.style.display = activeStaffCommTab === 'team' ? 'block' : 'none';
-      if (ideasBox) ideasBox.style.display = activeStaffCommTab === 'ideas' ? 'block' : 'none';
-      if (rulesBox) rulesBox.style.display = activeStaffCommTab === 'rules' ? 'block' : 'none';
+      document.getElementById('btnStaffCommTeam').className = activeStaffCommTab === 'team' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnStaffCommIdeas').className = activeStaffCommTab === 'ideas' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnStaffCommRules').className = activeStaffCommTab === 'rules' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('staffCommTeamBox').style.display = activeStaffCommTab === 'team' ? 'block' : 'none';
+      document.getElementById('staffCommIdeasBox').style.display = activeStaffCommTab === 'ideas' ? 'block' : 'none';
+      document.getElementById('staffCommRulesBox').style.display = activeStaffCommTab === 'rules' ? 'block' : 'none';
 
       if (isStaffCommTabOpen()) {
         if (activeStaffCommTab === 'ideas') markStaffIdeasSeen();
@@ -2708,15 +2563,7 @@
       container.innerHTML = `
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>القسم</th>
-                <th>رقم العرض</th>
-                <th>السعر الإجمالي ($)</th>
-                <th>نسبتك وكم طلع لك</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
+            <thead><tr><th>القسم</th><th>رقم العرض</th><th>السعر الإجمالي ($)</th><th>نسبتك وكم طلع لك</th><th>الحالة</th></tr></thead>
             <tbody>
               ${soldDeals.map((d) => {
                 const cat = ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale';
@@ -2728,9 +2575,7 @@
                     <td><span class="badge ${catBadge}">${catLabel}</span></td>
                     <td><strong>${escapeHtml(d.code || '—')}</strong></td>
                     <td>$${Number(parseNumericAmount(d.price)).toLocaleString()}</td>
-                    <td>
-                      <span class="dist-chip">نسبتك: ${myShare.pct}% — طلع لك: $${Number(myShare.amount).toLocaleString()}</span>
-                    </td>
+                    <td><span class="dist-chip">نسبتك: ${myShare.pct}% — طلع لك: $${Number(myShare.amount).toLocaleString()}</span></td>
                     <td><span class="badge badge-green">${escapeHtml(d.status || 'تم البيع')}</span></td>
                   </tr>
                 `;
@@ -2754,18 +2599,8 @@
         };
         const taskScoreObj = getStaffTaskScoreTotal(u.id);
         const userReports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
-        const completedCount = userReports.reduce((acc, rep) => {
-          const items = Array.isArray(rep.items) ? rep.items : [];
-          return acc + items.filter((it) => String(it.value || '').includes('تم')).length;
-        }, 0);
-        const cumulativeScore =
-          (Number(ev.totalWeekPoints || 0) * 100) +
-          (Number(ev.totalGoldStars || 0) * 20) +
-          (Number(ev.baseStars ?? 5) * 10) +
-          (completedCount * 5) +
-          Number(taskScoreObj.net || 0) -
-          (Number(ev.deductionTotal || 0) * 0.2);
-
+        const completedCount = userReports.reduce((acc, rep) => acc + (Array.isArray(rep.items) ? rep.items.filter((it) => String(it.value || '').includes('تم')).length : 0), 0);
+        const cumulativeScore = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + (completedCount * 5) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
         return { user: u, ev, completedCount, taskScoreObj, cumulativeScore };
       }).sort((a, b) => b.cumulativeScore - a.cumulativeScore);
 
@@ -2787,11 +2622,7 @@
                   <span class="card-sub">(${escapeHtml(item.user.role)})</span>
                 </div>
                 <div style="font-size:13px; font-weight:700; color:var(--forest);">
-                  سكور المهام: ${item.taskScoreObj.net} |
-                  نقاط الأسبوع: ${item.ev.totalWeekPoints || 0} |
-                  النجوم الذهبية: ${item.ev.totalGoldStars || 0} |
-                  التقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐ |
-                  الأداء التراكمي: ${item.cumulativeScore.toFixed(1)}
+                  سكور المهام: ${item.taskScoreObj.net} | نقاط الأسبوع: ${item.ev.totalWeekPoints || 0} | النجوم الذهبية: ${item.ev.totalGoldStars || 0} | التقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐ | الأداء التراكمي: ${item.cumulativeScore.toFixed(1)}
                 </div>
               </div>
             </div>
@@ -2812,11 +2643,7 @@
       Object.entries(mapButtons).forEach(([key, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        if (key === 'top') {
-          btn.className = key === activePeriodView ? 'btn btn-primary btn-sm' : 'btn btn-gold btn-sm';
-        } else {
-          btn.className = key === activePeriodView ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-        }
+        btn.className = key === activePeriodView ? 'btn btn-primary btn-sm' : (key === 'top' ? 'btn btn-gold btn-sm' : 'btn btn-outline btn-sm');
       });
       renderSummaries();
     }
@@ -2937,12 +2764,7 @@
                   <option value="ما تمت" ${t.value === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
                 </select>
               </div>
-              ${t.requireLink ? `
-                <div class="field">
-                  <label>الرابط</label>
-                  <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." />
-                </div>
-              ` : ''}
+              ${t.requireLink ? `<div class="field"><label>الرابط</label><input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." /></div>` : ''}
             </div>
             ${t.requireImage ? `
               <div class="field">
@@ -2994,12 +2816,7 @@
                   <option value="ما تمت" ${t.value === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
                 </select>
               </div>
-              ${t.requireLink ? `
-                <div class="field">
-                  <label>الرابط</label>
-                  <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." />
-                </div>
-              ` : ''}
+              ${t.requireLink ? `<div class="field"><label>الرابط</label><input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(t.link || '')}" placeholder="https://..." /></div>` : ''}
             </div>
             ${t.requireImage ? `
               <div class="field">
@@ -3030,9 +2847,7 @@
       if (statusEl) task.value = statusEl.value;
       if (linkEl) task.link = sanitizeExternalUrl(linkEl.value);
       if (noteEl) task.staffNote = noteEl.value.trim();
-      if (customTaskImagesDraft[draftKey]) {
-        task.image = customTaskImagesDraft[draftKey];
-      }
+      if (customTaskImagesDraft[draftKey]) task.image = customTaskImagesDraft[draftKey];
       task.resubmitted = true;
       task.resubmittedAt = new Date().toISOString();
 
@@ -3061,10 +2876,7 @@
 
     function yenalSendSelectedOrAllPhotos(mode) {
       const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
-      if (!incomingFromSaad.length) {
-        showToast('لا توجد عقارات مجدولة للإرسال');
-        return;
-      }
+      if (!incomingFromSaad.length) { showToast('لا توجد عقارات مجدولة للإرسال'); return; }
       const targets = mode === 'all'
         ? incomingFromSaad
         : incomingFromSaad.filter((item, idx) => {
@@ -3072,10 +2884,7 @@
             return (cb && cb.checked) || yenalSelectedPhotoIds.includes(item.id);
           });
 
-      if (!targets.length) {
-        showToast('اختر عقاراً واحداً على الأقل أو اضغط على إرسال الكل');
-        return;
-      }
+      if (!targets.length) { showToast('اختر عقاراً واحداً على الأقل أو اضغط على إرسال الكل'); return; }
 
       const sentIds = new Set();
       targets.forEach((item) => {
@@ -3143,8 +2952,8 @@
             </div>
             <div class="grid-3" style="margin-bottom:8px;">
               <input type="text" value="${escapeAttr(item.ownerName || '')}" placeholder="اسم العارض" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerName', this.value)" />
-              <input type="tel" id="yenalOwnerPhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.ownerPhone))}" placeholder="رقم المالك الأساسي (مثال: 0940482628)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
-              <input type="tel" id="yenalGuidePhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.guidePhone))}" placeholder="رقم الدليل / الشخص الذي يدلنا على العقار (مثال: 0940482628)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
+              <input type="tel" id="yenalOwnerPhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.ownerPhone))}" placeholder="رقم المالك الأساسي" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
+              <input type="tel" id="yenalGuidePhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.guidePhone))}" placeholder="رقم الدليل" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
             </div>
             <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
               <input type="text" value="${escapeAttr(item.locationOrLink || '')}" placeholder="رابط اللوكيشن أو العنوان" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'locationOrLink', this.value)" />
@@ -3159,7 +2968,7 @@
                 <option value="الإثنين" ${String(item.shootDay || '').includes('الإثنين') || String(item.shootDay || '').includes('الاثنين') ? 'selected' : ''}>يوم التصوير: الإثنين</option>
                 <option value="الأربعاء" ${String(item.shootDay || '').includes('الأربعاء') || String(item.shootDay || '').includes('الاربعاء') ? 'selected' : ''}>يوم التصوير: الأربعاء</option>
               </select>
-              <input type="text" id="yenalSchedTime_${escapeAttr(item.id)}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="اكتب الساعة والوقت المحدد (مثال: 11:30 ص)" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'scheduledTime', this.value)" />
+              <input type="text" id="yenalSchedTime_${escapeAttr(item.id)}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="اكتب الساعة والوقت المحدد" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'scheduledTime', this.value)" />
             </div>
           </div>
         `).join('')}
@@ -3193,27 +3002,20 @@
       const item = (state.photoSchedule || []).find((p) => p.id === id);
       if (!item) return;
       item[field] = (field === 'ownerPhone' || field === 'guidePhone') ? normalizePhoneExact(value) : value;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeSystemState(state)));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeSystemState(state))); } catch (e) {}
     }
 
     function renderMyDailyTasks() {
       const container = document.getElementById('myDailyTasksContainer');
       if (!container) return;
 
-      if (!currentStaff || currentStaff.status !== 'معتمد') {
-        container.innerHTML = '';
-        return;
-      }
+      if (!currentStaff || currentStaff.status !== 'معتمد') { container.innerHTML = ''; return; }
 
       const todayStr = getLocalDateStr();
       const dayOfWeek = new Date().getDay();
       const role = currentStaff.role;
       const schedBtn = document.getElementById('btnViewScheduledProps');
-      if (schedBtn) {
-        schedBtn.style.display = isPhotoScheduleRole(role) || isContentDataRole(role) ? 'inline-flex' : 'none';
-      }
+      if (schedBtn) schedBtn.style.display = isPhotoScheduleRole(role) || isContentDataRole(role) ? 'inline-flex' : 'none';
 
       const existingReport = getTodayStaffReport(currentStaff);
       const ev = getEvalForStaff(currentStaff);
@@ -3273,9 +3075,7 @@
         const tasksHtml = customTasks.map((t, idx) => {
           const pts = getTaskPriorityPoints(t.priority);
           const draftKey = `daily_${t.id}`;
-          const prevItem = existingReport && Array.isArray(existingReport.items)
-            ? existingReport.items.find((it) => it.taskId === t.id)
-            : null;
+          const prevItem = existingReport && Array.isArray(existingReport.items) ? existingReport.items.find((it) => it.taskId === t.id) : null;
           const prevVal = prevItem ? prevItem.value : 'ما تمت';
           const prevLink = prevItem ? (prevItem.link || '') : '';
           const prevNote = prevItem ? (prevItem.staffNote || '') : '';
@@ -3299,12 +3099,7 @@
                     </select>
                   </div>
                 ` : ''}
-                ${t.requireLink ? `
-                  <div class="field">
-                    <label>إضافة رابط</label>
-                    <input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(prevLink)}" placeholder="https://..." />
-                  </div>
-                ` : ''}
+                ${t.requireLink ? `<div class="field"><label>إضافة رابط</label><input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(prevLink)}" placeholder="https://..." /></div>` : ''}
               </div>
               ${t.requireImage ? `
                 <div class="field">
@@ -3339,10 +3134,7 @@
     function submitCustomDailyReport() {
       if (!currentStaff) return;
       const customTasks = getStaffCustomTasks(currentStaff.id);
-      if (!customTasks.length) {
-        showToast('لا توجد مهام مضافة لإرسالها حالياً');
-        return;
-      }
+      if (!customTasks.length) { showToast('لا توجد مهام مضافة لإرسالها حالياً'); return; }
 
       const today = getLocalDateStr();
       const noteEl = document.getElementById('dailyNoteInput');
@@ -3353,10 +3145,6 @@
         const statusEl = document.getElementById(`status_${draftKey}`);
         const linkEl = document.getElementById(`link_${draftKey}`);
         const noteItemEl = document.getElementById(`note_${draftKey}`);
-        const value = statusEl ? statusEl.value : 'تمت';
-        const link = linkEl ? sanitizeExternalUrl(linkEl.value) : '';
-        const staffNote = noteItemEl ? noteItemEl.value.trim() : '';
-        const image = customTaskImagesDraft[draftKey] || '';
         return {
           taskId: t.id,
           label: t.title,
@@ -3365,10 +3153,10 @@
           requireLink: Boolean(t.requireLink),
           requireImage: Boolean(t.requireImage),
           requireNote: t.requireNote !== false,
-          value,
-          link,
-          image,
-          staffNote
+          value: statusEl ? statusEl.value : 'تمت',
+          link: linkEl ? sanitizeExternalUrl(linkEl.value) : '',
+          image: customTaskImagesDraft[draftKey] || '',
+          staffNote: noteItemEl ? noteItemEl.value.trim() : ''
         };
       });
 
@@ -3388,11 +3176,8 @@
         submittedAt: new Date().toISOString()
       };
 
-      if (existingIdx !== -1) {
-        state.dailyReports[existingIdx] = reportObj;
-      } else {
-        state.dailyReports.unshift(reportObj);
-      }
+      if (existingIdx !== -1) state.dailyReports[existingIdx] = reportObj;
+      else state.dailyReports.unshift(reportObj);
 
       saveState(state);
       renderMyDailyTasks();
@@ -3449,12 +3234,7 @@
         return;
       }
 
-      msgs.sort((a, b) => {
-        const aPin = a.pinned ? 1 : 0;
-        const bPin = b.pinned ? 1 : 0;
-        if (aPin !== bPin) return bPin - aPin;
-        return 0;
-      });
+      msgs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
       feed.innerHTML = msgs.map((m) => {
         const royal = isAdminMessage(m);
@@ -3483,17 +3263,15 @@
       if (!currentStaff || currentStaff.status !== 'معتمد') return;
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
-      const ideaId = 'idea-' + Date.now();
-      const todayStr = getLocalDateStr();
 
       state.ideas = state.ideas || [];
       state.ideas.unshift({
-        id: ideaId,
+        id: 'idea-' + Date.now(),
         staffId: currentStaff.id,
         author: `${currentStaff.fullName} (${currentStaff.role})`,
         title,
         desc,
-        date: todayStr,
+        date: getLocalDateStr(),
         starAwarded: false,
         weekPointAwarded: false
       });
@@ -3510,10 +3288,7 @@
       const box = document.getElementById('staffIdeasList');
       if (!box) return;
       const list = state.ideas || [];
-      if (!list.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد أفكار مضافة بعد.</div>';
-        return;
-      }
+      if (!list.length) { box.innerHTML = '<div class="card-sub">لا توجد أفكار مضافة بعد.</div>'; return; }
       box.innerHTML = list.map((item) => {
         const badges = [];
         if (item.starAwarded) badges.push('<span class="badge badge-gold">حاصلة على نجمة ذهبية 🌟</span>');
@@ -3521,10 +3296,7 @@
         return `
           <div class="sub-box" style="margin-bottom:0;">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div>
-                <strong>${escapeHtml(item.title)}</strong>
-                ${badges.join(' ')}
-              </div>
+              <div><strong>${escapeHtml(item.title)}</strong> ${badges.join(' ')}</div>
               <span class="card-sub">${escapeHtml(item.author)} — ${escapeHtml(item.date)}</span>
             </div>
             <p class="wrapped-desc-box" style="margin-top:6px;">${escapeHtml(item.desc)}</p>
@@ -3543,10 +3315,7 @@
       const container = document.getElementById('staffSummariesList');
       if (!container) return;
 
-      if (activePeriodView === 'top') {
-        container.innerHTML = renderTopPerformersList();
-        return;
-      }
+      if (activePeriodView === 'top') { container.innerHTML = renderTopPerformersList(); return; }
 
       const goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(goals);
@@ -3557,9 +3326,7 @@
           ? items.map((g, idx) => `
               <div class="sub-box ${getTaskStripClass(g.status)}" style="margin-bottom:8px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div>
-                    <strong>#${idx + 1} — ${escapeHtml(g.title || 'مهمة بدون عنوان')}</strong>
-                  </div>
+                  <div><strong>#${idx + 1} — ${escapeHtml(g.title || 'مهمة بدون عنوان')}</strong></div>
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <span class="badge ${g.priority === 'مهمة جداً' ? 'badge-red' : (g.priority === 'مهمة' ? 'badge-gold' : 'badge-blue')}">${escapeHtml(g.priority)}</span>
                     <span class="badge ${g.status === 'تمت' ? 'badge-green' : (g.status === 'ما تمت' ? 'badge-red' : 'badge-yellow')}">${escapeHtml(g.status)} (${Number(g.completionPct || 0)}%)</span>
@@ -3579,52 +3346,30 @@
               </div>
               <button type="button" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('overview')">خروج إلى المخططات</button>
             </div>
-            <div class="progress-bar" style="margin-bottom:12px;">
-              <div class="progress-fill" style="width:${effectivePercent}%"></div>
-            </div>
+            <div class="progress-bar" style="margin-bottom:12px;"><div class="progress-fill" style="width:${effectivePercent}%"></div></div>
             ${rowsHtml}
           </div>
         `;
       };
 
-      if (activePeriodView === 'weekly') {
-        container.innerHTML = renderPeriodTasksFullList('المهام الأسبوعية الكاملة', goals.weekly, calc.weeklyStats, calc.weeklyPercent);
-        return;
-      }
-
-      if (activePeriodView === 'monthly') {
-        container.innerHTML = renderPeriodTasksFullList('المهام الشهرية الكاملة', goals.monthly, calc.monthlyOwnStats, calc.monthlyPercent);
-        return;
-      }
-
-      if (activePeriodView === 'annual') {
-        container.innerHTML = renderPeriodTasksFullList('المهام السنوية الكاملة', goals.annual, calc.annualOwnStats, calc.annualPercent);
-        return;
-      }
+      if (activePeriodView === 'weekly') { container.innerHTML = renderPeriodTasksFullList('المهام الأسبوعية الكاملة', goals.weekly, calc.weeklyStats, calc.weeklyPercent); return; }
+      if (activePeriodView === 'monthly') { container.innerHTML = renderPeriodTasksFullList('المهام الشهرية الكاملة', goals.monthly, calc.monthlyOwnStats, calc.monthlyPercent); return; }
+      if (activePeriodView === 'annual') { container.innerHTML = renderPeriodTasksFullList('المهام السنوية الكاملة', goals.annual, calc.annualOwnStats, calc.annualPercent); return; }
 
       container.innerHTML = `
         <div class="grid-3">
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('weekly')">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>المهام الأسبوعية</strong>
-              <span class="badge badge-ok">${calc.weeklyPercent}%</span>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام الأسبوعية</strong><span class="badge badge-ok">${calc.weeklyPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.weeklyPercent}%"></div></div>
             <div class="card-sub" style="margin-top:6px;">السكور: ${calc.weeklyStats.score} / ${calc.weeklyStats.maxScore} — اضغط للدخول</div>
           </div>
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('monthly')">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>المهام الشهرية</strong>
-              <span class="badge badge-gold">${calc.monthlyPercent}%</span>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام الشهرية</strong><span class="badge badge-gold">${calc.monthlyPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.monthlyPercent}%"></div></div>
             <div class="card-sub" style="margin-top:6px;">السكور: ${calc.monthlyOwnStats.score} / ${calc.monthlyOwnStats.maxScore} — اضغط للدخول</div>
           </div>
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('annual')">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>المهام السنوية</strong>
-              <span class="badge badge-blue">${calc.annualPercent}%</span>
-            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام السنوية</strong><span class="badge badge-blue">${calc.annualPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
             <div class="card-sub" style="margin-top:6px;">السكور: ${calc.annualOwnStats.score} / ${calc.annualOwnStats.maxScore} — اضغط للدخول</div>
           </div>
@@ -3654,17 +3399,28 @@
       }
 
       const prop = normalizePropertyItem(propRaw);
-      const availableBudget = getPropertyAvailableBudget(prop);
-      const spentTotal = getPropertySpentTotal(prop);
+      const pub = prop.publishedReport;
+      const availableBudget = pub ? Math.max(0, parseNumericAmount(pub.availableAmount ?? getPropertyAvailableBudget(prop))) : getPropertyAvailableBudget(prop);
+      const spentTotal = pub ? Math.max(0, parseNumericAmount(pub.spentTotal ?? getPropertySpentTotal(prop))) : getPropertySpentTotal(prop);
       const remainingBudget = Math.max(0, availableBudget - spentTotal);
-      const weeklySummary = prop.publishedWeeklySummary || prop.updateSummary || 'لا يوجد ملخص منشور بعد.';
-      const weeklyImages = (prop.publishedWeeklyImages && prop.publishedWeeklyImages.length) ? prop.publishedWeeklyImages : (prop.progressImages || []);
+
+      const propTitle = pub ? (pub.title || prop.propertyType || prop.title) : (prop.propertyType || prop.title);
+      const areaVal = pub ? Number(pub.area ?? prop.area ?? 0) : prop.area;
+      const durationVal = pub ? Number(pub.durationDays ?? prop.durationDays ?? 0) : prop.durationDays;
+      const progressVal = pub ? Number(pub.progress ?? prop.progress ?? 0) : prop.progress;
+      const stageVal = pub ? (pub.stage || prop.stage) : prop.stage;
+      const stagesArr = (pub && Array.isArray(pub.stages) && pub.stages.length === 6) ? pub.stages : (prop.stages || []);
+      const weeklySummary = (pub && pub.summary) ? pub.summary : (prop.publishedWeeklySummary || prop.updateSummary || 'لا يوجد ملخص منشور بعد.');
+      const weeklyImages = (pub && Array.isArray(pub.photos) && pub.photos.length)
+        ? pub.photos
+        : ((prop.publishedWeeklyImages && prop.publishedWeeklyImages.length) ? prop.publishedWeeklyImages : (prop.progressImages || []));
+      const publishedAtLabel = (pub && pub.publishedAt) ? pub.publishedAt : prop.publishedAt;
       const publicWorkshops = state.workshops.filter((w) => w.propertyId === prop.id);
 
       box.innerHTML = `
         <div class="viewer-isolated-banner">
           <div style="font-size:12px; opacity:0.85;">بلان هاوس — عرض متابعة العقار المحدد للعميل</div>
-          <h2 style="font-size:20px; margin-top:4px;">${escapeHtml(prop.propertyType || prop.title)}</h2>
+          <h2 style="font-size:20px; margin-top:4px;">${escapeHtml(propTitle)}</h2>
         </div>
 
         <div class="balance-top-banner">
@@ -3688,19 +3444,23 @@
           <div class="card-header">
             <div>
               <div class="card-title">حالة الإكساء والتقدم</div>
-              <div class="card-sub">${prop.publishedAt ? 'آخر نشر أسبوعي معتمد: ' + escapeHtml(prop.publishedAt) : 'عرض مخصص لهذا العقار فقط'}</div>
+              <div class="card-sub">${publishedAtLabel ? 'آخر نشر أسبوعي معتمد: ' + escapeHtml(publishedAtLabel) : 'عرض مخصص لهذا العقار فقط'}</div>
             </div>
-            <span class="badge badge-ok">${escapeHtml(prop.stage)}</span>
+            <span class="badge badge-ok">${escapeHtml(stageVal)}</span>
           </div>
 
           <div class="grid-3" style="margin-bottom:14px;">
-            <div><strong>المساحة:</strong> ${prop.area} م²</div>
-            <div><strong>المدة المجدولة:</strong> ${prop.durationDays} يوم</div>
-            <div><strong>نسبة الإنجاز:</strong> ${prop.progress}%</div>
+            <div><strong>المساحة:</strong> ${areaVal} م²</div>
+            <div><strong>المدة المجدولة:</strong> ${durationVal} يوم</div>
+            <div><strong>نسبة الإنجاز:</strong> ${progressVal}%</div>
           </div>
 
           <div class="progress-bar" style="margin-bottom:14px;">
-            <div class="progress-fill" style="width:${prop.progress}%"></div>
+            <div class="progress-fill" style="width:${progressVal}%"></div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            ${stagesArr.map((st) => `<span class="stage-pill ${st.done ? 'done' : ''}">${st.done ? '✓ ' : ''}${escapeHtml(st.name)}</span>`).join('')}
           </div>
 
           <div style="background:#f8f5ee; padding:12px; border-radius:10px; border:1px solid var(--cream-line);">
