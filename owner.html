@@ -609,24 +609,70 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">الورشات المجدولة</div>
-              <div class="card-sub">تظهر فوراً عند إضافتها من موظف الإكساء في <code>staff.html</code> مع إمكانية الحذف النهائي</div>
-            </div>
-          </div>
-          <div id="ownerEksaaWorkshopsGrid"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">المشاريع قيد التنفيذ (الإكساء)</div>
-              <div class="card-sub">الترتيب: اسم/نوع العقار ← المساحة ← مدة التسليم ← نسبة الإنجاز ← المراحل الـ 6 ← دفعات العميل/المصاريف ← الملخص العام ← ملاحظة داخلية سرية للمالك</div>
+              <div class="card-title">قسم الإكساء — إدارة الورشات والمشاريع والمصاريف</div>
+              <div class="card-sub">اختر الخانة المطلوبة: الورشات المجدولة — المشاريع قيد التنفيذ — المصاريف الخاصة بكل عقار</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openOwnerTabFromMenu('tab-system')">+ إضافة / تعديل مشروع في البيانات</button>
+              <button type="button" id="btnEksaaSubWorkshops" class="btn btn-primary btn-sm" onclick="switchEksaaSubSection('workshops')">الورشات المجدولة</button>
+              <button type="button" id="btnEksaaSubProjects" class="btn btn-outline btn-sm" onclick="switchEksaaSubSection('projects')">المشاريع قيد التنفيذ</button>
+              <button type="button" id="btnEksaaSubExpenses" class="btn btn-outline btn-sm" onclick="switchEksaaSubSection('expenses')">المصاريف الخاصة بكل عقار</button>
+              <button type="button" id="btnEksaaSubAll" class="btn btn-gold btn-sm" onclick="switchEksaaSubSection('all')">عرض الكل</button>
             </div>
           </div>
-          <div id="ownerEksaaProjectsContainer"></div>
+
+          <div id="eksaaSecWorkshops">
+            <div class="card-header" style="margin-top:4px;">
+              <div>
+                <div class="card-title">الورشات المجدولة</div>
+                <div class="card-sub">تظهر فوراً عند إضافتها من موظف الإكساء في <code>staff.html</code> مع إمكانية الحذف النهائي</div>
+              </div>
+            </div>
+            <div id="ownerEksaaWorkshopsGrid"></div>
+          </div>
+
+          <div id="eksaaSecProjects">
+            <div class="card-header" style="margin-top:14px;">
+              <div>
+                <div class="card-title">المشاريع قيد التنفيذ</div>
+                <div class="card-sub">الترتيب: اسم/نوع العقار ← المساحة ← مدة التسليم ← نسبة الإنجاز ← المراحل الـ 6 ← الملخص العام ← ملاحظة داخلية سرية للمالك + نسخ رابط العميل الفوري</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="toggleQuickEksaaProjectForm()">+ إضافة عقار إكساء سريع</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openOwnerTabFromMenu('tab-system')">تعديل متقدم في البيانات</button>
+              </div>
+            </div>
+
+            <form id="quickEksaaProjectForm" class="sub-box" style="display:none; background:#fffdf4; border-color:var(--gold);" onsubmit="ownerQuickAddEksaaProject(event)">
+              <div style="font-weight:700; color:var(--forest); margin-bottom:8px;">إضافة عقار جديد للإكساء مع توليد رابط العميل مباشرة</div>
+              <div class="grid-3">
+                <div class="field"><label>اسم / نوع العقار *</label><input id="qPropTitle" type="text" required placeholder="مثال: شقة 4 — المزة" /></div>
+                <div class="field"><label>المساحة (م²) *</label><input id="qPropArea" type="number" min="10" required placeholder="140" /></div>
+                <div class="field"><label>مدة التسليم (أيام) *</label><input id="qPropDuration" type="number" min="1" max="1000" required placeholder="90" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>دفعات العميل / المبلغ المتوفر ($) *</label><input id="qPropCost" type="number" min="0" required placeholder="30000" /></div>
+                <div class="field"><label>نسبة الإنجاز (%) *</label><input id="qPropProgress" type="number" min="0" max="100" required value="0" /></div>
+                <div class="field"><label>المرحلة *</label><input id="qPropStage" type="text" required value="1. الهدم والتأسيس" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>الملخص العام *</label><textarea id="qPropSummary" required placeholder="ملخص أولي للعقار..."></textarea></div>
+                <div class="field"><label>ملاحظة داخلية سرية للمالك</label><textarea id="qPropInternal" placeholder="لا تظهر للعميل أبداً..."></textarea></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">حفظ العقار وتجهيز رابط العميل</button>
+            </form>
+
+            <div id="ownerEksaaProjectsContainer"></div>
+          </div>
+
+          <div id="eksaaSecExpenses">
+            <div class="card-header" style="margin-top:14px;">
+              <div>
+                <div class="card-title">المصاريف الخاصة بكل عقار</div>
+                <div class="card-sub">تفاصيل سرية للمالك فقط: المبلغ المتوفر، إجمالي المصاريف (مواد + ورشات مرتبطة)، المتبقي، وجدول البنود التي أدخلها الموظف أو مجد</div>
+              </div>
+            </div>
+            <div id="ownerEksaaExpensesByPropertyContainer"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -941,8 +987,8 @@
         <div class="card" id="sec-edit-staff-tasks">
           <div class="card-header">
             <div>
-              <div class="card-title">قسم تعديل المهام (إضافة / تعديل / حذف مهام لكل موظف)</div>
-              <div class="card-sub">اختر أي موظف مسجل ومعتمد في بلان هاوس لإضافة مهامه وتحديد أهميتها (مهمة جداً / مهمة / عادية) وخيارات الإرفاق</div>
+              <div class="card-title">قسم تعديل المهام (إضافة / تعديل / حذف مهام + تغيير تخصص الموظف)</div>
+              <div class="card-sub">اختر أي موظف مسجل ومعتمد في بلان هاوس لإضافة مهامه أو تغيير تخصصه (تُحذف مهامه القديمة تلقائياً وتنزل مهام القسم الجديد)</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="switchTasksCenterMode('edit')">قسم تعديل المهام</button>
@@ -959,6 +1005,22 @@
               <div class="field" style="margin-bottom:0;">
                 <label>ملخص نقاط الموظف المختار</label>
                 <div id="taskEditorStaffStats" class="wrapped-desc-box">—</div>
+              </div>
+            </div>
+
+            <div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:14px;">
+              <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">تغيير مهمة / تخصص الموظف (تصفير المهام القديمة تلقائياً وإنزال مهام القسم الجديد)</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="staffRoleChangeSelect" style="flex:1; min-width:240px;">
+                  <option value="مسؤول التواصل الاجتماعي ومتابعة العملاء">مسؤول التواصل الاجتماعي ومتابعة العملاء</option>
+                  <option value="منتج ومحرّك فيديو عقاري">منتج ومحرّك فيديو عقاري</option>
+                  <option value="مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس">مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس</option>
+                  <option value="كاتب محتوى وإعلانات عقارية">كاتب محتوى وإعلانات عقارية</option>
+                  <option value="وجه إعلامي لبلان هاوس">وجه إعلامي لبلان هاوس</option>
+                  <option value="مشرف إكساء وتنفيذ مواقع">مشرف إكساء وتنفيذ مواقع</option>
+                  <option value="حاسب كميات ومشتريات إكساء">حاسب كميات ومشتريات إكساء</option>
+                </select>
+                <button type="button" class="btn btn-gold btn-sm" onclick="ownerChangeStaffRoleAndResetTasks()">تغيير التخصص وتحديث المهام</button>
               </div>
             </div>
 
@@ -1146,16 +1208,40 @@
       'منتج ومحرّك فيديو عقاري',
       'مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس',
       'كاتب محتوى وإعلانات عقارية',
-      'وجه إعلامي لبلان هاوس'
+      'وجه إعلامي لبلان هاوس',
+      'مشرف إكساء وتنفيذ مواقع'
     ];
 
     const FUTURE_SPECIALTIES = [
       'منسّق معاينات ومبيعات ميدانية',
       'منسّق استقطاب ملاك وعروض عقارية',
-      'مشرف إكساء وتنفيذ مواقع',
       'حاسب كميات ومشتريات إكساء',
       'منسّق جودة وتدقيق بيانات (QC)'
     ];
+
+    function isEksaaRole(role) {
+      const r = String(role || '');
+      return r.includes('إكساء') || r.includes('اكساء') || r.includes('تنفيذ مواقع') || r.includes('كميات');
+    }
+
+    function getDefaultTasksForRole(role) {
+      if (isEksaaRole(role)) {
+        return [
+          {
+            id: 'ctask-eksaa-1',
+            title: 'هل راجعت جميع الورشات الخاصة باليوم؟',
+            priority: 'مهمة',
+            description: 'راجع حالة الورشات العاملة وعدد العمال وسرعة الإنجاز وسجّل أي ملاحظات.',
+            requireStatus: true,
+            requireLink: false,
+            requireImage: true,
+            requireNote: true,
+            createdAt: getLocalDateStr()
+          }
+        ];
+      }
+      return [];
+    }
 
     function sanitizeExternalUrl(url) {
       const raw = String(url || '').trim();
@@ -1314,7 +1400,7 @@
       const p = raw && typeof raw === 'object' ? raw : {};
       const expenses = Array.isArray(p.expenses) ? p.expenses.map((e) => ({
         id: e.id || ('exp-' + Math.random().toString(36).slice(2, 7)),
-        desc: String(e.desc || e.description || ''),
+        desc: String(e.desc || e.item || e.description || ''),
         cost: Number(e.cost ?? e.amount ?? 0),
         date: e.date || getLocalDateStr()
       })) : [];
@@ -1329,7 +1415,9 @@
             name,
             done: Number(p.progress || 0) >= Math.round(((idx + 1) / 6) * 100)
           }));
-      const photos = Array.isArray(p.photos) ? p.photos : [];
+      const photos = Array.isArray(p.photos) && p.photos.length
+        ? p.photos
+        : (Array.isArray(p.progressImages) ? p.progressImages : []);
       const publishedReport = p.publishedReport && typeof p.publishedReport === 'object' ? p.publishedReport : null;
       return {
         ...p,
@@ -1338,6 +1426,7 @@
         expenses,
         stages,
         photos,
+        progressImages: photos,
         publishedReport
       };
     }
@@ -1348,11 +1437,30 @@
       const legacySaleRent = rawShares.saleRent || defShares.sale;
       const rentNormalized = { ...defShares.rent, ...(rawShares.rent || legacySaleRent || {}) };
 
+      const mergedSummaries = Array.isArray(rawData && rawData.eksaaDailySummaries) ? [...rawData.eksaaDailySummaries] : [];
+      if (Array.isArray(rawData && rawData.eksaaDailyLogs)) {
+        const existingIds = new Set(mergedSummaries.map((x) => x.id));
+        rawData.eksaaDailyLogs.forEach((l) => {
+          if (!existingIds.has(l.id)) {
+            mergedSummaries.push({
+              id: l.id,
+              staffName: l.staffName || 'موظف الإكساء',
+              date: l.date || getLocalDateStr(),
+              updates: l.summary || '',
+              expenses: (l.newExpenses || []).map((e) => ({ desc: e.item || e.desc || '', cost: e.cost || 0 })),
+              photos: [],
+              activeProjectsCount: 1
+            });
+          }
+        });
+      }
+
       const base = {
         staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
         properties: Array.isArray(rawData && rawData.properties) ? rawData.properties.map(normalizePropertyItem) : [],
         workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
-        eksaaDailySummaries: Array.isArray(rawData && rawData.eksaaDailySummaries) ? rawData.eksaaDailySummaries : [],
+        eksaaDailySummaries: mergedSummaries,
+        eksaaDailyLogs: Array.isArray(rawData && rawData.eksaaDailyLogs) ? rawData.eksaaDailyLogs : [],
         deals: Array.isArray(rawData && rawData.deals) ? rawData.deals.map((d) => ({
           ...d,
           category: ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale',
@@ -1525,6 +1633,7 @@
     let selectedBucketStaffId = '';
     let activeDealCategory = 'sale';
     let dirtyShareKeys = {};
+    let activeEksaaSubSection = 'all';
 
     function copyTextToClipboard(text, msg) {
       const val = String(text || '').trim();
@@ -1554,8 +1663,8 @@
     }
 
     function getClientViewerUrl(prop) {
-      const base = window.location.href.replace(/[^/]*$/, 'client.html');
-      return `${base}?token=${encodeURIComponent(prop.viewerToken || prop.id || '')}`;
+      const base = window.location.href.replace(/[^/]*$/, 'staff.html');
+      return `${base}?viewer=${encodeURIComponent(prop.viewerToken || '')}&prop=${encodeURIComponent(prop.id || '')}`;
     }
 
     function isOwnerUnlocked() {
@@ -1810,7 +1919,63 @@
       updateCommunicationBadge();
     }
 
-    // ==================== قسم الإكساء والورشات والنشر الأسبوعي للعميل ====================
+    // ==================== قسم الإكساء والورشات والمصاريف والنشر الأسبوعي للعميل ====================
+    function switchEksaaSubSection(sub) {
+      activeEksaaSubSection = ['workshops', 'projects', 'expenses', 'all'].includes(sub) ? sub : 'all';
+      const wEl = document.getElementById('eksaaSecWorkshops');
+      const pEl = document.getElementById('eksaaSecProjects');
+      const eEl = document.getElementById('eksaaSecExpenses');
+      if (wEl) wEl.style.display = (activeEksaaSubSection === 'all' || activeEksaaSubSection === 'workshops') ? 'block' : 'none';
+      if (pEl) pEl.style.display = (activeEksaaSubSection === 'all' || activeEksaaSubSection === 'projects') ? 'block' : 'none';
+      if (eEl) eEl.style.display = (activeEksaaSubSection === 'all' || activeEksaaSubSection === 'expenses') ? 'block' : 'none';
+
+      document.getElementById('btnEksaaSubWorkshops').className = activeEksaaSubSection === 'workshops' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnEksaaSubProjects').className = activeEksaaSubSection === 'projects' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnEksaaSubExpenses').className = activeEksaaSubSection === 'expenses' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('btnEksaaSubAll').className = activeEksaaSubSection === 'all' ? 'btn btn-gold btn-sm' : 'btn btn-outline btn-sm';
+    }
+
+    function toggleQuickEksaaProjectForm() {
+      const form = document.getElementById('quickEksaaProjectForm');
+      if (!form) return;
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function ownerQuickAddEksaaProject(e) {
+      e.preventDefault();
+      const title = document.getElementById('qPropTitle').value.trim();
+      const area = Number(document.getElementById('qPropArea').value || 0);
+      const durationDays = Number(document.getElementById('qPropDuration').value || 0);
+      const clientCost = Number(document.getElementById('qPropCost').value || 0);
+      const progress = Number(document.getElementById('qPropProgress').value || 0);
+      const stage = document.getElementById('qPropStage').value.trim();
+      const updateSummary = document.getElementById('qPropSummary').value.trim();
+      const internalNotes = document.getElementById('qPropInternal').value.trim();
+
+      const newProp = normalizePropertyItem({
+        id: 'prop-' + Date.now(),
+        title,
+        propertyType: title,
+        area,
+        durationDays,
+        clientCost,
+        clientPaid: clientCost,
+        progress,
+        stage,
+        updateSummary,
+        internalNotes,
+        viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8)
+      });
+
+      state.properties = state.properties || [];
+      state.properties.unshift(newProp);
+      saveState(state);
+      e.target.reset();
+      document.getElementById('quickEksaaProjectForm').style.display = 'none';
+      renderOwnerAll();
+      copyTextToClipboard(getClientViewerUrl(newProp), 'تمت إضافة العقار ونسخ رابط العميل تلقائياً');
+    }
+
     function toggleEksaaStage(propId, stageIdx) {
       const prop = (state.properties || []).find((p) => p.id === propId);
       if (!prop) return;
@@ -1839,14 +2004,19 @@
     function publishWeeklyClientReport(propId) {
       const prop = (state.properties || []).find((p) => p.id === propId);
       if (!prop) return;
-      const availableAmount = Number(prop.clientCost || 0);
+      const availableAmount = Number(prop.clientPaid ?? prop.clientCost ?? 0);
       const expenses = Array.isArray(prop.expenses) ? prop.expenses : [];
-      const spentTotal = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+      const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+      const wsSum = (state.workshops || []).filter((w) => w.propertyId === prop.id).reduce((sum, w) => sum + Number(w.cost || 0), 0);
+      const spentTotal = expSum + wsSum;
       const remainingAmount = availableAmount - spentTotal;
-      const photos = Array.isArray(prop.photos) ? prop.photos : [];
+      const photos = (Array.isArray(prop.photos) && prop.photos.length) ? prop.photos : (Array.isArray(prop.progressImages) ? prop.progressImages : []);
 
+      prop.publishedWeeklySummary = prop.updateSummary || '';
+      prop.publishedWeeklyImages = photos;
+      prop.publishedAt = new Date().toLocaleString('ar');
       prop.publishedReport = {
-        publishedAt: new Date().toLocaleString('ar'),
+        publishedAt: prop.publishedAt,
         viewerToken: prop.viewerToken || prop.id,
         title: prop.title || '',
         area: Number(prop.area || 0),
@@ -1869,6 +2039,7 @@
     function renderOwnerEksaaSection() {
       const workGrid = document.getElementById('ownerEksaaWorkshopsGrid');
       const projBox = document.getElementById('ownerEksaaProjectsContainer');
+      const expBox = document.getElementById('ownerEksaaExpensesByPropertyContainer');
       const sumBox = document.getElementById('ownerEksaaDailySummariesContainer');
       if (!workGrid || !projBox || !sumBox) return;
 
@@ -1884,7 +2055,7 @@
             <div class="staff-card-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                 <strong>${escapeHtml(w.trade || 'ورشة')}</strong>
-                <span class="badge badge-ok">${escapeHtml(w.status || 'ملتزمة')}</span>
+                <span class="badge badge-ok">${escapeHtml(w.commitment || w.status || 'ملتزمة')}</span>
               </div>
               <div class="card-sub" style="margin-top:4px;">المشروع: <strong>${escapeHtml(prop ? prop.title : (w.propertyTitle || 'عقار'))}</strong></div>
               <div class="card-sub">صاحب الورشة: ${escapeHtml(w.ownerName || '—')} | <span dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</span></div>
@@ -1900,23 +2071,27 @@
 
       if (!props.length) {
         projBox.innerHTML = '<div class="card-sub">لا توجد مشاريع إكساء قيد التنفيذ حالياً.</div>';
+        if (expBox) expBox.innerHTML = '<div class="card-sub">لا توجد عقارات لعرض مصاريفها.</div>';
       } else {
         projBox.innerHTML = props.map((p) => {
           const expenses = Array.isArray(p.expenses) ? p.expenses : [];
-          const spentTotal = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
-          const availableAmount = Number(p.clientCost || 0);
+          const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+          const wsList = workshops.filter((w) => w.propertyId === p.id);
+          const wsSum = wsList.reduce((sum, w) => sum + Number(w.cost || 0), 0);
+          const spentTotal = expSum + wsSum;
+          const availableAmount = Number(p.clientPaid ?? p.clientCost ?? 0);
           const remainingAmount = availableAmount - spentTotal;
           const clientUrl = getClientViewerUrl(p);
           const stages = Array.isArray(p.stages) && p.stages.length === 6
             ? p.stages
             : EKSAA_STAGES.map((name, idx) => ({ index: idx + 1, name, done: false }));
-          const photos = Array.isArray(p.photos) ? p.photos : [];
+          const photos = (Array.isArray(p.photos) && p.photos.length) ? p.photos : (Array.isArray(p.progressImages) ? p.progressImages : []);
 
           return `
             <div class="staff-card-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
                 <div>
-                  <strong style="font-size:16px; color:var(--forest);">${escapeHtml(p.title)}</strong>
+                  <strong style="font-size:16px; color:var(--forest);">${escapeHtml(p.propertyType || p.title)}</strong>
                   <span class="badge badge-royal">المساحة: ${Number(p.area || 0)} م²</span>
                   <span class="badge badge-blue">مدة التسليم: ${Number(p.durationDays || 0)} يوم</span>
                   <span class="badge badge-ok">نسبة الإنجاز: ${Number(p.progress || 0)}%</span>
@@ -1944,23 +2119,10 @@
               </div>
 
               <div class="grid-3" style="margin-bottom:10px;">
-                <div class="kpi-box"><div class="kpi-num">$${availableAmount.toLocaleString()}</div><div class="kpi-label">دفعات العميل / المبلغ المتوفر</div></div>
+                <div class="kpi-box"><div class="kpi-num">$${availableAmount.toLocaleString()}</div><div class="kpi-label">المبلغ المتوفر (دفعات العميل)</div></div>
                 <div class="kpi-box"><div class="kpi-num" style="color:var(--danger);">$${spentTotal.toLocaleString()}</div><div class="kpi-label">المصروف (تفاصيل للمالك فقط)</div></div>
                 <div class="kpi-box"><div class="kpi-num" style="color:var(--ok);">$${remainingAmount.toLocaleString()}</div><div class="kpi-label">المتبقي</div></div>
               </div>
-
-              ${
-                expenses.length
-                  ? `
-                    <div class="sub-box" style="margin-bottom:10px;">
-                      <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">تفاصيل المصاريف المتعددة (سرية للمالك):</div>
-                      <ul style="padding-right:18px; font-size:13px;">
-                        ${expenses.map((e) => `<li><strong>${escapeHtml(e.desc || 'مصروف')}:</strong> $${Number(e.cost || 0).toLocaleString()} <span class="card-sub">(${escapeHtml(e.date || '')})</span></li>`).join('')}
-                      </ul>
-                    </div>
-                  `
-                  : ''
-              }
 
               <div class="sub-box" style="margin-bottom:10px;">
                 <div style="font-weight:700; color:var(--forest); margin-bottom:4px;">الملخص العام:</div>
@@ -1988,7 +2150,44 @@
             </div>
           `;
         }).join('');
+
+        if (expBox) {
+          expBox.innerHTML = props.map((p) => {
+            const expenses = Array.isArray(p.expenses) ? p.expenses : [];
+            const wsList = workshops.filter((w) => w.propertyId === p.id);
+            const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+            const wsSum = wsList.reduce((sum, w) => sum + Number(w.cost || 0), 0);
+            const spentTotal = expSum + wsSum;
+            const availableAmount = Number(p.clientPaid ?? p.clientCost ?? 0);
+            const remainingAmount = availableAmount - spentTotal;
+
+            return `
+              <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <strong>${escapeHtml(p.propertyType || p.title)}</strong>
+                  <div>
+                    <span class="badge badge-ok">متوفر: $${availableAmount.toLocaleString()}</span>
+                    <span class="badge badge-late">مصروف: $${spentTotal.toLocaleString()}</span>
+                    <span class="badge badge-gold">متبقي: $${remainingAmount.toLocaleString()}</span>
+                  </div>
+                </div>
+                ${
+                  expenses.length
+                    ? `<ul style="padding-right:18px; font-size:13px; margin-bottom:6px;">${expenses.map((e) => `<li><strong>${escapeHtml(e.desc || e.item || 'مصروف')}:</strong> $${Number(e.cost || 0).toLocaleString()} <span class="card-sub">(${escapeHtml(e.date || '')})</span></li>`).join('')}</ul>`
+                    : '<div class="card-sub">لا توجد بنود مصروفات مضافة لهذا العقار بعد.</div>'
+                }
+                ${
+                  wsList.length
+                    ? `<div class="card-sub">الورشات المرتبطة (${wsList.length}): ${wsList.map((w) => `${escapeHtml(w.trade)} ($${Number(w.cost || 0).toLocaleString()})`).join(' • ')}</div>`
+                    : ''
+                }
+              </div>
+            `;
+          }).join('');
+        }
       }
+
+      switchEksaaSubSection(activeEksaaSubSection);
 
       const summaries = state.eksaaDailySummaries || [];
       if (!summaries.length) {
@@ -2004,12 +2203,36 @@
                 <span class="badge badge-ok">مشاريع قيد التنفيذ: ${Number(s.activeProjectsCount || props.length)}</span>
               </div>
               <div class="wrapped-desc-box" style="margin-top:8px;">${escapeHtml(s.updates || '—')}</div>
-              ${exps.length ? `<div class="card-sub" style="margin-top:6px;">المصاريف: ${exps.map((e) => `${escapeHtml(e.desc)} ($${Number(e.cost || 0).toLocaleString()})`).join(' • ')}</div>` : ''}
+              ${exps.length ? `<div class="card-sub" style="margin-top:6px;">المصاريف: ${exps.map((e) => `${escapeHtml(e.desc || e.item || 'مصروف')} ($${Number(e.cost || 0).toLocaleString()})`).join(' • ')}</div>` : ''}
               ${imgs.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">${imgs.map((src) => `<img src="${src}" class="id-thumb" alt="صورة" />`).join('')}</div>` : ''}
             </div>
           `;
         }).join('');
       }
+    }
+
+    // ==================== تغيير مهمة/تخصص الموظف وتصفير مهامه القديمة تلقائياً ====================
+    function ownerChangeStaffRoleAndResetTasks() {
+      const staffId = selectedTaskEditorStaffId;
+      const newRole = (document.getElementById('staffRoleChangeSelect')?.value || '').trim();
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
+      if (!user || !newRole) {
+        showToast('اختر الموظف والتخصص الجديد أولاً');
+        return;
+      }
+      if (!confirm(`هل تريد تغيير تخصص ${user.fullName} إلى (${newRole})؟ سيتم حذف مهامه القديمة تلقائياً وإنزال مهام القسم الجديد.`)) return;
+
+      user.role = newRole;
+      user.specialtyCategory = CORE_SPECIALTIES.includes(newRole) ? 'core' : (FUTURE_SPECIALTIES.includes(newRole) ? 'future' : 'other');
+
+      state.customStaffTasks = state.customStaffTasks || {};
+      state.customStaffTasks[staffId] = getDefaultTasksForRole(newRole);
+      state.accumulatedTasks = (state.accumulatedTasks || []).filter((t) => t.staffId !== staffId);
+
+      editingCustomTaskId = '';
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تم تغيير تخصص ${user.fullName} إلى (${newRole}) وتحديث مهامه`);
     }
 
     // ==================== الأرصدة والتوزيع التلقائي للصفقات ====================
@@ -2570,6 +2793,12 @@
       sel.innerHTML = approved.map((u) => `<option value="${escapeAttr(u.id)}" ${u.id === selectedTaskEditorStaffId ? 'selected' : ''}>${escapeHtml(u.fullName)} — ${escapeHtml(u.role)}</option>`).join('');
 
       const staffUser = approved.find((u) => u.id === selectedTaskEditorStaffId);
+      const roleChangeSel = document.getElementById('staffRoleChangeSelect');
+      if (roleChangeSel && staffUser) {
+        const hasOpt = Array.from(roleChangeSel.options).some((o) => o.value === staffUser.role);
+        if (hasOpt) roleChangeSel.value = staffUser.role;
+      }
+
       const scoreObj = getStaffTaskScoreTotal(selectedTaskEditorStaffId);
       if (statsEl) {
         statsEl.textContent = `صافي السكور: ${scoreObj.net} | مكتسب: +${scoreObj.earned} | مرفوض: -${scoreObj.deducted}`;
@@ -3458,6 +3687,11 @@
       const user = (state.staffUsers || []).find((u) => u.id === id);
       if (!user) return;
       user.status = 'معتمد';
+      state.customStaffTasks = state.customStaffTasks || {};
+      if (!Array.isArray(state.customStaffTasks[user.id]) || !state.customStaffTasks[user.id].length) {
+        const defaults = getDefaultTasksForRole(user.role);
+        if (defaults.length) state.customStaffTasks[user.id] = defaults;
+      }
       saveState(state);
       renderOwnerAll();
       showToast(`تمت الموافقة على الموظف ${user.fullName} ويمكنه الآن الدخول للنظام`);
@@ -4098,9 +4332,11 @@
       const id = document.getElementById('oPropId').value;
       const payload = {
         title: document.getElementById('oPropTitle').value.trim(),
+        propertyType: document.getElementById('oPropTitle').value.trim(),
         area: Number(document.getElementById('oPropArea').value),
         durationDays: Number(document.getElementById('oPropDuration').value),
         clientCost: Number(document.getElementById('oPropCost').value),
+        clientPaid: Number(document.getElementById('oPropCost').value),
         progress: Number(document.getElementById('oPropProgress').value),
         stage: document.getElementById('oPropStage').value.trim(),
         updateSummary: document.getElementById('oPropSummary').value.trim(),
