@@ -362,6 +362,24 @@
       border: 1px solid var(--cream-line);
     }
 
+    .stage-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 2px;
+      background: #f1ece0;
+      color: var(--forest);
+      border: 1px solid var(--cream-line);
+    }
+
+    .stage-pill.done {
+      background: #e3f4ec;
+      color: var(--ok);
+      border-color: #86efac;
+    }
+
     .toast {
       position: fixed;
       top: 24px;
@@ -432,6 +450,10 @@
     <div class="hamburger-wrap">
       <button type="button" class="btn btn-primary btn-sm" onclick="toggleHamburgerMenu()">☰ القائمة</button>
       <div id="ownerHamburgerMenu" class="hamburger-menu">
+        <button type="button" class="hamburger-item" onclick="openOwnerTabFromMenu('tab-deals')">
+          <span>قسم البيع</span>
+          <span class="badge badge-ok">صفقات</span>
+        </button>
         <button type="button" class="hamburger-item" onclick="openOwnerTasksCenter('edit')">
           <span>قسم تعديل المهام</span>
           <span id="menuStaffCountBadge" class="badge badge-ok">0</span>
@@ -583,6 +605,41 @@
         </div>
       </section>
 
+      <section id="tab-eksaa" class="owner-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">الورشات المجدولة</div>
+              <div class="card-sub">تظهر فوراً عند إضافتها من موظف الإكساء في <code>staff.html</code> مع إمكانية الحذف النهائي</div>
+            </div>
+          </div>
+          <div id="ownerEksaaWorkshopsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">المشاريع قيد التنفيذ (الإكساء)</div>
+              <div class="card-sub">الترتيب: اسم/نوع العقار ← المساحة ← مدة التسليم ← نسبة الإنجاز ← المراحل الـ 6 ← دفعات العميل/المصاريف ← الملخص العام ← ملاحظة داخلية سرية للمالك</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openOwnerTabFromMenu('tab-system')">+ إضافة / تعديل مشروع في البيانات</button>
+            </div>
+          </div>
+          <div id="ownerEksaaProjectsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">الملخصات اليومية والصور المرفوعة من موظف الإكساء</div>
+              <div class="card-sub">مزامنة فورية للمصروفات المتعددة والصور المرفوعة من <code>staff.html</code></div>
+            </div>
+          </div>
+          <div id="ownerEksaaDailySummariesContainer"></div>
+        </div>
+      </section>
+
       <section id="tab-deals" class="owner-panel">
         <div class="kpi-grid">
           <div class="kpi-box"><div class="kpi-num" id="kpiProperties">0</div><div class="kpi-label">عقارات الإكساء</div></div>
@@ -727,7 +784,7 @@
             <input type="hidden" id="oPropId" />
             <div class="grid-3">
               <div class="field">
-                <label for="oPropTitle">اسم / رقم العقار *</label>
+                <label for="oPropTitle">اسم / نوع العقار *</label>
                 <input id="oPropTitle" type="text" required placeholder="اسم العقار أو الشقة" />
               </div>
               <div class="field">
@@ -735,13 +792,13 @@
                 <input id="oPropArea" type="number" min="10" required />
               </div>
               <div class="field">
-                <label for="oPropDuration">المدة (حتى 1000 يوم) *</label>
+                <label for="oPropDuration">مدة التسليم (حتى 1000 يوم) *</label>
                 <input id="oPropDuration" type="number" min="1" max="1000" required />
               </div>
             </div>
             <div class="grid-3">
               <div class="field">
-                <label for="oPropCost">التكلفة *</label>
+                <label for="oPropCost">المبلغ المتوفر / دفعات العميل ($) *</label>
                 <input id="oPropCost" type="number" min="0" required />
               </div>
               <div class="field">
@@ -759,7 +816,7 @@
                 <textarea id="oPropSummary" required></textarea>
               </div>
               <div class="field">
-                <label for="oPropInternal">ملاحظات داخلية للمالك</label>
+                <label for="oPropInternal">ملاحظة داخلية سرية للمالك</label>
                 <textarea id="oPropInternal"></textarea>
               </div>
             </div>
@@ -987,7 +1044,7 @@
     <div class="bottom-nav-inner">
       <button class="nav-btn active" onclick="switchOwnerTab('tab-overview', this)">ملخصات</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-staff', this)">الموظفون والتقييم</button>
-      <button class="nav-btn" onclick="switchOwnerTab('tab-deals', this)">قسم البيع</button>
+      <button class="nav-btn" onclick="switchOwnerTab('tab-eksaa', this)">قسم الإكساء</button>
       <button class="nav-btn" onclick="switchOwnerTab('tab-system', this)">البيانات</button>
       <button class="nav-btn" id="navCommBtn" onclick="switchOwnerTab('tab-communication', this)">
         <span>التواصل</span>
@@ -1025,6 +1082,15 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
     const WORK_END_HOUR = 21;
+
+    const EKSAA_STAGES = [
+      '1. الهدم والتأسيس',
+      '2. الكهرباء والصحية',
+      '3. الطينة والجبس',
+      '4. البلاط والرخام',
+      '5. الدهان والنجارة',
+      '6. التسليم النهائي'
+    ];
 
     const DEFAULT_COMPANY_RULES = [
       'على جميع موظفين بلان هاوس الالتزام بالصلاة في أوقاتها',
@@ -1122,6 +1188,11 @@
 
     function toggleHamburgerMenu() {
       document.getElementById('ownerHamburgerMenu')?.classList.toggle('open');
+    }
+
+    function openOwnerTabFromMenu(tabId) {
+      document.getElementById('ownerHamburgerMenu')?.classList.remove('open');
+      switchOwnerTab(tabId, null);
     }
 
     function openOwnerTasksCenter(mode) {
@@ -1239,6 +1310,38 @@
       };
     }
 
+    function normalizePropertyItem(raw) {
+      const p = raw && typeof raw === 'object' ? raw : {};
+      const expenses = Array.isArray(p.expenses) ? p.expenses.map((e) => ({
+        id: e.id || ('exp-' + Math.random().toString(36).slice(2, 7)),
+        desc: String(e.desc || e.description || ''),
+        cost: Number(e.cost ?? e.amount ?? 0),
+        date: e.date || getLocalDateStr()
+      })) : [];
+      const stages = Array.isArray(p.stages) && p.stages.length === 6
+        ? p.stages.map((st, idx) => ({
+            index: idx + 1,
+            name: st.name || EKSAA_STAGES[idx],
+            done: Boolean(st.done)
+          }))
+        : EKSAA_STAGES.map((name, idx) => ({
+            index: idx + 1,
+            name,
+            done: Number(p.progress || 0) >= Math.round(((idx + 1) / 6) * 100)
+          }));
+      const photos = Array.isArray(p.photos) ? p.photos : [];
+      const publishedReport = p.publishedReport && typeof p.publishedReport === 'object' ? p.publishedReport : null;
+      return {
+        ...p,
+        id: p.id || ('prop-' + Math.random().toString(36).slice(2, 9)),
+        viewerToken: p.viewerToken || ('vh-' + Math.random().toString(36).slice(2, 8)),
+        expenses,
+        stages,
+        photos,
+        publishedReport
+      };
+    }
+
     function normalizeState(rawData) {
       const defShares = getDefaultCommissionShares();
       const rawShares = rawData && rawData.commissionShares ? rawData.commissionShares : {};
@@ -1247,8 +1350,9 @@
 
       const base = {
         staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
-        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties : [],
+        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties.map(normalizePropertyItem) : [],
         workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
+        eksaaDailySummaries: Array.isArray(rawData && rawData.eksaaDailySummaries) ? rawData.eksaaDailySummaries : [],
         deals: Array.isArray(rawData && rawData.deals) ? rawData.deals.map((d) => ({
           ...d,
           category: ['sale', 'rent', 'eksaa'].includes(d.category) ? d.category : 'sale',
@@ -1447,6 +1551,11 @@
       try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
       showToast(msg || 'تم نسخ الموقع للصقه في خرائط جوجل');
+    }
+
+    function getClientViewerUrl(prop) {
+      const base = window.location.href.replace(/[^/]*$/, 'client.html');
+      return `${base}?token=${encodeURIComponent(prop.viewerToken || prop.id || '')}`;
     }
 
     function isOwnerUnlocked() {
@@ -1680,6 +1789,7 @@
 
       renderOwnerDailyOperations();
       renderOwnerGoals();
+      renderOwnerEksaaSection();
       renderOwnerIdeas();
       renderOwnerPrivateMessages();
       renderOwnerPhotoSchedule();
@@ -1698,6 +1808,208 @@
       if (tasksCenterMode === 'edit') renderOwnerEditTasksPanel();
       else renderOwnerTasksBucketsPanel();
       updateCommunicationBadge();
+    }
+
+    // ==================== قسم الإكساء والورشات والنشر الأسبوعي للعميل ====================
+    function toggleEksaaStage(propId, stageIdx) {
+      const prop = (state.properties || []).find((p) => p.id === propId);
+      if (!prop) return;
+      prop.stages = prop.stages || EKSAA_STAGES.map((name, i) => ({ index: i + 1, name, done: false }));
+      if (!prop.stages[stageIdx]) return;
+      prop.stages[stageIdx].done = !prop.stages[stageIdx].done;
+      const doneCount = prop.stages.filter((s) => s.done).length;
+      prop.progress = Math.round((doneCount / 6) * 100);
+      if (prop.stages[stageIdx].done) prop.stage = prop.stages[stageIdx].name;
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم تحديث مرحلة الإكساء ونسبة الإنجاز');
+    }
+
+    function saveOwnerInternalNote(propId) {
+      const prop = (state.properties || []).find((p) => p.id === propId);
+      if (!prop) return;
+      const inp = document.getElementById(`eksaaInternalNote_${propId}`);
+      if (!inp) return;
+      prop.internalNotes = inp.value.trim();
+      saveState(state);
+      renderOwnerEksaaSection();
+      showToast('تم حفظ الملاحظة الداخلية السرية للمالك');
+    }
+
+    function publishWeeklyClientReport(propId) {
+      const prop = (state.properties || []).find((p) => p.id === propId);
+      if (!prop) return;
+      const availableAmount = Number(prop.clientCost || 0);
+      const expenses = Array.isArray(prop.expenses) ? prop.expenses : [];
+      const spentTotal = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+      const remainingAmount = availableAmount - spentTotal;
+      const photos = Array.isArray(prop.photos) ? prop.photos : [];
+
+      prop.publishedReport = {
+        publishedAt: new Date().toLocaleString('ar'),
+        viewerToken: prop.viewerToken || prop.id,
+        title: prop.title || '',
+        area: Number(prop.area || 0),
+        durationDays: Number(prop.durationDays || 0),
+        progress: Number(prop.progress || 0),
+        stage: prop.stage || '',
+        stages: prop.stages || [],
+        availableAmount,
+        spentTotal,
+        remainingAmount,
+        summary: prop.updateSummary || '',
+        photos
+      };
+
+      saveState(state);
+      renderOwnerEksaaSection();
+      showToast('تم اعتماد ونشر التقرير الأسبوعي للعميل عبر رابط viewerToken (مع إخفاء المصاريف السرية والملاحظة الداخلية)');
+    }
+
+    function renderOwnerEksaaSection() {
+      const workGrid = document.getElementById('ownerEksaaWorkshopsGrid');
+      const projBox = document.getElementById('ownerEksaaProjectsContainer');
+      const sumBox = document.getElementById('ownerEksaaDailySummariesContainer');
+      if (!workGrid || !projBox || !sumBox) return;
+
+      const workshops = state.workshops || [];
+      const props = (state.properties || []).map(normalizePropertyItem);
+
+      if (!workshops.length) {
+        workGrid.innerHTML = '<div class="card-sub">لا توجد ورشات مجدولة حالياً.</div>';
+      } else {
+        workGrid.innerHTML = `<div class="grid-3">${workshops.map((w) => {
+          const prop = props.find((p) => p.id === w.propertyId);
+          return `
+            <div class="staff-card-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>${escapeHtml(w.trade || 'ورشة')}</strong>
+                <span class="badge badge-ok">${escapeHtml(w.status || 'ملتزمة')}</span>
+              </div>
+              <div class="card-sub" style="margin-top:4px;">المشروع: <strong>${escapeHtml(prop ? prop.title : (w.propertyTitle || 'عقار'))}</strong></div>
+              <div class="card-sub">صاحب الورشة: ${escapeHtml(w.ownerName || '—')} | <span dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</span></div>
+              <div class="card-sub">عدد الأشخاص: ${Number(w.workersCount || 0)} | السرعة: ${escapeHtml(w.speed || '—')} | التكلفة: $${Number(w.cost || 0).toLocaleString()}</div>
+              ${w.notes ? `<div class="wrapped-desc-box" style="margin-top:6px;">${escapeHtml(w.notes)}</div>` : ''}
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف الورشة</button>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      }
+
+      if (!props.length) {
+        projBox.innerHTML = '<div class="card-sub">لا توجد مشاريع إكساء قيد التنفيذ حالياً.</div>';
+      } else {
+        projBox.innerHTML = props.map((p) => {
+          const expenses = Array.isArray(p.expenses) ? p.expenses : [];
+          const spentTotal = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
+          const availableAmount = Number(p.clientCost || 0);
+          const remainingAmount = availableAmount - spentTotal;
+          const clientUrl = getClientViewerUrl(p);
+          const stages = Array.isArray(p.stages) && p.stages.length === 6
+            ? p.stages
+            : EKSAA_STAGES.map((name, idx) => ({ index: idx + 1, name, done: false }));
+          const photos = Array.isArray(p.photos) ? p.photos : [];
+
+          return `
+            <div class="staff-card-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                  <strong style="font-size:16px; color:var(--forest);">${escapeHtml(p.title)}</strong>
+                  <span class="badge badge-royal">المساحة: ${Number(p.area || 0)} م²</span>
+                  <span class="badge badge-blue">مدة التسليم: ${Number(p.durationDays || 0)} يوم</span>
+                  <span class="badge badge-ok">نسبة الإنجاز: ${Number(p.progress || 0)}%</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(clientUrl)}', 'تم نسخ رابط العميل للمشروع')">نسخ رابط العميل</button>
+                  <button type="button" class="btn btn-gold btn-sm" onclick="publishWeeklyClientReport('${escapeAttr(p.id)}')">اعتماد ونشر التقرير الأسبوعي للعميل</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openOwnerTabFromMenu('tab-system'); editOwnerProperty('${escapeAttr(p.id)}');">تعديل</button>
+                </div>
+              </div>
+
+              <div class="progress-bar" style="margin-bottom:10px;">
+                <div class="progress-fill" style="width:${Number(p.progress || 0)}%"></div>
+              </div>
+
+              <div class="sub-box" style="margin-bottom:10px;">
+                <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">المراحل الـ 6 (اضغط لتبديل الحالة):</div>
+                <div>
+                  ${stages.map((st, sIdx) => `
+                    <button type="button" class="stage-pill ${st.done ? 'done' : ''}" onclick="toggleEksaaStage('${escapeAttr(p.id)}', ${sIdx})">
+                      ${st.done ? '✓ ' : ''}${escapeHtml(st.name)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-bottom:10px;">
+                <div class="kpi-box"><div class="kpi-num">$${availableAmount.toLocaleString()}</div><div class="kpi-label">دفعات العميل / المبلغ المتوفر</div></div>
+                <div class="kpi-box"><div class="kpi-num" style="color:var(--danger);">$${spentTotal.toLocaleString()}</div><div class="kpi-label">المصروف (تفاصيل للمالك فقط)</div></div>
+                <div class="kpi-box"><div class="kpi-num" style="color:var(--ok);">$${remainingAmount.toLocaleString()}</div><div class="kpi-label">المتبقي</div></div>
+              </div>
+
+              ${
+                expenses.length
+                  ? `
+                    <div class="sub-box" style="margin-bottom:10px;">
+                      <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">تفاصيل المصاريف المتعددة (سرية للمالك):</div>
+                      <ul style="padding-right:18px; font-size:13px;">
+                        ${expenses.map((e) => `<li><strong>${escapeHtml(e.desc || 'مصروف')}:</strong> $${Number(e.cost || 0).toLocaleString()} <span class="card-sub">(${escapeHtml(e.date || '')})</span></li>`).join('')}
+                      </ul>
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="sub-box" style="margin-bottom:10px;">
+                <div style="font-weight:700; color:var(--forest); margin-bottom:4px;">الملخص العام:</div>
+                <div class="wrapped-desc-box">${escapeHtml(p.updateSummary || '—')}</div>
+              </div>
+
+              ${
+                photos.length
+                  ? `
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                      ${photos.map((src) => `<img src="${src}" class="id-thumb" style="width:84px; height:84px;" alt="صورة تقدم" />`).join('')}
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="sub-box" style="margin-bottom:0; background:#fff5f5; border-color:#fca5a5;">
+                <label for="eksaaInternalNote_${escapeAttr(p.id)}" style="color:var(--danger);">ملاحظة داخلية سرية للمالك (لا تظهر للعميل)</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <input id="eksaaInternalNote_${escapeAttr(p.id)}" type="text" value="${escapeAttr(p.internalNotes || '')}" placeholder="اكتب ملاحظتك السرية للمالك..." style="flex:1; min-width:220px;" />
+                  <button type="button" class="btn btn-danger btn-sm" onclick="saveOwnerInternalNote('${escapeAttr(p.id)}')">حفظ الملاحظة السرية</button>
+                </div>
+                ${p.publishedReport ? `<div class="card-sub" style="margin-top:6px; color:var(--ok);">آخر نشر للعميل (<code>${escapeHtml(p.viewerToken)}</code>): ${escapeHtml(p.publishedReport.publishedAt)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const summaries = state.eksaaDailySummaries || [];
+      if (!summaries.length) {
+        sumBox.innerHTML = '<div class="card-sub">لا توجد ملخصات يومية مرسلة من موظف الإكساء بعد.</div>';
+      } else {
+        sumBox.innerHTML = summaries.map((s) => {
+          const exps = Array.isArray(s.expenses) ? s.expenses : [];
+          const imgs = Array.isArray(s.photos) ? s.photos : [];
+          return `
+            <div class="staff-card-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${escapeHtml(s.staffName || 'موظف الإكساء')} — ${escapeHtml(s.date || '')}</strong>
+                <span class="badge badge-ok">مشاريع قيد التنفيذ: ${Number(s.activeProjectsCount || props.length)}</span>
+              </div>
+              <div class="wrapped-desc-box" style="margin-top:8px;">${escapeHtml(s.updates || '—')}</div>
+              ${exps.length ? `<div class="card-sub" style="margin-top:6px;">المصاريف: ${exps.map((e) => `${escapeHtml(e.desc)} ($${Number(e.cost || 0).toLocaleString()})`).join(' • ')}</div>` : ''}
+              ${imgs.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">${imgs.map((src) => `<img src="${src}" class="id-thumb" alt="صورة" />`).join('')}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // ==================== الأرصدة والتوزيع التلقائي للصفقات ====================
@@ -3798,7 +4110,11 @@
         const idx = state.properties.findIndex((x) => x.id === id);
         if (idx !== -1) state.properties[idx] = { ...state.properties[idx], ...payload };
       } else {
-        state.properties.unshift({ id: 'prop-' + Date.now(), ...payload, viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8) });
+        state.properties.unshift(normalizePropertyItem({
+          id: 'prop-' + Date.now(),
+          ...payload,
+          viewerToken: 'vh-' + Math.random().toString(36).slice(2, 8)
+        }));
       }
       saveState(state);
       clearOwnerPropForm();
