@@ -1090,6 +1090,12 @@
       return Number.isFinite(num) ? num : 0;
     }
 
+    function formatSignedUsd(amount) {
+      const num = Number(amount || 0);
+      if (num < 0) return `-$${Math.abs(num).toLocaleString()}`;
+      return `$${num.toLocaleString()}`;
+    }
+
     function parseDealCommissionAmount(deal) {
       if (!deal || typeof deal !== 'object') return 0;
       if (deal.commissionAmount !== undefined && deal.commissionAmount !== null && String(deal.commissionAmount).trim() !== '') {
@@ -1268,6 +1274,7 @@
           eksaa: { blanHouse: 50, majd: 25, ibrahim: 25 }
         },
         staffBalances: {},
+        scoreResetBaselines: {},
         companyRules: [...DEFAULT_COMPANY_RULES],
         dailyReports: [],
         eksaaDailyLogs: [],
@@ -1342,6 +1349,9 @@
           : base.commissionShares,
         staffBalances: (rawData.staffBalances && typeof rawData.staffBalances === 'object' && !Array.isArray(rawData.staffBalances))
           ? rawData.staffBalances
+          : {},
+        scoreResetBaselines: (rawData.scoreResetBaselines && typeof rawData.scoreResetBaselines === 'object' && !Array.isArray(rawData.scoreResetBaselines))
+          ? rawData.scoreResetBaselines
           : {},
         companyRules: Array.isArray(rawData.companyRules) && rawData.companyRules.length
           ? rawData.companyRules
@@ -1944,7 +1954,11 @@
       rejected.forEach((t) => {
         deducted += Number(t.scorePoints || getTaskPriorityPoints(t.priority));
       });
-      return { earned, deducted, net: earned - deducted };
+
+      const rawNet = earned - deducted;
+      const baseline = Number((state.scoreResetBaselines && state.scoreResetBaselines[staffId]) || 0);
+      const net = rawNet - baseline;
+      return { earned, deducted, net };
     }
 
     function updateTaskSubViewBadges() {
@@ -2405,6 +2419,7 @@
         goldStarsCycle: evRaw.goldStarsCycle || 0,
         totalGoldStars: evRaw.totalGoldStars || 0,
         totalWeekPoints: evRaw.totalWeekPoints || 0,
+        deductionCount: Number(evRaw.deductionCount || 0),
         deductionTotal: evRaw.deductionTotal || 0,
         weekPointActive: Boolean(evRaw.weekPointActive),
         goldUntilDate: evRaw.goldUntilDate || null,
@@ -2414,7 +2429,7 @@
 
       const taskScores = getStaffTaskScoreTotal(currentStaff.id);
       const balance = getStaffBalanceForDisplay(currentStaff);
-      if (balBannerEl) balBannerEl.textContent = `$${balance.toLocaleString()}`;
+      if (balBannerEl) balBannerEl.textContent = formatSignedUsd(balance);
 
       const isRed = isWarning24hActive(ev);
       const isGold = !isRed && ev.weekPointActive && new Date().getDay() !== 6;
@@ -2443,11 +2458,15 @@
         `;
       }).join('');
 
+      const deductionBadgeHtml = ev.deductionCount > 0
+        ? ` | <span class="badge badge-red">خصم ${ev.deductionCount}</span>`
+        : '';
+
       detailsEl.innerHTML = `
         ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة (يبقى السجل والخصم دائماً)</span></div>` : ''}
         ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى صباح السبت (${escapeHtml(ev.goldUntilDate || 'السبت')})</span></div>` : ''}
         <div class="rating-hero-box">
-          <div>الرصيد المجمّع: <strong>$${balance.toLocaleString()}</strong> | إجمالي الخصومات: <strong>$${Number(ev.deductionTotal || 0).toLocaleString()}</strong></div>
+          <div>الرصيد المجمّع: <strong>${escapeHtml(formatSignedUsd(balance))}</strong>${deductionBadgeHtml}</div>
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
           <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0} | صافي سكور المهام: ${taskScores.net} (مكتسب: +${taskScores.earned} | مرفوض: -${taskScores.deducted})</div>
