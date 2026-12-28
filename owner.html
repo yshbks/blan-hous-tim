@@ -974,8 +974,12 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">العقارات المجدولة للتصوير</div>
-              <div class="card-sub">تُعرض العقارات المجدولة مع وصف العقار كامل ونسخ الموقع لخرائط جوجل وتوضيح اليوم والوقت وخيارات التصوير والحذف</div>
+              <div class="card-title">العقارات المجدولة للتصوير ومزامنة الأرشيف</div>
+              <div class="card-sub">تُعرض العقارات المجدولة الواردة والمرسلة مع حفظ نسخها في الأرشيف دون فقدان الحقول الأساسية، ودعم الفلترة باليوم والبحث السريع</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" id="btnOwnerSchedActive" class="btn btn-primary btn-sm" onclick="switchOwnerSchedView('active')">العقارات المجدولة</button>
+              <button type="button" id="btnOwnerSchedArchive" class="btn btn-outline btn-sm" onclick="switchOwnerSchedView('archive')">مراجعة وتدقيق الأرشيف</button>
             </div>
           </div>
           <div id="ownerPhotoScheduleContainer"></div>
@@ -1468,6 +1472,64 @@
       };
     }
 
+    function normalizeScheduleRecord(raw) {
+      const p = raw && typeof raw === 'object' ? raw : {};
+      const ownerPhone = normalizePhoneExact(p.ownerPhone || p.phone || '');
+      const guidePhone = normalizePhoneExact(p.guidePhone || '');
+      const shootDay = String(p.shootDay || p.day || p.date || getLocalDateStr()).trim();
+      const scheduledTime = String(p.scheduledTime || p.time || 'غير محددة').trim();
+      const status = String(p.status || p.photoState || 'بانتظار التصوير').trim();
+      return {
+        ...p,
+        id: p.id || ('sched-' + Math.random().toString(36).slice(2, 8)),
+        ownerName: String(p.ownerName || p.clientName || p.propertyTitle || 'عقار').trim(),
+        ownerPhone,
+        guidePhone,
+        guideName: String(p.guideName || p.guide || '').trim(),
+        locationOrLink: String(p.locationOrLink || p.location || p.mapLink || '').trim(),
+        specs: String(p.specs || p.details || p.description || '').trim(),
+        shootDay,
+        scheduledTime,
+        status,
+        photoState: p.photoState || status,
+        source: p.source || 'متابعة العملاء',
+        sentToOwner: p.sentToOwner !== false,
+        targetRole: p.targetRole || SCHEDULE_TARGET_ROLE,
+        updatedAt: p.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function syncScheduleAndArchive(s) {
+      const activeList = (Array.isArray(s.photoSchedule) ? s.photoSchedule : []).map(normalizeScheduleRecord);
+      const archiveList = (Array.isArray(s.scheduleArchive) ? s.scheduleArchive : []).map(normalizeScheduleRecord);
+
+      const byId = new Map();
+      archiveList.forEach((item) => {
+        byId.set(item.id, { ...item, archivedAt: item.archivedAt || item.updatedAt || new Date().toISOString() });
+      });
+      activeList.forEach((item) => {
+        const prev = byId.get(item.id) || {};
+        byId.set(item.id, {
+          ...prev,
+          ...item,
+          ownerName: item.ownerName || prev.ownerName || 'عقار',
+          ownerPhone: item.ownerPhone || prev.ownerPhone || '',
+          guideName: item.guideName || prev.guideName || '',
+          guidePhone: item.guidePhone || prev.guidePhone || '',
+          locationOrLink: item.locationOrLink || prev.locationOrLink || '',
+          specs: item.specs || prev.specs || '',
+          shootDay: item.shootDay || prev.shootDay || getLocalDateStr(),
+          scheduledTime: item.scheduledTime || prev.scheduledTime || 'غير محددة',
+          status: item.status || prev.status || 'بانتظار التصوير',
+          archivedAt: prev.archivedAt || new Date().toISOString()
+        });
+      });
+
+      s.photoSchedule = activeList;
+      s.scheduleArchive = Array.from(byId.values()).sort((a, b) => String(b.shootDay || '').localeCompare(String(a.shootDay || '')));
+      return s;
+    }
+
     function normalizeState(rawData) {
       const defShares = getDefaultCommissionShares();
       const rawShares = rawData && rawData.commissionShares ? rawData.commissionShares : {};
@@ -1540,12 +1602,10 @@
         accumulatedTasks: Array.isArray(rawData && rawData.accumulatedTasks) ? rawData.accumulatedTasks : [],
         rejectedTasks: Array.isArray(rawData && rawData.rejectedTasks) ? rawData.rejectedTasks : [],
         photoSchedule: Array.isArray(rawData && rawData.photoSchedule)
-          ? rawData.photoSchedule.map((p) => ({
-              ...p,
-              ownerPhone: normalizePhoneExact(p.ownerPhone),
-              guidePhone: normalizePhoneExact(p.guidePhone),
-              targetRole: p.targetRole || SCHEDULE_TARGET_ROLE
-            }))
+          ? rawData.photoSchedule.map(normalizeScheduleRecord)
+          : [],
+        scheduleArchive: Array.isArray(rawData && rawData.scheduleArchive)
+          ? rawData.scheduleArchive.map(normalizeScheduleRecord)
           : [],
         evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData && rawData.ideas) ? rawData.ideas : [],
@@ -1577,6 +1637,7 @@
       if (delDeal.size) base.deals = base.deals.filter((x) => !delDeal.has(x.id));
       if (delStaff.size) base.staffUsers = base.staffUsers.filter((x) => !delStaff.has(x.id));
 
+      syncScheduleAndArchive(base);
       return expireSaturdayGoldBadges(base);
     }
 
@@ -1727,6 +1788,9 @@
     let activeDealCategory = 'sale';
     let dirtyShareKeys = {};
     let activeEksaaSubSection = 'all';
+    let ownerSchedView = 'active';
+    let schedArchiveDayFilter = '';
+    let schedArchiveSearchTerm = '';
 
     function copyTextToClipboard(text, msg) {
       const val = String(text || '').trim();
@@ -1804,6 +1868,7 @@
           if (mergedDeleted.deals.length) remote.deals = remote.deals.filter((x) => !mergedDeleted.deals.includes(x.id));
           if (mergedDeleted.staffUsers.length) remote.staffUsers = remote.staffUsers.filter((x) => !mergedDeleted.staffUsers.includes(x.id));
 
+          syncScheduleAndArchive(remote);
           state = remote;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -4240,27 +4305,121 @@
       showToast('تم اعتماد الملخص باللون الأخضر ونقل المهام المعتمدة إلى المهام السابقة');
     }
 
+    function switchOwnerSchedView(mode) {
+      ownerSchedView = mode === 'archive' ? 'archive' : 'active';
+      const b1 = document.getElementById('btnOwnerSchedActive');
+      const b2 = document.getElementById('btnOwnerSchedArchive');
+      if (b1) b1.className = ownerSchedView === 'active' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      if (b2) b2.className = ownerSchedView === 'archive' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      renderOwnerPhotoSchedule();
+    }
+
     function ownerSetPhotoScheduleState(photoId, nextState) {
+      syncScheduleAndArchive(state);
       const item = (state.photoSchedule || []).find((p) => p.id === photoId);
-      if (!item) return;
-      item.photoState = nextState;
-      item.status = `${nextState}${item.shootDay ? ' (' + item.shootDay + ')' : ''}`;
+      if (item) {
+        item.photoState = nextState;
+        item.status = `${nextState}${item.shootDay ? ' (' + item.shootDay + ')' : ''}`;
+        item.updatedAt = new Date().toISOString();
+      }
+      const arch = (state.scheduleArchive || []).find((p) => p.id === photoId);
+      if (arch) {
+        arch.photoState = nextState;
+        arch.status = `${nextState}${arch.shootDay ? ' (' + arch.shootDay + ')' : ''}`;
+        arch.updatedAt = new Date().toISOString();
+      }
       saveState(state);
       renderOwnerPhotoSchedule();
     }
 
     function ownerDeleteScheduledPhoto(photoId) {
+      syncScheduleAndArchive(state);
+      const existing = (state.photoSchedule || []).find((p) => p.id === photoId);
+      if (existing) {
+        state.scheduleArchive = state.scheduleArchive || [];
+        const idx = state.scheduleArchive.findIndex((a) => a.id === photoId);
+        const archivedCopy = normalizeScheduleRecord({ ...existing, archivedAt: new Date().toISOString(), deletedFromActive: true });
+        if (idx >= 0) state.scheduleArchive[idx] = { ...state.scheduleArchive[idx], ...archivedCopy };
+        else state.scheduleArchive.unshift(archivedCopy);
+      }
       state.photoSchedule = (state.photoSchedule || []).filter((p) => p.id !== photoId);
       saveState(state);
       renderOwnerPhotoSchedule();
+      showToast('تمت إزالة العقار من القائمة النشطة مع حفظ نسخة كاملة في الأرشيف');
     }
 
     function renderOwnerPhotoSchedule() {
       const box = document.getElementById('ownerPhotoScheduleContainer');
       if (!box) return;
+      syncScheduleAndArchive(state);
+
+      if (ownerSchedView === 'archive') {
+        const archiveList = state.scheduleArchive || [];
+        const days = Array.from(new Set(archiveList.map((x) => x.shootDay).filter(Boolean))).sort().reverse();
+        const term = String(schedArchiveSearchTerm || '').trim().toLowerCase();
+        const filtered = archiveList.filter((item) => {
+          if (schedArchiveDayFilter && item.shootDay !== schedArchiveDayFilter) return false;
+          if (!term) return true;
+          return `${item.ownerName || ''} ${item.ownerPhone || ''} ${item.guideName || ''} ${item.guidePhone || ''} ${item.locationOrLink || ''} ${item.specs || ''} ${item.shootDay || ''} ${item.status || ''}`.toLowerCase().includes(term);
+        });
+
+        box.innerHTML = `
+          <div class="sub-box" style="margin-bottom:12px;">
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:0;">
+                <label for="schedArchiveDaySelect">فلتر الأرشيف حسب اليوم</label>
+                <select id="schedArchiveDaySelect" onchange="schedArchiveDayFilter = this.value; renderOwnerPhotoSchedule();">
+                  <option value="">كل الأيام (${archiveList.length})</option>
+                  ${days.map((d) => `<option value="${escapeAttr(d)}" ${schedArchiveDayFilter === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="schedArchiveSearchInput">بحث سريع في الأرشيف (العميل، الجوال، اللوكيشن، التفاصيل)</label>
+                <input id="schedArchiveSearchInput" type="text" value="${escapeAttr(schedArchiveSearchTerm)}" placeholder="ابحث هنا..." oninput="schedArchiveSearchTerm = this.value; renderOwnerPhotoSchedule();" />
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العميل / العارض</th>
+                  <th>الجوال / الدليل</th>
+                  <th>اليوم / الوقت</th>
+                  <th>الحالة</th>
+                  <th>التفاصيل والموقع</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  filtered.length
+                    ? filtered.map((item, idx) => `
+                        <tr>
+                          <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || 'عقار')}</strong><div class="card-sub">المصدر: ${escapeHtml(item.source || 'متابعة العملاء')}</div></td>
+                          <td>
+                            ${item.ownerPhone ? `الجوال: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.ownerPhone))}</span><br>` : ''}
+                            ${item.guideName || item.guidePhone ? `الدليل: ${escapeHtml(item.guideName || '')} <span dir="ltr">${escapeHtml(normalizePhoneExact(item.guidePhone))}</span>` : '—'}
+                          </td>
+                          <td>${escapeHtml(item.shootDay || '—')} — ${escapeHtml(item.scheduledTime || 'غير محددة')}</td>
+                          <td><span class="badge badge-ok">${escapeHtml(item.status || 'مؤرشف')}</span></td>
+                          <td>
+                            <div class="wrapped-desc-box">${escapeHtml(item.specs || '—')}</div>
+                            ${item.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : ''}
+                          </td>
+                        </tr>
+                      `).join('')
+                    : '<tr><td colspan="5">لا توجد سجلات مطابقة في أرشيف الجدولة.</td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
       const list = (state.photoSchedule || []).filter((p) => p.sentToOwner === true || p.source === 'متابعة العملاء' || p.source === 'سعد');
       if (!list.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد عقارات مجدولة حالياً.</div>';
+        box.innerHTML = `<div class="card-sub">لا توجد عقارات مجدولة نشطة حالياً. (يوجد ${(state.scheduleArchive || []).length} سجل في الأرشيف)</div>`;
         return;
       }
 
@@ -4275,9 +4434,10 @@
             <tbody>
               ${list.map((item, idx) => `
                 <tr>
-                  <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong></td>
+                  <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong><div class="card-sub">${escapeHtml(item.guideName ? 'الدليل: ' + item.guideName : '')}</div></td>
                   <td>
                     ${item.ownerPhone ? `مالك: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.ownerPhone))}</span><br>` : ''}
+                    ${item.guidePhone ? `دليل: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.guidePhone))}</span><br>` : ''}
                     ${item.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : '—'}
                   </td>
                   <td><div class="wrapped-desc-box">${escapeHtml(item.specs || '—')}</div></td>
@@ -4477,9 +4637,9 @@
       tbody.innerHTML = list.length
         ? list.map((w) => {
             const prop = (state.properties || []).find((p) => p.id === w.propertyId);
-            return `<tr><td>${escapeHtml(prop ? prop.title : 'عقار')}</td><td>${escapeHtml(w.trade)}</td><td>${escapeHtml(w.ownerName)}</td><td dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</td><td>${Number(w.cost || 0).toLocaleString()}</td><td>${escapeHtml(w.status)}</td><td><div class="wrapped-desc-box">${escapeHtml(w.notes || '—')}</div></td><td><button class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف</button></td></tr>`;
+            return `<tr><td>${escapeHtml(prop ? (prop.propertyType || prop.title) : (w.propertyTitle || 'عقار'))}</td><td>${escapeHtml(w.trade)}</td><td>${escapeHtml(w.ownerName)}</td><td dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</td><td>${Number(w.workersCount || 0)}</td><td>${escapeHtml(w.speed || '—')}</td><td>${escapeHtml(w.commitment || w.status || 'ملتزمة')}</td><td><button class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف</button></td></tr>`;
           }).join('')
-        : '<tr><td colspan="8">لا توجد ورشات.</td></tr>';
+        : '<tr><td colspan="8">لا توجد ورشات مجدولة.</td></tr>';
     }
 
     function ownerDeleteWorkshop(id) {
@@ -4487,21 +4647,37 @@
       state.workshops = (state.workshops || []).filter((w) => w.id !== id);
       saveState(state);
       renderOwnerAll();
+      showToast('تم حذف الورشة نهائياً');
     }
 
-    function exportSystemJson() { document.getElementById('jsonDumpArea').value = JSON.stringify(state, null, 2); showToast('تم تصدير نسخة JSON'); }
+    function exportSystemJson() {
+      document.getElementById('jsonDumpArea').value = JSON.stringify(state, null, 2);
+      showToast('تم تصدير نسخة JSON');
+    }
 
     function resetDemoData() {
-      if (!confirm('تحذير: هل أنت متأكد من إعادة ضبط البيانات الافتراضية؟')) return;
-      localStorage.removeItem(STORAGE_KEY);
+      if (!confirm('هل تريد إعادة ضبط البيانات الافتراضية؟')) return;
       state = normalizeState(null);
       saveState(state);
       renderOwnerAll();
       showToast('تمت إعادة الضبط');
     }
 
-    function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function escapeAttr(str) { return escapeHtml(str).replace(/'/g, '&#39;'); }
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.hamburger-wrap');
+      const menu = document.getElementById('ownerHamburgerMenu');
+      if (wrap && menu && !wrap.contains(e.target)) {
+        menu.classList.remove('open');
+      }
+    });
 
     initRealtimeSync();
   </script>
