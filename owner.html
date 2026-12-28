@@ -409,12 +409,14 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       background: var(--cream-card);
       border: 2px solid var(--gold);
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     nav.bottom-nav {
@@ -468,6 +470,81 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <!-- نافذة تعديل وربط الورشة بمشروع مع حفظ السجل الزمني -->
+  <div id="workshopLinkModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:12px;">
+        <div>
+          <div class="card-title">تعديل وربط الورشة بمشروع إكساء</div>
+          <div class="card-sub" id="workshopLinkSubtitle">ضبط بيانات الورشة وربطها أو نقلها مع توثيق التاريخ</div>
+        </div>
+      </div>
+      <form onsubmit="saveWorkshopLinkAndEdit(event)">
+        <input type="hidden" id="editWsId" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="editWsProjectId">المشروع / العقار المرتبط</label>
+            <select id="editWsProjectId"></select>
+          </div>
+          <div class="field">
+            <label for="editWsStatus">حالة الورشة *</label>
+            <select id="editWsStatus" required>
+              <option value="شغالة">شغالة</option>
+              <option value="متوقفة">متوقفة</option>
+              <option value="مكتملة">مكتملة</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editWsSpecialty">التخصص / نوع الورشة *</label>
+            <input id="editWsSpecialty" type="text" required placeholder="مثال: كهرباء / دهان / بلاط" />
+          </div>
+          <div class="field">
+            <label for="editWsOwnerName">صاحب الورشة *</label>
+            <input id="editWsOwnerName" type="text" required />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="editWsPhone">الجوال</label>
+            <input id="editWsPhone" type="text" />
+          </div>
+          <div class="field">
+            <label for="editWsWorkersCount">عدد العمال</label>
+            <input id="editWsWorkersCount" type="number" min="0" />
+          </div>
+          <div class="field">
+            <label for="editWsCost">التكلفة ($)</label>
+            <input id="editWsCost" type="number" min="0" step="any" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editWsSpeed">السرعة / الالتزام</label>
+            <input id="editWsSpeed" type="text" />
+          </div>
+          <div class="field">
+            <label for="editWsLinkNote">ملاحظة الربط / النقل (تُحفظ في السجل الزمني)</label>
+            <input id="editWsLinkNote" type="text" placeholder="مثال: تم ضمها للمشروع بعد إضافته" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="editWsNotes">ملاحظات الورشة</label>
+          <textarea id="editWsNotes" style="min-height:60px;"></textarea>
+        </div>
+        <div class="sub-box" style="margin-bottom:12px;">
+          <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">سجل الارتباط الزمني (projectLinksHistory)</div>
+          <div id="editWsHistoryBox" class="card-sub">لا يوجد سجل سابق.</div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeWorkshopLinkModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">حفظ الربط والتعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- نافذة تأكيد اختيار التخصص وتحديث المهام -->
   <div id="roleChangeModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -682,7 +759,7 @@
             <div class="card-header" style="margin-top:4px;">
               <div>
                 <div class="card-title">الورشات المجدولة</div>
-                <div class="card-sub">أضف ورشة كمالك أو راجع الورشات المضافة من موظف الإكساء مع المزامنة الفورية</div>
+                <div class="card-sub">أضف ورشة مستقلة أو مرتبطة بمشروع، وعدّلها أو اربطها بمشروع لاحقاً مع حفظ السجل الزمني</div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="toggleOwnerWorkshopForm()">+ إضافة ورشة مجدولة</button>
             </div>
@@ -690,8 +767,8 @@
             <form id="ownerAddWorkshopForm" class="sub-box" style="display:none; background:#fffdf4; border-color:var(--gold);" onsubmit="ownerAddWorkshop(event)">
               <div class="grid-3">
                 <div class="field">
-                  <label for="owPropId">المشروع / العقار *</label>
-                  <select id="owPropId" required></select>
+                  <label for="owPropId">المشروع / العقار (اختياري)</label>
+                  <select id="owPropId"></select>
                 </div>
                 <div class="field">
                   <label for="owTrade">التخصص / نوع الورشة *</label>
@@ -716,7 +793,15 @@
                   <input id="owCost" type="number" min="0" step="any" value="0" />
                 </div>
               </div>
-              <div class="grid-2">
+              <div class="grid-3">
+                <div class="field">
+                  <label for="owStatus">حالة الورشة</label>
+                  <select id="owStatus">
+                    <option value="شغالة">شغالة</option>
+                    <option value="متوقفة">متوقفة</option>
+                    <option value="مكتملة">مكتملة</option>
+                  </select>
+                </div>
                 <div class="field">
                   <label for="owSpeed">السرعة / الالتزام</label>
                   <input id="owSpeed" type="text" value="ملتزمة" />
@@ -736,7 +821,7 @@
             <div class="card-header" style="margin-top:14px;">
               <div>
                 <div class="card-title">المشاريع قيد التنفيذ</div>
-                <div class="card-sub">الترتيب: اسم/نوع العقار ← المساحة ← مدة التسليم ← نسبة الإنجاز ← المراحل الـ 6 ← الملخص العام ← ملاحظة داخلية سرية للمالك + نسخ رابط العميل الفوري</div>
+                <div class="card-sub">الترتيب: اسم/نوع العقار ← المساحة ← مدة التسليم ← نسبة الإنجاز ← المراحل الـ 6 ← الورشات المرتبطة وحالتها وتخصصها ← الملخص العام ← ملاحظة داخلية سرية للمالك + نسخ رابط العميل الفوري</div>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-sm" onclick="toggleQuickEksaaProjectForm()">+ إضافة عقار إكساء سريع</button>
@@ -1271,6 +1356,50 @@
       return '<span class="badge badge-warn">تخصص خارج القائمة (أخرى)</span>';
     }
 
+    function normalizeWorkshopStatus(rawStatus) {
+      const val = String(rawStatus || '').trim();
+      if (val === 'متوقفة' || val === 'متوقف' || val === 'paused') return 'متوقفة';
+      if (val === 'مكتملة' || val === 'مكتمل' || val === 'done') return 'مكتملة';
+      return 'شغالة';
+    }
+
+    function getWorkshopStatusBadgeClass(status) {
+      const st = normalizeWorkshopStatus(status);
+      if (st === 'شغالة') return 'badge-green';
+      if (st === 'متوقفة') return 'badge-warn';
+      return 'badge-blue';
+    }
+
+    function normalizeWorkshopItem(raw, propertiesList) {
+      const w = raw && typeof raw === 'object' ? raw : {};
+      const props = Array.isArray(propertiesList) ? propertiesList : (state?.properties || []);
+      const projectId = String(w.projectId ?? w.propertyId ?? '').trim();
+      const matchedProp = projectId ? props.find((p) => String(p.id) === projectId) : null;
+      const specialty = String(w.specialty ?? w.trade ?? 'عام').trim() || 'عام';
+      const status = normalizeWorkshopStatus(w.status);
+      const history = Array.isArray(w.projectLinksHistory) ? w.projectLinksHistory.map((h) => ({
+        fromProjectId: String(h.fromProjectId || ''),
+        toProjectId: String(h.toProjectId || ''),
+        projectTitle: String(h.projectTitle || 'بدون مشروع'),
+        action: String(h.action || 'linked'),
+        note: String(h.note || ''),
+        at: String(h.at || '')
+      })) : [];
+
+      return {
+        ...w,
+        id: w.id || ('ws-' + Math.random().toString(36).slice(2, 9)),
+        projectId: matchedProp ? matchedProp.id : '',
+        propertyId: matchedProp ? matchedProp.id : '',
+        projectTitle: matchedProp ? (matchedProp.propertyType || matchedProp.title || 'مشروع إكساء') : 'بدون مشروع (ورشة مستقلة)',
+        propertyTitle: matchedProp ? (matchedProp.propertyType || matchedProp.title || 'مشروع إكساء') : 'بدون مشروع (ورشة مستقلة)',
+        specialty,
+        trade: specialty,
+        status,
+        projectLinksHistory: history
+      };
+    }
+
     function impersonateStaffInPortal(staffId) {
       const user = (state.staffUsers || []).find((u) => u.id === staffId);
       if (!user) { showToast('تعذر العثور على الموظف'); return; }
@@ -1568,10 +1697,15 @@
         return user;
       }) : [];
 
+      const normalizedProperties = Array.isArray(rawData && rawData.properties) ? rawData.properties.map(normalizePropertyItem) : [];
+      const normalizedWorkshops = Array.isArray(rawData && rawData.workshops)
+        ? rawData.workshops.map((w) => normalizeWorkshopItem(w, normalizedProperties))
+        : [];
+
       const base = {
         staffUsers: rawStaffUsers,
-        properties: Array.isArray(rawData && rawData.properties) ? rawData.properties.map(normalizePropertyItem) : [],
-        workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
+        properties: normalizedProperties,
+        workshops: normalizedWorkshops,
         eksaaDailySummaries: mergedSummaries,
         eksaaDailyLogs: Array.isArray(rawData && rawData.eksaaDailyLogs) ? rawData.eksaaDailyLogs : [],
         deals: Array.isArray(rawData && rawData.deals) ? rawData.deals.map((d) => ({
@@ -2093,46 +2227,214 @@
       document.getElementById('btnEksaaSubAll').className = activeEksaaSubSection === 'all' ? 'btn btn-gold btn-sm' : 'btn btn-outline btn-sm';
     }
 
+    function buildProjectSelectOptions(selectedId = '') {
+      const props = (state.properties || []).map(normalizePropertyItem);
+      const opts = [
+        `<option value="" ${!selectedId ? 'selected' : ''}>ورشة مستقلة / بدون مشروع (ربط لاحق)</option>`,
+        ...props.map((p) => {
+          const title = p.propertyType || p.title || 'مشروع إكساء';
+          const sel = String(p.id) === String(selectedId) ? 'selected' : '';
+          return `<option value="${escapeAttr(p.id)}" ${sel}>${escapeHtml(title)}</option>`;
+        })
+      ];
+      return opts.join('');
+    }
+
     function toggleOwnerWorkshopForm() {
       const form = document.getElementById('ownerAddWorkshopForm');
       if (!form) return;
       const sel = document.getElementById('owPropId');
-      const props = state.properties || [];
       if (sel) {
-        sel.innerHTML = props.length
-          ? props.map((p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.propertyType || p.title)}</option>`).join('')
-          : '<option value="">لا يوجد مشروع إكساء — أضف مشروعاً أولاً</option>';
+        sel.innerHTML = buildProjectSelectOptions(sel.value || '');
       }
       form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 
     function ownerAddWorkshop(e) {
       e.preventDefault();
-      const propertyId = document.getElementById('owPropId').value;
-      if (!propertyId) { showToast('اختر مشروع إكساء أولاً'); return; }
-      const prop = (state.properties || []).find((p) => p.id === propertyId);
-      const ws = {
+      const propertyId = String(document.getElementById('owPropId').value || '').trim();
+      const prop = propertyId ? (state.properties || []).find((p) => p.id === propertyId) : null;
+      const specialty = document.getElementById('owTrade').value.trim();
+      const status = normalizeWorkshopStatus(document.getElementById('owStatus')?.value || 'شغالة');
+      const nowIso = new Date().toISOString();
+      const projectTitle = prop ? (prop.propertyType || prop.title || 'مشروع إكساء') : 'بدون مشروع (ورشة مستقلة)';
+
+      const ws = normalizeWorkshopItem({
         id: 'ws-' + Date.now(),
-        propertyId,
-        propertyTitle: prop ? (prop.propertyType || prop.title) : 'عقار',
-        trade: document.getElementById('owTrade').value.trim(),
+        projectId: prop ? prop.id : '',
+        propertyId: prop ? prop.id : '',
+        projectTitle,
+        propertyTitle: projectTitle,
+        specialty,
+        trade: specialty,
         ownerName: document.getElementById('owOwnerName').value.trim(),
         phone: normalizePhoneExact(document.getElementById('owPhone').value),
         workersCount: Number(document.getElementById('owWorkersCount').value || 0),
         cost: Number(document.getElementById('owCost').value || 0),
         speed: document.getElementById('owSpeed').value.trim() || 'ملتزمة',
         commitment: document.getElementById('owSpeed').value.trim() || 'ملتزمة',
-        status: 'قيد التنفيذ',
+        status,
         notes: document.getElementById('owNotes').value.trim(),
-        createdBy: OWNER_NAME
-      };
+        createdBy: OWNER_NAME,
+        createdAt: nowIso,
+        projectLinksHistory: [
+          {
+            fromProjectId: '',
+            toProjectId: prop ? prop.id : '',
+            projectTitle,
+            action: prop ? 'created_linked' : 'created_unlinked',
+            note: prop ? 'تم إنشاء الورشة وربطها بالمشروع' : 'تم إنشاء الورشة بدون مشروع (ربط لاحق)',
+            at: nowIso
+          }
+        ]
+      }, state.properties || []);
+
       state.workshops = state.workshops || [];
       state.workshops.unshift(ws);
       e.target.reset();
+      if (document.getElementById('owStatus')) document.getElementById('owStatus').value = 'شغالة';
       document.getElementById('ownerAddWorkshopForm').style.display = 'none';
       saveState(state);
       renderOwnerAll();
-      showToast('تمت إضافة الورشة المجدولة بنجاح');
+      showToast(prop ? 'تمت إضافة الورشة وربطها بالمشروع' : 'تمت إضافة الورشة المستقلة بدون مشروع');
+    }
+
+    function openWorkshopLinkModal(workshopId, presetProjectId) {
+      const wsRaw = (state.workshops || []).find((w) => String(w.id) === String(workshopId));
+      if (!wsRaw) {
+        showToast('تعذر العثور على الورشة');
+        return;
+      }
+      const ws = normalizeWorkshopItem(wsRaw, state.properties || []);
+      const targetProjectId = presetProjectId !== undefined ? String(presetProjectId || '') : String(ws.projectId || '');
+
+      document.getElementById('editWsId').value = ws.id;
+      document.getElementById('workshopLinkSubtitle').textContent = `الورشة: ${ws.specialty} — صاحبها: ${ws.ownerName || '—'}`;
+      document.getElementById('editWsProjectId').innerHTML = buildProjectSelectOptions(targetProjectId);
+      document.getElementById('editWsStatus').value = normalizeWorkshopStatus(ws.status);
+      document.getElementById('editWsSpecialty').value = ws.specialty || '';
+      document.getElementById('editWsOwnerName').value = ws.ownerName || '';
+      document.getElementById('editWsPhone').value = ws.phone || '';
+      document.getElementById('editWsWorkersCount').value = Number(ws.workersCount || 0);
+      document.getElementById('editWsCost').value = Number(ws.cost || 0);
+      document.getElementById('editWsSpeed').value = ws.speed || 'ملتزمة';
+      document.getElementById('editWsLinkNote').value = '';
+      document.getElementById('editWsNotes').value = ws.notes || '';
+
+      const hist = ws.projectLinksHistory || [];
+      document.getElementById('editWsHistoryBox').innerHTML = hist.length
+        ? hist.slice().reverse().map((h) => {
+            const labelMap = {
+              created_linked: 'إنشاء وربط',
+              created_unlinked: 'إنشاء بدون مشروع',
+              linked: 'ربط بمشروع',
+              unlinked: 'فك الربط',
+              reassigned: 'نقل بين المشاريع'
+            };
+            const dt = h.at ? new Date(h.at).toLocaleString('ar') : '—';
+            return `<div style="margin-bottom:4px;">• <strong>${escapeHtml(labelMap[h.action] || h.action)}</strong> → ${escapeHtml(h.projectTitle)} <span class="card-sub">(${escapeHtml(dt)})</span>${h.note ? ` — ${escapeHtml(h.note)}` : ''}</div>`;
+          }).join('')
+        : 'لا يوجد سجل ارتباط سابق.';
+
+      document.getElementById('workshopLinkModal').classList.add('open');
+    }
+
+    function closeWorkshopLinkModal() {
+      document.getElementById('workshopLinkModal').classList.remove('open');
+    }
+
+    function saveWorkshopLinkAndEdit(e) {
+      e.preventDefault();
+      const wsId = document.getElementById('editWsId').value;
+      const idx = (state.workshops || []).findIndex((w) => String(w.id) === String(wsId));
+      if (idx === -1) return;
+
+      const currentWs = normalizeWorkshopItem(state.workshops[idx], state.properties || []);
+      const newProjectId = String(document.getElementById('editWsProjectId').value || '').trim();
+      const prop = newProjectId ? (state.properties || []).find((p) => String(p.id) === newProjectId) : null;
+      const newProjectTitle = prop ? (prop.propertyType || prop.title || 'مشروع إكساء') : 'بدون مشروع (ورشة مستقلة)';
+      const newSpecialty = document.getElementById('editWsSpecialty').value.trim() || 'عام';
+      const newStatus = normalizeWorkshopStatus(document.getElementById('editWsStatus').value);
+      const linkNote = document.getElementById('editWsLinkNote').value.trim();
+
+      const prevProjectId = String(currentWs.projectId || '');
+      const history = [...(currentWs.projectLinksHistory || [])];
+
+      if (prevProjectId !== (prop ? prop.id : '')) {
+        const action = !prevProjectId && prop ? 'linked' : (prevProjectId && !prop ? 'unlinked' : 'reassigned');
+        history.push({
+          fromProjectId: prevProjectId,
+          toProjectId: prop ? prop.id : '',
+          projectTitle: newProjectTitle,
+          action,
+          note: linkNote || (action === 'linked' ? 'تم ربط الورشة بالمشروع' : (action === 'unlinked' ? 'تم فك ربط الورشة' : 'تم نقل الورشة إلى مشروع آخر')),
+          at: new Date().toISOString()
+        });
+      } else if (linkNote) {
+        history.push({
+          fromProjectId: prevProjectId,
+          toProjectId: prop ? prop.id : '',
+          projectTitle: newProjectTitle,
+          action: 'updated',
+          note: linkNote,
+          at: new Date().toISOString()
+        });
+      }
+
+      const updated = normalizeWorkshopItem({
+        ...currentWs,
+        projectId: prop ? prop.id : '',
+        propertyId: prop ? prop.id : '',
+        projectTitle: newProjectTitle,
+        propertyTitle: newProjectTitle,
+        specialty: newSpecialty,
+        trade: newSpecialty,
+        status: newStatus,
+        ownerName: document.getElementById('editWsOwnerName').value.trim(),
+        phone: normalizePhoneExact(document.getElementById('editWsPhone').value),
+        workersCount: Number(document.getElementById('editWsWorkersCount').value || 0),
+        cost: Number(document.getElementById('editWsCost').value || 0),
+        speed: document.getElementById('editWsSpeed').value.trim() || 'ملتزمة',
+        commitment: document.getElementById('editWsSpeed').value.trim() || 'ملتزمة',
+        notes: document.getElementById('editWsNotes').value.trim(),
+        updatedAt: new Date().toISOString(),
+        projectLinksHistory: history
+      }, state.properties || []);
+
+      state.workshops[idx] = updated;
+      closeWorkshopLinkModal();
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حفظ تعديلات الورشة وسجل الارتباط الزمني');
+    }
+
+    function unlinkWorkshopFromProject(workshopId) {
+      const idx = (state.workshops || []).findIndex((w) => String(w.id) === String(workshopId));
+      if (idx === -1) return;
+      const currentWs = normalizeWorkshopItem(state.workshops[idx], state.properties || []);
+      const history = [...(currentWs.projectLinksHistory || [])];
+      history.push({
+        fromProjectId: currentWs.projectId || '',
+        toProjectId: '',
+        projectTitle: 'بدون مشروع (ورشة مستقلة)',
+        action: 'unlinked',
+        note: 'تم فك ارتباط الورشة بالمشروع',
+        at: new Date().toISOString()
+      });
+
+      state.workshops[idx] = normalizeWorkshopItem({
+        ...currentWs,
+        projectId: '',
+        propertyId: '',
+        projectTitle: 'بدون مشروع (ورشة مستقلة)',
+        propertyTitle: 'بدون مشروع (ورشة مستقلة)',
+        updatedAt: new Date().toISOString(),
+        projectLinksHistory: history
+      }, state.properties || []);
+
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم فك ربط الورشة وأصبحت مستقلة');
     }
 
     function toggleQuickEksaaProjectForm() {
@@ -2207,7 +2509,7 @@
       const availableAmount = Number(prop.clientPaid ?? prop.clientCost ?? 0);
       const expenses = Array.isArray(prop.expenses) ? prop.expenses : [];
       const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
-      const wsSum = (state.workshops || []).filter((w) => w.propertyId === prop.id).reduce((sum, w) => sum + Number(w.cost || 0), 0);
+      const wsSum = (state.workshops || []).filter((w) => String(w.projectId || w.propertyId) === String(prop.id)).reduce((sum, w) => sum + Number(w.cost || 0), 0);
       const spentTotal = expSum + wsSum;
       const remainingAmount = availableAmount - spentTotal;
       const photos = (Array.isArray(prop.photos) && prop.photos.length) ? prop.photos : (Array.isArray(prop.progressImages) ? prop.progressImages : []);
@@ -2242,25 +2544,33 @@
       const expBox = document.getElementById('ownerEksaaExpensesByPropertyContainer');
       if (!workGrid || !projBox) return;
 
-      const workshops = state.workshops || [];
       const props = (state.properties || []).map(normalizePropertyItem);
+      const workshops = (state.workshops || []).map((w) => normalizeWorkshopItem(w, props));
 
       if (!workshops.length) {
         workGrid.innerHTML = '<div class="card-sub">لا توجد ورشات مجدولة حالياً.</div>';
       } else {
         workGrid.innerHTML = `<div class="grid-3">${workshops.map((w) => {
-          const prop = props.find((p) => p.id === w.propertyId);
+          const prop = props.find((p) => String(p.id) === String(w.projectId));
+          const st = normalizeWorkshopStatus(w.status);
+          const lastHist = (w.projectLinksHistory || []).slice(-1)[0];
           return `
             <div class="staff-card-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong>${escapeHtml(w.trade || 'ورشة')}</strong>
-                <span class="badge badge-ok">${escapeHtml(w.commitment || w.status || 'ملتزمة')}</span>
+                <strong>${escapeHtml(w.specialty || 'ورشة')}</strong>
+                <div>
+                  <span class="badge ${getWorkshopStatusBadgeClass(st)}">${escapeHtml(st)}</span>
+                  <span class="badge badge-ok">${escapeHtml(w.commitment || 'ملتزمة')}</span>
+                </div>
               </div>
-              <div class="card-sub" style="margin-top:4px;">المشروع: <strong>${escapeHtml(prop ? prop.title : (w.propertyTitle || 'عقار'))}</strong></div>
+              <div class="card-sub" style="margin-top:4px;">المشروع: <strong>${escapeHtml(prop ? (prop.propertyType || prop.title) : 'بدون مشروع (ورشة مستقلة)')}</strong></div>
               <div class="card-sub">صاحب الورشة: ${escapeHtml(w.ownerName || '—')} | <span dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</span></div>
               <div class="card-sub">عدد الأشخاص: ${Number(w.workersCount || 0)} | السرعة: ${escapeHtml(w.speed || '—')} | التكلفة: $${Number(w.cost || 0).toLocaleString()}</div>
+              ${lastHist ? `<div class="card-sub" style="margin-top:4px;">آخر ربط/نقل: ${escapeHtml(lastHist.projectTitle)} (${escapeHtml(lastHist.at ? new Date(lastHist.at).toLocaleDateString('ar') : '')})</div>` : ''}
               ${w.notes ? `<div class="wrapped-desc-box" style="margin-top:6px;">${escapeHtml(w.notes)}</div>` : ''}
-              <div style="margin-top:8px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="openWorkshopLinkModal('${escapeAttr(w.id)}')">تعديل / ربط بمشروع</button>
+                ${w.projectId ? `<button type="button" class="btn btn-outline btn-sm" onclick="unlinkWorkshopFromProject('${escapeAttr(w.id)}')">فك الربط</button>` : ''}
                 <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف الورشة</button>
               </div>
             </div>
@@ -2268,14 +2578,40 @@
         }).join('')}</div>`;
       }
 
+      const unlinkedWorkshops = workshops.filter((w) => !w.projectId);
+      const unlinkedHtml = unlinkedWorkshops.length
+        ? `
+          <div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <strong>ورشات مستقلة غير مرتبطة بمشروع (${unlinkedWorkshops.length}) — يمكنك ربطها بأي مشروع الآن</strong>
+            </div>
+            <div class="grid-3">
+              ${unlinkedWorkshops.map((w) => `
+                <div class="sub-box" style="background:#fff; margin-bottom:0;">
+                  <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                    <strong>${escapeHtml(w.specialty)}</strong>
+                    <span class="badge ${getWorkshopStatusBadgeClass(w.status)}">${escapeHtml(w.status)}</span>
+                  </div>
+                  <div class="card-sub">المعلم: ${escapeHtml(w.ownerName || '—')} | عمال: ${Number(w.workersCount || 0)}</div>
+                  <div style="margin-top:6px;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openWorkshopLinkModal('${escapeAttr(w.id)}', '${escapeAttr(props[0]?.id || '')}')">ربط بمشروع</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
       if (!props.length) {
-        projBox.innerHTML = '<div class="card-sub">لا توجد مشاريع إكساء قيد التنفيذ حالياً.</div>';
+        projBox.innerHTML = `${unlinkedHtml}<div class="card-sub">لا توجد مشاريع إكساء قيد التنفيذ حالياً.</div>`;
         if (expBox) expBox.innerHTML = '<div class="card-sub">لا توجد عقارات لعرض مصاريفها.</div>';
       } else {
-        projBox.innerHTML = props.map((p) => {
+        projBox.innerHTML = unlinkedHtml + props.map((p) => {
           const expenses = Array.isArray(p.expenses) ? p.expenses : [];
           const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
-          const wsList = workshops.filter((w) => w.propertyId === p.id);
+          const wsList = workshops.filter((w) => String(w.projectId) === String(p.id));
+          const activeWsCount = wsList.filter((w) => normalizeWorkshopStatus(w.status) === 'شغالة').length;
           const wsSum = wsList.reduce((sum, w) => sum + Number(w.cost || 0), 0);
           const spentTotal = expSum + wsSum;
           const availableAmount = Number(p.clientPaid ?? p.clientCost ?? 0);
@@ -2294,6 +2630,7 @@
                   <span class="badge badge-royal">المساحة: ${Number(p.area || 0)} م²</span>
                   <span class="badge badge-blue">مدة التسليم: ${Number(p.durationDays || 0)} يوم</span>
                   <span class="badge badge-ok">نسبة الإنجاز: ${Number(p.progress || 0)}%</span>
+                  <span class="badge badge-gold">الورشات: ${wsList.length} (شغالة: ${activeWsCount})</span>
                 </div>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(clientUrl)}', 'تم نسخ رابط العميل للمشروع')">نسخ رابط العميل</button>
@@ -2315,6 +2652,37 @@
                     </button>
                   `).join('')}
                 </div>
+              </div>
+
+              <div class="sub-box" style="margin-bottom:10px; background:#fffdf9;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <strong>الورشات المرتبطة بهذا المشروع (${wsList.length}) — شغالة: ${activeWsCount}</strong>
+                  ${unlinkedWorkshops.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="openWorkshopLinkModal('${escapeAttr(unlinkedWorkshops[0].id)}', '${escapeAttr(p.id)}')">+ ربط ورشة مستقلة بهذا المشروع</button>` : ''}
+                </div>
+                ${
+                  wsList.length
+                    ? wsList.map((w) => {
+                        const lastH = (w.projectLinksHistory || []).slice(-1)[0];
+                        return `
+                          <div class="sub-box" style="background:#fff; margin-bottom:6px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                              <div>
+                                <strong>${escapeHtml(w.ownerName || 'ورشة')}</strong>
+                                <span class="badge badge-royal">التخصص: ${escapeHtml(w.specialty)}</span>
+                                <span class="badge ${getWorkshopStatusBadgeClass(w.status)}">${escapeHtml(w.status)}</span>
+                                <span class="card-sub">• عمال: ${Number(w.workersCount || 0)} • تكلفة: $${Number(w.cost || 0).toLocaleString()}</span>
+                              </div>
+                              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="openWorkshopLinkModal('${escapeAttr(w.id)}')">تعديل / نقل</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="unlinkWorkshopFromProject('${escapeAttr(w.id)}')">فك الربط</button>
+                              </div>
+                            </div>
+                            ${lastH ? `<div class="card-sub" style="margin-top:4px;">سجل الارتباط: ${escapeHtml(lastH.note || lastH.action)} (${escapeHtml(lastH.at ? new Date(lastH.at).toLocaleString('ar') : '')})</div>` : ''}
+                          </div>
+                        `;
+                      }).join('')
+                    : '<div class="card-sub">لا توجد ورشات مرتبطة بهذا المشروع حالياً.</div>'
+                }
               </div>
 
               <div class="grid-3" style="margin-bottom:10px;">
@@ -2353,7 +2721,7 @@
         if (expBox) {
           expBox.innerHTML = props.map((p) => {
             const expenses = Array.isArray(p.expenses) ? p.expenses : [];
-            const wsList = workshops.filter((w) => w.propertyId === p.id);
+            const wsList = workshops.filter((w) => String(w.projectId) === String(p.id));
             const expSum = expenses.reduce((sum, e) => sum + Number(e.cost || 0), 0);
             const wsSum = wsList.reduce((sum, w) => sum + Number(w.cost || 0), 0);
             const spentTotal = expSum + wsSum;
@@ -2377,7 +2745,7 @@
                 }
                 ${
                   wsList.length
-                    ? `<div class="card-sub">الورشات المرتبطة (${wsList.length}): ${wsList.map((w) => `${escapeHtml(w.trade)} ($${Number(w.cost || 0).toLocaleString()})`).join(' • ')}</div>`
+                    ? `<div class="card-sub">الورشات المرتبطة (${wsList.length}): ${wsList.map((w) => `${escapeHtml(w.specialty)} ($${Number(w.cost || 0).toLocaleString()})`).join(' • ')}</div>`
                     : ''
                 }
               </div>
@@ -4314,211 +4682,251 @@
       renderOwnerPhotoSchedule();
     }
 
-    function ownerSetPhotoScheduleState(photoId, nextState) {
-      syncScheduleAndArchive(state);
-      const item = (state.photoSchedule || []).find((p) => p.id === photoId);
-      if (item) {
-        item.photoState = nextState;
-        item.status = `${nextState}${item.shootDay ? ' (' + item.shootDay + ')' : ''}`;
-        item.updatedAt = new Date().toISOString();
-      }
-      const arch = (state.scheduleArchive || []).find((p) => p.id === photoId);
-      if (arch) {
-        arch.photoState = nextState;
-        arch.status = `${nextState}${arch.shootDay ? ' (' + arch.shootDay + ')' : ''}`;
-        arch.updatedAt = new Date().toISOString();
-      }
-      saveState(state);
-      renderOwnerPhotoSchedule();
-    }
-
-    function ownerDeleteScheduledPhoto(photoId) {
-      syncScheduleAndArchive(state);
-      const existing = (state.photoSchedule || []).find((p) => p.id === photoId);
-      if (existing) {
-        state.scheduleArchive = state.scheduleArchive || [];
-        const idx = state.scheduleArchive.findIndex((a) => a.id === photoId);
-        const archivedCopy = normalizeScheduleRecord({ ...existing, archivedAt: new Date().toISOString(), deletedFromActive: true });
-        if (idx >= 0) state.scheduleArchive[idx] = { ...state.scheduleArchive[idx], ...archivedCopy };
-        else state.scheduleArchive.unshift(archivedCopy);
-      }
-      state.photoSchedule = (state.photoSchedule || []).filter((p) => p.id !== photoId);
-      saveState(state);
-      renderOwnerPhotoSchedule();
-      showToast('تمت إزالة العقار من القائمة النشطة مع حفظ نسخة كاملة في الأرشيف');
-    }
-
     function renderOwnerPhotoSchedule() {
       const box = document.getElementById('ownerPhotoScheduleContainer');
       if (!box) return;
       syncScheduleAndArchive(state);
 
       if (ownerSchedView === 'archive') {
-        const archiveList = state.scheduleArchive || [];
-        const days = Array.from(new Set(archiveList.map((x) => x.shootDay).filter(Boolean))).sort().reverse();
+        const archive = state.scheduleArchive || [];
         const term = String(schedArchiveSearchTerm || '').trim().toLowerCase();
-        const filtered = archiveList.filter((item) => {
-          if (schedArchiveDayFilter && item.shootDay !== schedArchiveDayFilter) return false;
+        const filtered = archive.filter((p) => {
+          if (schedArchiveDayFilter && String(p.shootDay || '') !== schedArchiveDayFilter) return false;
           if (!term) return true;
-          return `${item.ownerName || ''} ${item.ownerPhone || ''} ${item.guideName || ''} ${item.guidePhone || ''} ${item.locationOrLink || ''} ${item.specs || ''} ${item.shootDay || ''} ${item.status || ''}`.toLowerCase().includes(term);
+          return `${p.ownerName} ${p.ownerPhone} ${p.guideName} ${p.guidePhone} ${p.locationOrLink} ${p.specs} ${p.shootDay} ${p.status}`.toLowerCase().includes(term);
         });
 
         box.innerHTML = `
-          <div class="sub-box" style="margin-bottom:12px;">
-            <div class="grid-2">
-              <div class="field" style="margin-bottom:0;">
-                <label for="schedArchiveDaySelect">فلتر الأرشيف حسب اليوم</label>
-                <select id="schedArchiveDaySelect" onchange="schedArchiveDayFilter = this.value; renderOwnerPhotoSchedule();">
-                  <option value="">كل الأيام (${archiveList.length})</option>
-                  ${days.map((d) => `<option value="${escapeAttr(d)}" ${schedArchiveDayFilter === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label for="schedArchiveSearchInput">بحث سريع في الأرشيف (العميل، الجوال، اللوكيشن، التفاصيل)</label>
-                <input id="schedArchiveSearchInput" type="text" value="${escapeAttr(schedArchiveSearchTerm)}" placeholder="ابحث هنا..." oninput="schedArchiveSearchTerm = this.value; renderOwnerPhotoSchedule();" />
-              </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="schedArchiveDayInput">فلترة الأرشيف باليوم</label>
+              <input id="schedArchiveDayInput" type="date" value="${escapeAttr(schedArchiveDayFilter)}" onchange="schedArchiveDayFilter = this.value; renderOwnerPhotoSchedule();" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="schedArchiveSearchInput">بحث سريع في الأرشيف</label>
+              <input id="schedArchiveSearchInput" type="text" value="${escapeAttr(schedArchiveSearchTerm)}" placeholder="ابحث بالاسم أو الجوال أو الموقع أو المواصفات..." oninput="schedArchiveSearchTerm = this.value; renderOwnerPhotoSchedule();" />
             </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>العميل / العارض</th>
-                  <th>الجوال / الدليل</th>
-                  <th>اليوم / الوقت</th>
-                  <th>الحالة</th>
-                  <th>التفاصيل والموقع</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${
-                  filtered.length
-                    ? filtered.map((item, idx) => `
-                        <tr>
-                          <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || 'عقار')}</strong><div class="card-sub">المصدر: ${escapeHtml(item.source || 'متابعة العملاء')}</div></td>
-                          <td>
-                            ${item.ownerPhone ? `الجوال: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.ownerPhone))}</span><br>` : ''}
-                            ${item.guideName || item.guidePhone ? `الدليل: ${escapeHtml(item.guideName || '')} <span dir="ltr">${escapeHtml(normalizePhoneExact(item.guidePhone))}</span>` : '—'}
-                          </td>
-                          <td>${escapeHtml(item.shootDay || '—')} — ${escapeHtml(item.scheduledTime || 'غير محددة')}</td>
-                          <td><span class="badge badge-ok">${escapeHtml(item.status || 'مؤرشف')}</span></td>
-                          <td>
-                            <div class="wrapped-desc-box">${escapeHtml(item.specs || '—')}</div>
-                            ${item.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : ''}
-                          </td>
-                        </tr>
-                      `).join('')
-                    : '<tr><td colspan="5">لا توجد سجلات مطابقة في أرشيف الجدولة.</td></tr>'
-                }
-              </tbody>
-            </table>
-          </div>
+          ${
+            filtered.length
+              ? filtered.map((p) => {
+                  const safeLink = sanitizeExternalUrl(p.locationOrLink);
+                  return `
+                    <div class="staff-card-box">
+                      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                        <div>
+                          <strong>${escapeHtml(p.ownerName || 'عقار')}</strong>
+                          <span class="badge badge-ok">${escapeHtml(p.status || 'بانتظار التصوير')}</span>
+                          <span class="badge badge-royal">اليوم: ${escapeHtml(p.shootDay || '—')}</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                          ${p.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(p.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : ''}
+                          ${safeLink ? `<a href="${escapeAttr(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">فتح الخريطة</a>` : ''}
+                        </div>
+                      </div>
+                      <div class="card-sub">
+                        صاحب العقار: <span dir="ltr">${escapeHtml(normalizePhoneExact(p.ownerPhone))}</span>
+                        ${p.guideName ? ` | الدليل: ${escapeHtml(p.guideName)} (<span dir="ltr">${escapeHtml(normalizePhoneExact(p.guidePhone))}</span>)` : ''}
+                        | الوقت: ${escapeHtml(p.scheduledTime || 'غير محددة')}
+                      </div>
+                      ${p.specs ? `<div class="wrapped-desc-box" style="margin-top:6px;">${escapeHtml(p.specs)}</div>` : ''}
+                    </div>
+                  `;
+                }).join('')
+              : '<div class="card-sub">لا توجد سجلات مؤرشفة مطابقة للفلترة الحالية.</div>'
+          }
         `;
         return;
       }
 
-      const list = (state.photoSchedule || []).filter((p) => p.sentToOwner === true || p.source === 'متابعة العملاء' || p.source === 'سعد');
+      const list = state.photoSchedule || [];
       if (!list.length) {
-        box.innerHTML = `<div class="card-sub">لا توجد عقارات مجدولة نشطة حالياً. (يوجد ${(state.scheduleArchive || []).length} سجل في الأرشيف)</div>`;
+        box.innerHTML = '<div class="card-sub">لا توجد عقارات مجدولة للتصوير حالياً.</div>';
         return;
       }
 
-      box.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>العارض</th><th>الأرقام والموقع</th><th>وصف العقار كامل</th><th>اليوم / الوقت</th><th>الحالة والإجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${list.map((item, idx) => `
-                <tr>
-                  <td><strong>#${idx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong><div class="card-sub">${escapeHtml(item.guideName ? 'الدليل: ' + item.guideName : '')}</div></td>
-                  <td>
-                    ${item.ownerPhone ? `مالك: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.ownerPhone))}</span><br>` : ''}
-                    ${item.guidePhone ? `دليل: <span dir="ltr">${escapeHtml(normalizePhoneExact(item.guidePhone))}</span><br>` : ''}
-                    ${item.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : '—'}
-                  </td>
-                  <td><div class="wrapped-desc-box">${escapeHtml(item.specs || '—')}</div></td>
-                  <td>${escapeHtml(item.shootDay || '—')} — ${escapeHtml(item.scheduledTime || 'غير محددة')}</td>
-                  <td>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button type="button" class="btn btn-primary btn-sm" onclick="ownerSetPhotoScheduleState('${escapeAttr(item.id)}', 'تم تصوير هذا العقار')">تم التصوير</button>
-                      <button type="button" class="btn btn-outline btn-sm" onclick="ownerSetPhotoScheduleState('${escapeAttr(item.id)}', 'بانتظار التصوير لهذا العقار')">بانتظار التصوير</button>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="ownerDeleteScheduledPhoto('${escapeAttr(item.id)}')">حذف</button>
-                    </div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      box.innerHTML = list.map((p) => {
+        const safeLink = sanitizeExternalUrl(p.locationOrLink);
+        return `
+          <div class="staff-card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong>${escapeHtml(p.ownerName || 'عقار')}</strong>
+                <span class="badge badge-ok">${escapeHtml(p.status || 'بانتظار التصوير')}</span>
+                <div class="card-sub">
+                  اليوم: ${escapeHtml(p.shootDay || '—')} | الوقت: ${escapeHtml(p.scheduledTime || 'غير محددة')} |
+                  جوال المالك: <span dir="ltr">${escapeHtml(normalizePhoneExact(p.ownerPhone))}</span>
+                  ${p.guideName ? ` | الدليل: ${escapeHtml(p.guideName)} (<span dir="ltr">${escapeHtml(normalizePhoneExact(p.guidePhone))}</span>)` : ''}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${p.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(p.locationOrLink)}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>` : ''}
+                ${safeLink ? `<a href="${escapeAttr(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">فتح الخريطة</a>` : ''}
+              </div>
+            </div>
+            ${p.specs ? `<div class="wrapped-desc-box" style="margin-top:6px;">${escapeHtml(p.specs)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
-    function openActionComposer(staffId, actionType) {
-      activeComposer = (activeComposer.staffId === staffId && activeComposer.actionType === actionType)
-        ? { staffId: '', actionType: '' }
-        : { staffId, actionType };
+    function renderOwnerWorkshops() {
+      renderOwnerEksaaSection();
+    }
+
+    function ownerDeleteWorkshop(id) {
+      recordDeletedId('workshops', id);
+      state.workshops = (state.workshops || []).filter((w) => w.id !== id);
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف الورشة نهائياً');
+    }
+
+    function ownerDeleteProperty(id) {
+      recordDeletedId('properties', id);
+      state.properties = (state.properties || []).filter((p) => p.id !== id);
+      state.workshops = (state.workshops || []).map((w) => {
+        if (String(w.projectId || w.propertyId) === String(id)) {
+          return normalizeWorkshopItem({
+            ...w,
+            projectId: '',
+            propertyId: '',
+            projectTitle: 'بدون مشروع (ورشة مستقلة)',
+            propertyTitle: 'بدون مشروع (ورشة مستقلة)'
+          }, state.properties || []);
+        }
+        return w;
+      });
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم حذف العقار نهائياً وفك ارتباط ورشاته تلقائياً');
+    }
+
+    function toggleActionComposer(staffId, actionType) {
+      if (activeComposer.staffId === staffId && activeComposer.actionType === actionType) {
+        activeComposer = { staffId: '', actionType: '' };
+      } else {
+        activeComposer = { staffId, actionType };
+      }
       renderOwnerEvaluations();
     }
 
-    function ownerUndoWarningAndDeduction(staffId) {
+    function submitActionFromComposer(staffId, actionType) {
       const user = (state.staffUsers || []).find((u) => u.id === staffId);
+      if (!user) return;
+      const reasonEl = document.getElementById(`composerReason_${staffId}_${actionType}`);
+      const reason = reasonEl ? reasonEl.value.trim() : '';
       const ev = ensureStaffEval(staffId);
-      ev.warning24h = null;
-      ev.deductionCount = Math.max(0, Number(ev.deductionCount || 0) - 1);
-      ev.deductionTotal = Math.max(0, Number(ev.deductionTotal || 0) - 100);
-      if (user) adjustStaffBalance(user, 100);
       ev.logs = ev.logs || [];
-      ev.logs.unshift({ date: getLocalDateStr(), type: 'تراجع عن الإنذار والخصم (+$100)', reason: 'تم الحذف بواسطة المالك' });
+
+      if (actionType === 'gold_star') {
+        ev.goldStarsCycle = Number(ev.goldStarsCycle || 0) + 1;
+        ev.totalGoldStars = Number(ev.totalGoldStars || 0) + 1;
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'نجمة ذهبية 🌟', reason: reason || 'تميز في الأداء' });
+        if (ev.goldStarsCycle >= 5) {
+          ev.goldStarsCycle = 0;
+          ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
+          ev.weekPointActive = true;
+          ev.goldUntilDate = getUpcomingSaturdayEndStr();
+          ev.logs.unshift({ date: getLocalDateStr(), type: 'نقطة الأسبوع 🏆', reason: `اكتملت 5 نجوم ذهبية — بروفايل ذهبي حتى صباح السبت ${ev.goldUntilDate}` });
+        }
+        showToast(`تم منح ${user.fullName} نجمة ذهبية`);
+      } else if (actionType === 'week_point') {
+        ev.totalWeekPoints = Number(ev.totalWeekPoints || 0) + 1;
+        ev.weekPointActive = true;
+        ev.goldUntilDate = getUpcomingSaturdayEndStr();
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'نقطة الأسبوع 🏆', reason: reason || `الأفضل هذا الأسبوع — بروفايل ذهبي حتى صباح السبت ${ev.goldUntilDate}` });
+        showToast(`تم منح ${user.fullName} نقطة الأسبوع`);
+      } else if (actionType === 'warning_deduct') {
+        const amtEl = document.getElementById(`composerAmount_${staffId}_warning_deduct`);
+        const amount = Math.max(0, Number(amtEl ? amtEl.value : 0) || 0);
+        ev.deductionCount = Number(ev.deductionCount || 0) + 1;
+        ev.deductionTotal = Number(ev.deductionTotal || 0) + amount;
+        ev.baseStars = Math.max(0, Number((Number(ev.baseStars ?? 5) - 0.5).toFixed(1)));
+        const expiresAt = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+        ev.warning24h = {
+          reason: reason || 'مخالفة أو تأخير في أداء المهام',
+          amount,
+          expiresAt
+        };
+        if (amount > 0) adjustStaffBalance(user, -amount);
+        ev.logs.unshift({
+          date: getLocalDateStr(),
+          type: `خصم #${ev.deductionCount} (${amount > 0 ? `-$${amount}` : 'إنذار'})`,
+          reason: reason || 'إنذار وخصم 24 ساعة'
+        });
+        showToast(`تم تسجيل خصم #${ev.deductionCount} على ${user.fullName}`);
+      } else if (actionType === 'advice') {
+        if (!reason) { showToast('اكتب النصيحة أو التوجيه أولاً'); return; }
+        ev.logs.unshift({ date: getLocalDateStr(), type: 'نصيحة / توجيه 💡', reason });
+        showToast(`تم إرسال النصيحة إلى ${user.fullName}`);
+      }
+
+      activeComposer = { staffId: '', actionType: '' };
       saveState(state);
       renderOwnerAll();
-      showToast('تم التراجع عن الإنذار والخصم');
+    }
+
+    function ownerClearWarning(staffId) {
+      const ev = ensureStaffEval(staffId);
+      ev.warning24h = null;
+      saveState(state);
+      renderOwnerAll();
+      showToast('تم إزالة الإنذار الأحمر');
+    }
+
+    function ownerSetRatingStars(staffId, stars) {
+      const ev = ensureStaffEval(staffId);
+      ev.baseStars = Number(stars);
+      ev.logs = ev.logs || [];
+      ev.logs.unshift({ date: getLocalDateStr(), type: `تقييم ${stars} ⭐`, reason: 'تحديث تقييم الملف من لوحة المالك' });
+      saveState(state);
+      renderOwnerAll();
+      showToast(`تم تحديث تقييم الموظف إلى ${stars} ⭐`);
     }
 
     function renderOwnerEvaluations() {
       const box = document.getElementById('ownerEvaluationsContainer');
       if (!box) return;
       const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
-      if (!approved.length) {
-        box.innerHTML = '<div class="card-sub">لا يوجد موظفون معتمدون للتقييم بعد.</div>';
-        return;
-      }
+      if (!approved.length) { box.innerHTML = '<div class="card-sub">لا يوجد موظفون معتمدون بعد.</div>'; return; }
 
       box.innerHTML = approved.map((u) => {
         const ev = getEvalForStaffUser(u);
-        const bal = getStaffBalanceAmount(u);
-        const dedCount = Number(ev.deductionCount || 0);
         const isRed = isWarning24hActive(ev), isGold = !isRed && isGoldProfileActive(ev);
-        const isOpen = activeComposer.staffId === u.id && activeComposer.actionType;
+        const openType = activeComposer.staffId === u.id ? activeComposer.actionType : '';
+        const dedCount = Number(ev.deductionCount || 0);
+        const balance = getStaffBalanceAmount(u);
+
         return `
           <div class="staff-card-box ${isRed ? 'staff-red-card' : (isGold ? 'staff-gold-card' : '')}">
-            <div style="margin-bottom:8px;">
-              <strong>${escapeHtml(u.fullName)}</strong> <span class="card-sub">(${escapeHtml(u.role)})</span>
-              <div class="card-sub">
-                رصيد الملف: <strong style="color:${bal < 0 ? 'var(--danger)' : 'var(--forest)'};">${bal < 0 ? '-' : ''}$${Math.abs(bal).toLocaleString()}</strong>
-                | التقييم: <strong>${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</strong>
-                | النجوم: <strong>${ev.goldStarsCycle || 0}/5</strong>
-                | نقاط الأسبوع: <strong>${ev.totalWeekPoints || 0}</strong>
-                | الخصومات: <span class="badge badge-late">${dedCount > 0 ? `خصم ${dedCount}` : 'لا يوجد خصم'}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <strong>${escapeHtml(u.fullName)}</strong> <span class="card-sub">(${escapeHtml(u.role)})</span>
+                <span class="badge badge-gold">الرصيد: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString()}</span>
+                <span class="badge badge-ok">نجوم: ${ev.totalGoldStars || 0} (دورة ${ev.goldStarsCycle || 0}/5)</span>
+                <span class="badge badge-ok">نقاط الأسبوع: ${ev.totalWeekPoints || 0}</span>
+                ${dedCount > 0 ? `<span class="badge badge-late">خصم ${dedCount}</span>` : ''}
+                ${isRed ? '<span class="badge badge-late">إنذار 24 ساعة</span>' : ''}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <select onchange="ownerSetRatingStars('${escapeAttr(u.id)}', this.value)" style="width:auto; padding:5px 8px; font-size:12px;">
+                  ${[5, 4.5, 4, 3.5, 3, 2.5, 2, 1].map((s) => `<option value="${s}" ${Number(ev.baseStars ?? 5) === s ? 'selected' : ''}>${s} ⭐</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-gold btn-sm" onclick="toggleActionComposer('${escapeAttr(u.id)}', 'gold_star')">نجمة ذهبية</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="toggleActionComposer('${escapeAttr(u.id)}', 'week_point')">نقطة الأسبوع</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="toggleActionComposer('${escapeAttr(u.id)}', 'warning_deduct')">إنذار وخصم</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleActionComposer('${escapeAttr(u.id)}', 'advice')">نصيحة</button>
+                ${ev.warning24h ? `<button type="button" class="btn btn-outline btn-sm" onclick="ownerClearWarning('${escapeAttr(u.id)}')">إزالة الإنذار</button>` : ''}
               </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-gold btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'grant_gold_star')">منح نجمة ذهبية</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'grant_week_point')">منح نقطة الأسبوع</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'warning_24h_deduct')">إنذار وخصم (24 ساعة)</button>
-              ${(isRed || dedCount > 0 || Number(ev.deductionTotal || 0) > 0) ? `<button type="button" class="btn btn-outline btn-sm" onclick="ownerUndoWarningAndDeduction('${escapeAttr(u.id)}')">تراجع</button>` : ''}
-              <button type="button" class="btn btn-outline btn-sm" onclick="openActionComposer('${escapeAttr(u.id)}', 'advice')">إرسال نصيحة</button>
-            </div>
             ${
-              isOpen
+              openType
                 ? `
                   <div class="action-composer-box">
-                    <input id="reason_${escapeAttr(u.id)}" type="text" placeholder="اكتب السبب أو النصيحة..." style="margin-bottom:8px;" />
-                    ${activeComposer.actionType === 'advice' ? `<input id="video_${escapeAttr(u.id)}" type="url" placeholder="رابط فيديو اختياري (https://...)" style="margin-bottom:8px;" />` : ''}
-                    <button type="button" class="btn btn-primary btn-sm" onclick="submitComposerAction('${escapeAttr(u.id)}', '${escapeAttr(activeComposer.actionType)}')">تأكيد وحفظ</button>
+                    ${openType === 'warning_deduct' ? `<div class="field"><label>مبلغ الخصم ($) — يُخصم من رصيد الموظف في ملفه</label><input id="composerAmount_${escapeAttr(u.id)}_warning_deduct" type="number" min="0" step="any" value="100" /></div>` : ''}
+                    <div class="field"><label>السبب / النصيحة</label><input id="composerReason_${escapeAttr(u.id)}_${escapeAttr(openType)}" type="text" placeholder="اكتب السبب أو النصيحة..." /></div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="submitActionFromComposer('${escapeAttr(u.id)}', '${escapeAttr(openType)}')">تأكيد وإرسال</button>
                   </div>
                 `
                 : ''
@@ -4528,60 +4936,34 @@
       }).join('');
     }
 
-    function submitComposerAction(staffId, actionType) {
-      const user = (state.staffUsers || []).find((u) => u.id === staffId);
-      const ev = ensureStaffEval(staffId);
-      ev.logs = ev.logs || [];
-      const reason = (document.getElementById(`reason_${staffId}`)?.value || '').trim();
-      if (!reason) { showToast('يرجى كتابة السبب أولاً'); return; }
-      if (actionType === 'grant_gold_star') {
-        ev.goldStarsCycle = (ev.goldStarsCycle || 0) + 1;
-        ev.totalGoldStars = (ev.totalGoldStars || 0) + 1;
-        if (ev.goldStarsCycle >= 5) {
-          ev.goldStarsCycle = 0;
-          ev.totalWeekPoints = (ev.totalWeekPoints || 0) + 1;
-          ev.weekPointActive = true;
-          ev.goldUntilDate = getUpcomingSaturdayEndStr();
-        }
-        ev.logs.unshift({ date: getLocalDateStr(), type: 'نجمة ذهبية 🌟', reason });
-      } else if (actionType === 'grant_week_point') {
-        ev.totalWeekPoints = (ev.totalWeekPoints || 0) + 1;
-        ev.weekPointActive = true;
-        ev.goldUntilDate = getUpcomingSaturdayEndStr();
-        ev.logs.unshift({ date: getLocalDateStr(), type: 'نقطة الأسبوع 🏆', reason });
-      } else if (actionType === 'warning_24h_deduct') {
-        ev.deductionCount = Number(ev.deductionCount || 0) + 1;
-        ev.deductionTotal = (ev.deductionTotal || 0) + 100;
-        if (user) adjustStaffBalance(user, -100);
-        ev.warning24h = { reason, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() };
-        ev.logs.unshift({ date: getLocalDateStr(), type: `خصم ${ev.deductionCount} — إنذار 24 ساعة`, reason });
-      } else if (actionType === 'advice') {
-        const videoUrl = sanitizeExternalUrl(document.getElementById(`video_${staffId}`)?.value || '');
-        ev.logs.unshift({ date: getLocalDateStr(), type: 'نصيحة إدارية 💡', reason, videoUrl });
-      }
-      activeComposer = { staffId: '', actionType: '' };
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم حفظ الإجراء');
-    }
-
     function renderOwnerStaff() {
       const tbody = document.getElementById('ownerStaffBody');
       if (!tbody) return;
       const list = state.staffUsers || [];
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="8">لا يوجد موظفون مسجلون بعد.</td></tr>'; return; }
-      tbody.innerHTML = list.map((u) => `
-        <tr>
-          <td><strong>${escapeHtml(u.fullName)}</strong></td>
-          <td>${escapeHtml(u.age)} / ${escapeHtml(u.gender)}</td>
-          <td dir="ltr">${escapeHtml(normalizePhoneExact(u.phone))}</td>
-          <td>${escapeHtml(u.role)}<br>${getSpecialtyCategoryBadge(u)}</td>
-          <td>${escapeHtml(u.details || '—')}</td>
-          <td><div style="display:flex; gap:6px; flex-wrap:wrap;">${u.profilePhoto ? `<img src="${u.profilePhoto}" class="id-thumb" alt="صورة" />` : ''}${u.idPhoto ? `<img src="${u.idPhoto}" class="id-thumb" alt="هوية" />` : ''}</div></td>
-          <td><span class="badge ${u.status === 'معتمد' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(u.status || 'بانتظار الموافقة')}</span></td>
-          <td><div style="display:flex; gap:6px; flex-wrap:wrap;">${u.status !== 'معتمد' ? `<button class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">موافقة</button>` : ''}<button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button></div></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = list.length
+        ? list.map((u) => `
+            <tr>
+              <td><strong>${escapeHtml(u.fullName)}</strong></td>
+              <td>${escapeHtml(u.age)} / ${escapeHtml(u.gender)}</td>
+              <td dir="ltr">${escapeHtml(normalizePhoneExact(u.phone))}</td>
+              <td>${escapeHtml(u.role)}<div style="margin-top:4px;">${getSpecialtyCategoryBadge(u)}</div></td>
+              <td style="max-width:220px;"><div class="wrapped-desc-box">${escapeHtml(u.details || '—')}</div></td>
+              <td>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${u.profilePhoto ? `<img src="${u.profilePhoto}" class="id-thumb" alt="صورة" />` : ''}
+                  ${u.idPhoto ? `<img src="${u.idPhoto}" class="id-thumb" alt="هوية" />` : '<span class="card-sub">—</span>'}
+                </div>
+              </td>
+              <td><span class="badge ${u.status === 'معتمد' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(u.status || 'بانتظار الموافقة')}</span></td>
+              <td>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                  ${u.status !== 'معتمد' ? `<button class="btn btn-primary btn-sm" onclick="ownerApproveStaffUser('${escapeAttr(u.id)}')">اعتماد</button>` : ''}
+                  <button class="btn btn-danger btn-sm" onclick="ownerDeleteStaff('${escapeAttr(u.id)}')">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="8">لا يوجد موظفون مسجلون بعد.</td></tr>';
     }
 
     function ownerDeleteStaff(id) {
@@ -4596,58 +4978,29 @@
       const box = document.getElementById('ownerArchiveContainer');
       if (!box) return;
       const approved = (state.staffUsers || []).filter((u) => u.status === 'معتمد');
-      if (!approved.length) { box.innerHTML = '<div class="card-sub">لا يوجد موظفون معتمدون بعد.</div>'; return; }
+      if (!approved.length) { box.innerHTML = '<div class="card-sub">لا يوجد سجل أداء بعد.</div>'; return; }
+
       const ranked = approved.map((u) => {
         const ev = getEvalForStaffUser(u);
+        const reports = (state.dailyReports || []).filter((r) => r.staffId === u.id || (!r.staffId && r.role === u.role));
+        const greenCount = reports.filter((r) => r.status === 'green').length;
         const taskScoreObj = getStaffTaskScoreTotal(u.id);
-        const score = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
-        return { u, ev, taskScoreObj, score };
-      }).sort((a, b) => b.score - a.score);
+        const totalScore = (Number(ev.totalWeekPoints || 0) * 100) + (Number(ev.totalGoldStars || 0) * 20) + (Number(ev.baseStars ?? 5) * 10) + (greenCount * 5) + Number(taskScoreObj.net || 0) - (Number(ev.deductionTotal || 0) * 0.2);
+        return { user: u, ev, greenCount, reportsCount: reports.length, taskScoreObj, totalScore };
+      }).sort((a, b) => b.totalScore - a.totalScore);
 
-      box.innerHTML = ranked.map((item, idx) => {
-        const isExpanded = selectedArchiveStaffId === item.u.id;
-        const bal = getStaffBalanceAmount(item.u);
+      box.innerHTML = ranked.map(({ user, ev, greenCount, reportsCount, taskScoreObj, totalScore }, idx) => {
+        const isOpen = selectedArchiveStaffId === user.id;
         return `
-          <div class="archive-rank-card ${idx === 0 ? 'top-performer' : ''}" onclick="selectedArchiveStaffId = selectedArchiveStaffId === '${escapeAttr(item.u.id)}' ? '' : '${escapeAttr(item.u.id)}'; renderOwnerArchive();">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <div><span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span> <strong>${escapeHtml(item.u.fullName)}</strong> — ${escapeHtml(item.u.role)}</div>
-              <div>الرصيد: ${bal < 0 ? '-' : ''}$${Math.abs(bal).toLocaleString()} | سكور المهام: ${item.taskScoreObj.net} | نقاط: ${item.ev.totalWeekPoints || 0} | نجوم: ${item.ev.totalGoldStars || 0} | تقييم: ${Number(item.ev.baseStars ?? 5).toFixed(1)} ⭐</div>
+          <div class="archive-rank-card ${idx === 0 ? 'top-performer' : ''}" onclick="selectedArchiveStaffId = selectedArchiveStaffId === '${escapeAttr(user.id)}' ? '' : '${escapeAttr(user.id)}'; renderOwnerArchive();">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div><span class="badge ${idx === 0 ? 'badge-gold' : 'badge-ok'}">#${idx + 1}</span> <strong>${escapeHtml(user.fullName)}</strong> <span class="card-sub">(${escapeHtml(user.role)})</span></div>
+              <div style="font-size:12px; font-weight:700; color:var(--forest);">المؤشر: ${Math.round(totalScore)} | سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقارير معتمدة: ${greenCount}/${reportsCount}</div>
             </div>
-            ${isExpanded ? `<div class="archive-drilldown-box">عدد الخصومات: ${item.ev.deductionCount || 0} | عدد السجلات: ${(item.ev.logs || []).length}</div>` : ''}
+            ${isOpen ? `<div class="archive-drilldown-box">${(ev.logs || []).length ? (ev.logs || []).slice(0, 10).map((l) => `<div>• [${escapeHtml(l.date)}] <strong>${escapeHtml(l.type)}</strong>: ${escapeHtml(l.reason)}</div>`).join('') : 'لا توجد سجلات تقييم تفصيلية بعد.'}</div>` : ''}
           </div>
         `;
       }).join('');
-    }
-
-    function ownerDeleteProperty(id) {
-      recordDeletedId('properties', id);
-      const relatedWorkshops = (state.workshops || []).filter((w) => w.propertyId === id);
-      relatedWorkshops.forEach((w) => recordDeletedId('workshops', w.id));
-      state.properties = (state.properties || []).filter((p) => p.id !== id);
-      state.workshops = (state.workshops || []).filter((w) => w.propertyId !== id);
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم حذف العقار والورشات المرتبطة به نهائياً');
-    }
-
-    function renderOwnerWorkshops() {
-      const tbody = document.getElementById('ownerWorkshopsBody');
-      if (!tbody) return;
-      const list = state.workshops || [];
-      tbody.innerHTML = list.length
-        ? list.map((w) => {
-            const prop = (state.properties || []).find((p) => p.id === w.propertyId);
-            return `<tr><td>${escapeHtml(prop ? (prop.propertyType || prop.title) : (w.propertyTitle || 'عقار'))}</td><td>${escapeHtml(w.trade)}</td><td>${escapeHtml(w.ownerName)}</td><td dir="ltr">${escapeHtml(normalizePhoneExact(w.phone))}</td><td>${Number(w.workersCount || 0)}</td><td>${escapeHtml(w.speed || '—')}</td><td>${escapeHtml(w.commitment || w.status || 'ملتزمة')}</td><td><button class="btn btn-danger btn-sm" onclick="ownerDeleteWorkshop('${escapeAttr(w.id)}')">حذف</button></td></tr>`;
-          }).join('')
-        : '<tr><td colspan="8">لا توجد ورشات مجدولة.</td></tr>';
-    }
-
-    function ownerDeleteWorkshop(id) {
-      recordDeletedId('workshops', id);
-      state.workshops = (state.workshops || []).filter((w) => w.id !== id);
-      saveState(state);
-      renderOwnerAll();
-      showToast('تم حذف الورشة نهائياً');
     }
 
     function exportSystemJson() {
@@ -4664,11 +5017,11 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
-      return String(str ?? '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     document.addEventListener('click', (e) => {
