@@ -757,9 +757,10 @@
           <div class="card-header">
             <div>
               <div class="card-title">مهامي</div>
-              <div class="card-sub">المهام اليومية | المهام السابقة | المهام المتراكمة (غير المنجزة) | المهام المرفوضة | أدوات الإكساء</div>
+              <div class="card-sub">المهام اليومية | المهام السابقة | المهام المتراكمة (غير المنجزة) | المهام المرفوضة | أدوات الإكساء | العقارات المجدولة والأرشيف</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="returnToMyProfile()">رجوع للملف الشخصي</button>
               <button type="button" id="btnViewDailyTasks" class="btn btn-primary btn-sm" onclick="switchTasksSubView('daily')">المهام اليومية</button>
               <button type="button" id="btnViewPreviousTasks" class="btn btn-outline btn-sm" onclick="switchTasksSubView('previous')">المهام السابقة</button>
               <button type="button" id="btnViewAccumulatedTasks" class="btn btn-outline btn-sm" onclick="switchTasksSubView('accumulated')">
@@ -775,7 +776,14 @@
                 <span id="badgeEksaaPropsCount" class="badge badge-royal" style="margin-right:4px;">0</span>
               </button>
               <button type="button" id="btnViewEksaaWorkshops" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('eksaa-workshops')">الورشات</button>
-              <button type="button" id="btnViewScheduledProps" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('scheduled')">العقارات المجدولة</button>
+              <button type="button" id="btnViewScheduledProps" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('scheduled')">
+                <span>العقارات المجدولة</span>
+                <span id="badgeScheduledCount" class="badge badge-ok" style="margin-right:4px;">0</span>
+              </button>
+              <button type="button" id="btnViewScheduleArchive" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTasksSubView('archive')">
+                <span>الأرشيف</span>
+                <span id="badgeArchiveCount" class="badge badge-gold" style="margin-right:4px;">0</span>
+              </button>
             </div>
           </div>
           <div id="myDailyTasksContainer"></div>
@@ -785,6 +793,7 @@
           <div id="myEksaaSummaryContainer" style="display:none;"></div>
           <div id="myEksaaWorkshopsContainer" style="display:none;"></div>
           <div id="myScheduledPropsContainer" style="display:none;"></div>
+          <div id="myScheduleArchiveContainer" style="display:none;"></div>
         </div>
       </section>
 
@@ -796,6 +805,7 @@
               <div class="card-sub">تنقّل بين الخطط أو افتح (المميزون) لعرض ترتيب الموظفين من الأعلى تميزاً وأداءً تراكمياً ونقاطاً نزولاً</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="returnToMyProfile()">رجوع للملف الشخصي</button>
               <button type="button" id="btnOpenWeeklyTasks" class="btn btn-primary btn-sm" onclick="openPeriodTasksView('weekly')">المهام الأسبوعية</button>
               <button type="button" id="btnOpenMonthlyTasks" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('monthly')">المهام الشهرية</button>
               <button type="button" id="btnOpenAnnualTasks" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('annual')">المهام السنوية</button>
@@ -815,6 +825,7 @@
               <div class="card-sub">يعرض العقار الذي تم بيعه ونسبتك الخاصة فقط وكم طلع لك من العرض</div>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="returnToMyProfile()">رجوع للملف الشخصي</button>
               <button type="button" id="btnStaffDealsAll" class="btn btn-primary btn-sm" onclick="switchStaffDealsFilter('all')">الكل</button>
               <button type="button" id="btnStaffDealsSale" class="btn btn-outline btn-sm" onclick="switchStaffDealsFilter('sale')">البيع</button>
               <button type="button" id="btnStaffDealsRent" class="btn btn-outline btn-sm" onclick="switchStaffDealsFilter('rent')">الإيجار</button>
@@ -835,6 +846,7 @@
               <div class="card-sub">التواصل مع التيم — طرح أفكار لتطوير بلان هاوس — قوانين بلان هاوس</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="returnToMyProfile()">رجوع للملف الشخصي</button>
               <button type="button" id="btnStaffCommTeam" class="btn btn-primary btn-sm" onclick="switchStaffCommTab('team')">
                 <span>التواصل مع التيم</span>
                 <span id="staffTeamTabBadge" class="badge badge-warn" style="display:none;">0</span>
@@ -928,6 +940,7 @@
     const OWNER_IMPERSONATE_KEY = 'blan_house_owner_impersonate_v1';
     const STAFF_COMM_SEEN_KEY = 'blan_house_staff_comm_seen_count_v1';
     const STAFF_IDEAS_SEEN_KEY = 'blan_house_staff_ideas_seen_count_v1';
+    const STAFF_LOGS_CLEARED_KEY = 'blan_house_staff_logs_cleared_v1';
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
 
@@ -1358,6 +1371,7 @@
         accumulatedTasks: [],
         rejectedTasks: [],
         photoSchedule: [],
+        scheduleArchive: [],
         evaluations: {},
         ideas: [],
         groupMessages: [],
@@ -1464,6 +1478,13 @@
               guidePhone: normalizePhoneExact(p.guidePhone)
             }))
           : [],
+        scheduleArchive: Array.isArray(rawData.scheduleArchive)
+          ? rawData.scheduleArchive.map((p) => ({
+              ...p,
+              ownerPhone: normalizePhoneExact(p.ownerPhone),
+              guidePhone: normalizePhoneExact(p.guidePhone)
+            }))
+          : [],
         evaluations: (rawData.evaluations && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
         ideas: Array.isArray(rawData.ideas) ? rawData.ideas : [],
         groupMessages: Array.isArray(rawData.groupMessages) ? rawData.groupMessages : [],
@@ -1528,6 +1549,8 @@
     let activeStaffDealsFilter = 'all';
     let yenalSelectedPhotoIds = [];
     let customTaskImagesDraft = {};
+    let archiveDayFilter = '';
+    let archiveSearchQuery = '';
 
     let selectedEksaaPropId = (state.properties[0] && state.properties[0].id) || '';
     let eksaaExpenseDraftRows = {};
@@ -1596,6 +1619,95 @@
     function isEksaaRole(role) {
       const r = String(role || '');
       return r.includes('إكساء') || r.includes('اكساء') || r.includes('تنفيذ مواقع') || r.includes('كميات');
+    }
+
+    function isContentWriterOnlyRole(role) {
+      const r = String(role || '');
+      const isWriter = r.includes('كاتب محتوى') || r.includes('إعلانات عقارية');
+      const isDataEntry = r.includes('إدخال البيانات');
+      return (isWriter || isDataEntry) && !isPhotoScheduleRole(r) && !isFollowUpRole(r);
+    }
+
+    function isFollowUpRole(role) {
+      const r = String(role || '');
+      return r.includes('متابعة العملاء') || r.includes('التواصل الاجتماعي');
+    }
+
+    function isPhotoScheduleRole(role) {
+      const r = String(role || '');
+      return r.includes('مصور') || r.includes('جدولة') || r.includes('مجدول') || r.includes('جولات ميدانية');
+    }
+
+    function canAccessScheduleAndArchive(user) {
+      if (!user) return false;
+      const role = String(user.role || '');
+      if (isContentWriterOnlyRole(role)) return false;
+      if (isSameStaffPerson('سعد', user) || isSameStaffPerson('وليد', user)) return true;
+      return isFollowUpRole(role) || isPhotoScheduleRole(role);
+    }
+
+    function runDailyScheduleArchiveRollover() {
+      const todayStr = getLocalDateStr();
+      const schedule = Array.isArray(state.photoSchedule) ? [...state.photoSchedule] : [];
+      const archive = Array.isArray(state.scheduleArchive) ? [...state.scheduleArchive] : [];
+      const existingArchiveIds = new Set(archive.map((a) => a.archivedFromId || a.id));
+
+      let changed = false;
+      const remaining = [];
+
+      schedule.forEach((item) => {
+        const isIncomingFromSaad = item && item.source === 'متابعة العملاء';
+        const itemDate = String(item.createdDate || item.date || (item.sentAt ? String(item.sentAt).slice(0, 10) : '') || '').trim();
+        const isHandled = Boolean(item.sentToOwner || item.photoState === 'تم التصوير');
+        const isPastDay = itemDate && itemDate < todayStr;
+
+        if (isIncomingFromSaad && !isHandled && isPastDay && !existingArchiveIds.has(item.id)) {
+          archive.unshift({
+            ...item,
+            archivedFromId: item.id,
+            archivedDate: todayStr,
+            archiveDay: itemDate,
+            archiveReason: 'ترحيل تلقائي لعدم المعالجة قبل انتقال اليوم'
+          });
+          existingArchiveIds.add(item.id);
+          changed = true;
+        } else {
+          remaining.push(item);
+        }
+      });
+
+      if (changed) {
+        state.photoSchedule = remaining;
+        state.scheduleArchive = archive;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeSystemState(state))); } catch (e) {}
+        if (!isOwnerImpersonating) {
+          db.ref(DB_PATH).set(normalizeSystemState(state)).catch(() => {});
+        }
+      }
+    }
+
+    function returnToMyProfile() {
+      const profileBtn = document.querySelector('.nav-btn[data-tab="sec-profile"]');
+      switchStaffTab('sec-profile', profileBtn || null);
+    }
+
+    function getClearedLogsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STAFF_LOGS_CLEARED_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function clearMyProfileAlertsCounter() {
+      if (!currentStaff) return;
+      const ev = getEvalForStaff(currentStaff);
+      const logs = Array.isArray(ev.logs) ? ev.logs : [];
+      const cleared = getClearedLogsMap();
+      cleared[currentStaff.id] = logs.length;
+      try { localStorage.setItem(STAFF_LOGS_CLEARED_KEY, JSON.stringify(cleared)); } catch (e) {}
+      renderProfileCard();
+      showToast('تم تصفير عداد التنبيهات والسجلات الجديدة');
     }
 
     function getPropertySpentTotal(prop) {
@@ -2068,15 +2180,6 @@
       return state.evaluations[user.id] || state.evaluations[user.role] || {};
     }
 
-    function isContentDataRole(role) {
-      return String(role || '').includes('إدخال البيانات') || String(role || '').includes('محتوى');
-    }
-
-    function isPhotoScheduleRole(role) {
-      const r = String(role || '');
-      return r.includes('مصور') || r.includes('جدولة') || r.includes('مجدول') || r.includes('جولات ميدانية');
-    }
-
     function getStaffCustomTasks(staffId) {
       if (!staffId || !state.customStaffTasks) return [];
       const arr = state.customStaffTasks[staffId];
@@ -2120,9 +2223,15 @@
       if (!currentStaff || currentStaff.status !== 'معتمد') return;
       const accCount = getStaffAccumulatedTasks(currentStaff.id).length;
       const rejCount = getStaffRejectedTasks(currentStaff.id).length;
+      const schedCount = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء').length;
+      const archCount = (state.scheduleArchive || []).length;
+
       const accBadge = document.getElementById('badgeAccumulatedCount');
       const rejBadge = document.getElementById('badgeRejectedCount');
       const eksaaBadge = document.getElementById('badgeEksaaPropsCount');
+      const schedBadge = document.getElementById('badgeScheduledCount');
+      const archBadge = document.getElementById('badgeArchiveCount');
+
       if (accBadge) {
         accBadge.style.display = accCount > 0 ? 'inline-block' : 'none';
         accBadge.textContent = String(accCount);
@@ -2132,6 +2241,8 @@
         rejBadge.textContent = String(rejCount);
       }
       if (eksaaBadge) eksaaBadge.textContent = String((state.properties || []).length);
+      if (schedBadge) schedBadge.textContent = String(schedCount);
+      if (archBadge) archBadge.textContent = String(archCount);
     }
 
     function copyTextToClipboard(text, msg) {
@@ -2279,6 +2390,8 @@
 
     function refreshActiveViews() {
       if (checkIsolatedPropertyViewer()) return;
+
+      runDailyScheduleArchiveRollover();
 
       if (restoreOwnerImpersonationIfRequested()) {
         // المعاينة الصامتة مفعّلة
@@ -2720,6 +2833,10 @@
       if (currentStaff.profilePhoto) { avatarEl.src = currentStaff.profilePhoto; avatarEl.style.display = 'block'; }
       else { avatarEl.style.display = 'none'; }
 
+      const clearedMap = getClearedLogsMap();
+      const clearedCount = Number(clearedMap[currentStaff.id] || 0);
+      const unreadLogsCount = Math.max(0, (ev.logs || []).length - clearedCount);
+
       const recentLogs = (ev.logs || []).map((l) => {
         const safeVideo = sanitizeExternalUrl(l.videoUrl);
         return `
@@ -2748,7 +2865,13 @@
           <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0} | صافي سكور المهام: ${taskScores.net} (مكتسب: +${taskScores.earned} | مرفوض: -${taskScores.deducted})</div>
         </div>
         <div class="messages-panel-box">
-          <div class="card-title" style="font-size:16px; margin-bottom:10px;">آخر السجلات والأسباب والرسائل</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="card-title" style="font-size:16px; margin:0;">آخر السجلات والأسباب والرسائل</div>
+              <span class="badge ${unreadLogsCount > 0 ? 'badge-red' : 'badge-ok'}">${unreadLogsCount} غير مقروء</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearMyProfileAlertsCounter()">تصفير عداد التنبيهات</button>
+          </div>
           ${recentLogs || '<div class="card-sub">لا توجد رسائل أو سجلات إدارية حتى الآن.</div>'}
         </div>
       `;
@@ -2797,13 +2920,25 @@
     }
 
     function refreshTasksSectionVisibility() {
+      runDailyScheduleArchiveRollover();
       updateTaskSubViewBadges();
       const isEksaa = currentStaff && isEksaaRole(currentStaff.role);
+      const canScheduleArchive = currentStaff && canAccessScheduleAndArchive(currentStaff);
+
       const eksaaSummaryBtn = document.getElementById('btnViewEksaaDailySummary');
       const eksaaWsBtn = document.getElementById('btnViewEksaaWorkshops');
+      const schedBtn = document.getElementById('btnViewScheduledProps');
+      const archBtn = document.getElementById('btnViewScheduleArchive');
+
       if (eksaaSummaryBtn) eksaaSummaryBtn.style.display = isEksaa ? 'inline-flex' : 'none';
       if (eksaaWsBtn) eksaaWsBtn.style.display = isEksaa ? 'inline-flex' : 'none';
+      if (schedBtn) schedBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
+      if (archBtn) archBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
+
       if (!isEksaa && (activeTasksSubView === 'eksaa-summary' || activeTasksSubView === 'eksaa-workshops')) {
+        activeTasksSubView = 'daily';
+      }
+      if (!canScheduleArchive && (activeTasksSubView === 'scheduled' || activeTasksSubView === 'archive')) {
         activeTasksSubView = 'daily';
       }
       switchTasksSubView(activeTasksSubView);
@@ -2949,8 +3084,13 @@
     }
 
     function switchTasksSubView(mode) {
-      const allowed = ['daily', 'previous', 'accumulated', 'rejected', 'eksaa-summary', 'eksaa-workshops', 'scheduled'];
+      const allowed = ['daily', 'previous', 'accumulated', 'rejected', 'eksaa-summary', 'eksaa-workshops', 'scheduled', 'archive'];
       activeTasksSubView = allowed.includes(mode) ? mode : 'daily';
+
+      if ((activeTasksSubView === 'scheduled' || activeTasksSubView === 'archive') && !canAccessScheduleAndArchive(currentStaff)) {
+        activeTasksSubView = 'daily';
+        showToast('هذا القسم مخصص لمسؤول متابعة العملاء ومصور/مجدول الجولات فقط');
+      }
 
       const panels = {
         daily: 'myDailyTasksContainer',
@@ -2959,7 +3099,8 @@
         rejected: 'myRejectedTasksContainer',
         'eksaa-summary': 'myEksaaSummaryContainer',
         'eksaa-workshops': 'myEksaaWorkshopsContainer',
-        scheduled: 'myScheduledPropsContainer'
+        scheduled: 'myScheduledPropsContainer',
+        archive: 'myScheduleArchiveContainer'
       };
       Object.entries(panels).forEach(([key, id]) => {
         const el = document.getElementById(id);
@@ -2973,7 +3114,8 @@
         rejected: 'btnViewRejectedTasks',
         'eksaa-summary': 'btnViewEksaaDailySummary',
         'eksaa-workshops': 'btnViewEksaaWorkshops',
-        scheduled: 'btnViewScheduledProps'
+        scheduled: 'btnViewScheduledProps',
+        archive: 'btnViewScheduleArchive'
       };
       Object.entries(buttons).forEach(([key, id]) => {
         const btn = document.getElementById(id);
@@ -2988,6 +3130,7 @@
       else if (activeTasksSubView === 'eksaa-summary') renderEksaaDailySummary();
       else if (activeTasksSubView === 'eksaa-workshops') renderEksaaWorkshops();
       else if (activeTasksSubView === 'scheduled') renderScheduledPropertiesForYenal();
+      else if (activeTasksSubView === 'archive') renderScheduleArchiveView();
       else renderMyDailyTasks();
     }
 
@@ -3240,7 +3383,13 @@
     function renderScheduledPropertiesForYenal() {
       const box = document.getElementById('myScheduledPropsContainer');
       if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
+      if (!canAccessScheduleAndArchive(currentStaff)) {
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">غير مصرح بالوصول إلى العقارات المجدولة.</div></div>';
+        return;
+      }
+
       const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
+      updateTaskSubViewBadges();
 
       if (!incomingFromSaad.length) {
         box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد عقارات مجدولة واردة من متابعة العملاء حالياً.</div></div>';
@@ -3253,7 +3402,7 @@
       box.innerHTML = `
         <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <strong>العقارات المجدولة للتصوير (الواردة من متابعة العملاء)</strong>
+            <strong>العقارات المجدولة للتصوير (${incomingFromSaad.length})</strong>
             <div class="card-sub">تصنيف الاثنين: ${mondayCount} | تصنيف الأربعاء: ${wednesdayCount}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -3306,6 +3455,125 @@
       `;
     }
 
+    function restoreArchivedScheduleItem(archiveId) {
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const archive = Array.isArray(state.scheduleArchive) ? [...state.scheduleArchive] : [];
+      const idx = archive.findIndex((x) => x.id === archiveId || x.archivedFromId === archiveId);
+      if (idx === -1) return;
+      const item = archive[idx];
+      archive.splice(idx, 1);
+
+      const restored = {
+        ...item,
+        source: 'متابعة العملاء',
+        createdDate: getLocalDateStr(),
+        sentToOwner: false,
+        photoState: 'بانتظار التصوير',
+        status: 'مُعاد من الأرشيف'
+      };
+      delete restored.archivedFromId;
+      delete restored.archivedDate;
+      delete restored.archiveDay;
+      delete restored.archiveReason;
+
+      state.scheduleArchive = archive;
+      state.photoSchedule = [restored, ...(state.photoSchedule || [])];
+      saveState(state);
+      renderScheduleArchiveView();
+      showToast('تمت إعادة العقار إلى العقارات المجدولة');
+    }
+
+    function renderScheduleArchiveView() {
+      const box = document.getElementById('myScheduleArchiveContainer');
+      if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
+      if (!canAccessScheduleAndArchive(currentStaff)) {
+        box.innerHTML = '<div class="sub-box"><div class="card-sub">غير مصرح بالوصول إلى الأرشيف.</div></div>';
+        return;
+      }
+
+      const archive = Array.isArray(state.scheduleArchive) ? state.scheduleArchive : [];
+      updateTaskSubViewBadges();
+
+      const daysSet = new Set();
+      archive.forEach((item) => {
+        const d = String(item.archiveDay || item.createdDate || item.archivedDate || '').trim();
+        if (d) daysSet.add(d);
+      });
+      const daysList = Array.from(daysSet).sort((a, b) => b.localeCompare(a));
+
+      const q = archiveSearchQuery.trim().toLowerCase();
+      const filtered = archive.filter((item) => {
+        const d = String(item.archiveDay || item.createdDate || item.archivedDate || '').trim();
+        if (archiveDayFilter && d !== archiveDayFilter) return false;
+        if (!q) return true;
+        const hay = [
+          item.ownerName,
+          item.propertyTitle,
+          item.ownerPhone,
+          item.guidePhone,
+          item.locationOrLink,
+          item.specs,
+          item.shootDay,
+          item.status
+        ].map((v) => String(v || '').toLowerCase()).join(' ');
+        return hay.includes(q);
+      });
+
+      box.innerHTML = `
+        <div class="sub-box" style="background:#fffdf4; border-color:var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="font-size:16px;">أرشيف العقارات المجدولة (${filtered.length} / ${archive.length})</div>
+              <div class="card-sub">يُرحّل تلقائياً العناصر غير المعالجة عند انتقال اليوم دون تكرار</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="archiveDayFilterSelect">فلتر الأيام</label>
+              <select id="archiveDayFilterSelect" onchange="archiveDayFilter = this.value; renderScheduleArchiveView();">
+                <option value="">كل الأيام</option>
+                ${daysList.map((d) => `<option value="${escapeAttr(d)}" ${archiveDayFilter === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="archiveSearchInput">بحث سريع (الاسم، الرقم، اللوكيشن، التفاصيل)</label>
+              <input id="archiveSearchInput" type="search" value="${escapeAttr(archiveSearchQuery)}" placeholder="ابحث هنا..." oninput="archiveSearchQuery = this.value; renderScheduleArchiveView();" />
+            </div>
+          </div>
+        </div>
+        ${filtered.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>اليوم</th><th>العارض / العقار</th><th>الأرقام</th><th>اللوكيشن</th><th>التفاصيل</th><th>إجراء</th></tr></thead>
+              <tbody>
+                ${filtered.map((item) => `
+                  <tr>
+                    <td>
+                      <div><strong>${escapeHtml(item.archiveDay || item.createdDate || '—')}</strong></div>
+                      <div class="card-sub">أُرشف: ${escapeHtml(item.archivedDate || '—')}</div>
+                    </td>
+                    <td><strong>${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong></td>
+                    <td>
+                      <div>مالك: ${escapeHtml(normalizePhoneExact(item.ownerPhone) || '—')}</div>
+                      <div class="card-sub">دليل: ${escapeHtml(normalizePhoneExact(item.guidePhone) || '—')}</div>
+                    </td>
+                    <td>
+                      <div>${escapeHtml(item.locationOrLink || '—')}</div>
+                      ${item.locationOrLink ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink)}', 'تم نسخ الموقع')">نسخ</button>` : ''}
+                    </td>
+                    <td>${escapeHtml(item.specs || '—')}</td>
+                    <td>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="restoreArchivedScheduleItem('${escapeAttr(item.id)}')">إعادة للمجدولة</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<div class="sub-box"><div class="card-sub">لا توجد عناصر مطابقة في الأرشيف.</div></div>'}
+      `;
+    }
+
     function getTodayStaffReport(user) {
       const today = getLocalDateStr();
       return (state.dailyReports || []).find((r) => (r.staffId === user.id || (!r.staffId && r.role === user.role)) && r.date === today) || null;
@@ -3346,8 +3614,11 @@
       const todayStr = getLocalDateStr();
       const dayOfWeek = new Date().getDay();
       const role = currentStaff.role;
+      const canScheduleArchive = canAccessScheduleAndArchive(currentStaff);
       const schedBtn = document.getElementById('btnViewScheduledProps');
-      if (schedBtn) schedBtn.style.display = isPhotoScheduleRole(role) || isContentDataRole(role) ? 'inline-flex' : 'none';
+      const archBtn = document.getElementById('btnViewScheduleArchive');
+      if (schedBtn) schedBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
+      if (archBtn) archBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
 
       const existingReport = getTodayStaffReport(currentStaff);
       const ev = getEvalForStaff(currentStaff);
@@ -3843,6 +4114,7 @@
     }
 
     if (!checkIsolatedPropertyViewer()) {
+      runDailyScheduleArchiveRollover();
       restoreStaffSessionOnLoad();
       applySessionGateUI();
     }
