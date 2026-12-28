@@ -606,7 +606,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">2. الموظفون المسجلون والأرصدة التلقائية ($)</div>
-              <div class="card-sub">تحكم كامل بالرصيد (+ زيادة / - نقصان / رصيد سالب عند الخصم / تصفير الراتب آخر الشهر) — اضغط على أي موظف لفتح بروفايله الكامل</div>
+              <div class="card-sub">تحكم كامل بالرصيد (+ زيادة / - نقصان / رصيد سالب عند الخصم / تصفير الراتب آخر الشهر) — اضغط على أي موظف لفتح بروفايله الكامل أو مشاهدة ملفه الشخصي كموظف</div>
             </div>
             <input id="registeredStaffSearchInput" type="text" placeholder="ابحث بالاسم أو التخصص أو الجوال..." oninput="renderRegisteredStaffDirectory()" style="max-width:300px;" />
           </div>
@@ -1129,6 +1129,7 @@
     const db = firebase.database();
     const STORAGE_KEY = 'blan_house_system_v2';
     const OWNER_SESSION_KEY = 'blan_house_owner_unlocked_v1';
+    const OWNER_IMPERSONATE_KEY = 'blan_house_owner_impersonate_v1';
     const OWNER_COMM_SEEN_KEY = 'blan_house_owner_comm_seen_count_v1';
     const OWNER_IDEAS_SEEN_KEY = 'blan_house_owner_ideas_seen_count_v1';
     const OWNER_PRIV_SEEN_KEY = 'blan_house_owner_priv_seen_ids_v1';
@@ -1136,6 +1137,8 @@
     const OWNER_NAME = 'إبراهيم حويش';
     const DB_PATH = STORAGE_KEY;
     const WORK_END_HOUR = 21;
+
+    const SCHEDULE_TARGET_ROLE = 'مصور ومجدول جولات ميدانية وإدخال البيانات والعروض في موقع بلان هاوس';
 
     const EKSAA_STAGES = [
       '1. الهدم والتأسيس',
@@ -1264,6 +1267,20 @@
       return '<span class="badge badge-warn">تخصص خارج القائمة (أخرى)</span>';
     }
 
+    function impersonateStaffInPortal(staffId) {
+      const user = (state.staffUsers || []).find((u) => u.id === staffId);
+      if (!user) { showToast('تعذر العثور على الموظف'); return; }
+      try {
+        localStorage.setItem(OWNER_IMPERSONATE_KEY, JSON.stringify({
+          staffId: user.id,
+          ownerUnlocked: true,
+          startedAt: Date.now()
+        }));
+      } catch (e) {}
+      const base = window.location.href.replace(/[^/]*$/, 'staff.html');
+      window.location.href = `${base}?impersonate=${encodeURIComponent(user.id)}`;
+    }
+
     function toggleHamburgerMenu() {
       document.getElementById('ownerHamburgerMenu')?.classList.toggle('open');
     }
@@ -1345,7 +1362,6 @@
       return new Date().getHours() >= WORK_END_HOUR;
     }
 
-    // حساب السكور الزمني حسب عدد الأيام منذ بداية 2026/2027 (أسبوعي 7 أيام / شهري 30 يوم / سنوي 365 يوم)
     function computeTimeBasedScores(goalsMeta) {
       const now = new Date();
       const meta = goalsMeta || {};
@@ -1476,8 +1492,22 @@
         });
       }
 
+      const rawStaffUsers = Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers.map((u) => {
+        const user = { ...u, skills: Array.isArray(u.skills) ? u.skills : [] };
+        const n = String(user.fullName || '').trim();
+        if (n.includes('سعد') && (!user.role || user.role.includes('تواصل'))) {
+          user.role = 'مسؤول التواصل الاجتماعي ومتابعة العملاء';
+          user.specialtyCategory = 'core';
+        }
+        if (n.includes('مجد') && (!user.role || isEksaaRole(user.role))) {
+          user.role = 'مشرف إكساء وتنفيذ مواقع';
+          user.specialtyCategory = 'core';
+        }
+        return user;
+      }) : [];
+
       const base = {
-        staffUsers: Array.isArray(rawData && rawData.staffUsers) ? rawData.staffUsers : [],
+        staffUsers: rawStaffUsers,
         properties: Array.isArray(rawData && rawData.properties) ? rawData.properties.map(normalizePropertyItem) : [],
         workshops: Array.isArray(rawData && rawData.workshops) ? rawData.workshops : [],
         eksaaDailySummaries: mergedSummaries,
@@ -1513,7 +1543,8 @@
           ? rawData.photoSchedule.map((p) => ({
               ...p,
               ownerPhone: normalizePhoneExact(p.ownerPhone),
-              guidePhone: normalizePhoneExact(p.guidePhone)
+              guidePhone: normalizePhoneExact(p.guidePhone),
+              targetRole: p.targetRole || SCHEDULE_TARGET_ROLE
             }))
           : [],
         evaluations: (rawData && typeof rawData.evaluations === 'object' && !Array.isArray(rawData.evaluations)) ? rawData.evaluations : {},
@@ -3854,8 +3885,11 @@
                   <div class="card-sub">${escapeHtml(user.role)}</div>
                 </div>
               </div>
-              <div style="font-size:12px; font-weight:700; color:${balance < 0 ? 'var(--danger)' : 'var(--forest)'};">
-                الرصيد: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString()} | سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:700; color:${balance < 0 ? 'var(--danger)' : 'var(--forest)'};">
+                  الرصيد: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString()} | سكور المهام: ${taskScoreObj.net} | نقاط: ${ev.totalWeekPoints || 0} | نجوم: ${ev.totalGoldStars || 0} | تقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐ | تقارير معتمدة: ${approvedReportsCount}
+                </span>
+                <button type="button" class="btn btn-gold btn-sm" onclick="event.stopPropagation(); impersonateStaffInPortal('${escapeAttr(user.id)}')">مشاهدة الملف الشخصي</button>
               </div>
             </div>
           </div>
@@ -3866,6 +3900,7 @@
       const selected = ranked.find((x) => x.user.id === selectedStaffProfileId);
       if (!selected) { detailBox.innerHTML = ''; return; }
       const { user, ev, reports, approvedReportsCount, taskScoreObj, balance } = selected;
+      const skills = Array.isArray(user.skills) ? user.skills : [];
 
       detailBox.innerHTML = `
         <div class="sub-box" style="background:#fffdf9; border:2px solid var(--forest);">
@@ -3874,7 +3909,10 @@
               ${user.profilePhoto ? `<img src="${user.profilePhoto}" class="id-thumb" alt="بروفايل" />` : ''}
               <div><div class="card-title">بروفايل الموظف: ${escapeHtml(user.fullName)}</div><div class="card-sub">${escapeHtml(user.role)}</div></div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="selectedStaffProfileId = ''; renderRegisteredStaffDirectory();">إغلاق البروفايل</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="impersonateStaffInPortal('${escapeAttr(user.id)}')">مشاهدة الملف الشخصي (دخول كموظف)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="selectedStaffProfileId = ''; renderRegisteredStaffDirectory();">إغلاق البروفايل</button>
+            </div>
           </div>
           <div class="grid-3" style="margin-bottom:12px;">
             <div class="kpi-box"><div class="kpi-num" style="color:${balance < 0 ? 'var(--danger)' : 'var(--forest)'};">${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString()}</div><div class="kpi-label">الرصيد الحالي</div></div>
@@ -3886,6 +3924,22 @@
             <div><strong>الجوال:</strong> <span dir="ltr">${escapeHtml(normalizePhoneExact(user.phone))}</span> | <strong>العمر:</strong> ${escapeHtml(user.age)} | <strong>الجنس:</strong> ${escapeHtml(user.gender)}</div>
             <div style="margin-top:6px;"><strong>الخبرة والبيانات:</strong> ${escapeHtml(user.details || '—')}</div>
             ${user.idPhoto ? `<div style="margin-top:10px;"><div class="card-sub">صورة الهوية (سرية)</div><img src="${user.idPhoto}" class="id-thumb" style="width:120px; height:90px;" alt="صورة الهوية" /></div>` : ''}
+          </div>
+          <div class="sub-box" style="background:#fffdf4; border-color:var(--gold);">
+            <div style="font-weight:700; color:var(--forest); margin-bottom:6px;">المهارات والكورسات المضافة (${skills.length}) — مرجع الترقية ورفع الرتبة</div>
+            ${
+              skills.length
+                ? skills.map((sk) => `
+                    <div class="sub-box" style="background:#fff; margin-bottom:6px;">
+                      <strong>${escapeHtml(sk.title || '')}</strong>
+                      <span class="badge badge-ok">${escapeHtml(sk.type || 'مهارة')}</span>
+                      <span class="badge badge-gold">${escapeHtml(sk.level || 'متوسط')}</span>
+                      <span class="card-sub">(${escapeHtml(sk.date || '')})</span>
+                      ${sk.note ? `<div class="card-sub" style="margin-top:4px;">${escapeHtml(sk.note)}</div>` : ''}
+                    </div>
+                  `).join('')
+                : '<div class="card-sub">لم يضف هذا الموظف مهارات أو كورسات جديدة بعد.</div>'
+            }
           </div>
           <div class="card-sub">إجمالي السجلات اليومية: ${reports.length}</div>
         </div>
@@ -4114,6 +4168,7 @@
                 ${lateAlert}
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="impersonateStaffInPortal('${escapeAttr(u.id)}')">مشاهدة الملف الشخصي</button>
                 ${rep ? `<button type="button" class="btn btn-outline btn-sm" onclick="toggleTaskReviewPanel('${escapeAttr(reviewKey)}')">${isReviewOpen ? 'إغلاق المهام اليومية' : 'المهام اليومية والمراجعة'}</button>` : ''}
                 ${rep && workflowStatus !== 'green' ? `<button type="button" class="btn btn-primary btn-sm" onclick="ownerApproveDailyReport('${escapeAttr(rep.id)}')">اعتماد وموافقة (أخضر)</button>` : ''}
               </div>
