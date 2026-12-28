@@ -1551,6 +1551,9 @@
     let customTaskImagesDraft = {};
     let archiveDayFilter = '';
     let archiveSearchQuery = '';
+    let saadPropertyDraftRows = [
+      { id: 'saad-draft-' + Date.now(), ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }
+    ];
 
     let selectedEksaaPropId = (state.properties[0] && state.properties[0].id) || '';
     let eksaaExpenseDraftRows = {};
@@ -1638,12 +1641,25 @@
       return r.includes('مصور') || r.includes('جدولة') || r.includes('مجدول') || r.includes('جولات ميدانية');
     }
 
-    function canAccessScheduleAndArchive(user) {
+    function isSocialIntakeStaff(user) {
       if (!user) return false;
       const role = String(user.role || '');
+      if (isPhotoScheduleRole(role)) return false;
+      if (isFollowUpRole(role)) return true;
+      return isSameStaffPerson('سعد', user);
+    }
+
+    function isTourSchedulerStaff(user) {
+      if (!user) return false;
+      const role = String(user.role || '');
+      if (isPhotoScheduleRole(role)) return true;
       if (isContentWriterOnlyRole(role)) return false;
-      if (isSameStaffPerson('سعد', user) || isSameStaffPerson('وليد', user)) return true;
-      return isFollowUpRole(role) || isPhotoScheduleRole(role);
+      return isSameStaffPerson('وليد', user);
+    }
+
+    function canAccessScheduleAndArchive(user) {
+      if (!user) return false;
+      return isSocialIntakeStaff(user) || isTourSchedulerStaff(user);
     }
 
     function runDailyScheduleArchiveRollover() {
@@ -3129,9 +3145,242 @@
       else if (activeTasksSubView === 'rejected') renderRejectedTasks();
       else if (activeTasksSubView === 'eksaa-summary') renderEksaaDailySummary();
       else if (activeTasksSubView === 'eksaa-workshops') renderEksaaWorkshops();
-      else if (activeTasksSubView === 'scheduled') renderScheduledPropertiesForYenal();
+      else if (activeTasksSubView === 'scheduled') {
+        if (isSocialIntakeStaff(currentStaff)) renderSaadPropertyIntakeView();
+        else renderScheduledPropertiesForYenal();
+      }
       else if (activeTasksSubView === 'archive') renderScheduleArchiveView();
       else renderMyDailyTasks();
+    }
+
+    function addSaadPropertyDraftRow() {
+      saadPropertyDraftRows.push({
+        id: 'saad-draft-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        ownerName: '',
+        ownerPhone: '',
+        guidePhone: '',
+        locationOrLink: '',
+        specs: ''
+      });
+      renderSaadPropertyIntakeView();
+    }
+
+    function removeSaadPropertyDraftRow(rowId) {
+      saadPropertyDraftRows = saadPropertyDraftRows.filter((r) => r.id !== rowId);
+      if (!saadPropertyDraftRows.length) {
+        saadPropertyDraftRows = [{ id: 'saad-draft-' + Date.now(), ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }];
+      }
+      renderSaadPropertyIntakeView();
+    }
+
+    function updateSaadDraftRowField(rowId, field, value) {
+      const row = saadPropertyDraftRows.find((r) => r.id === rowId);
+      if (!row) return;
+      row[field] = (field === 'ownerPhone' || field === 'guidePhone') ? normalizePhoneExact(value) : value;
+    }
+
+    function saveAndSendSaadPropertiesToScheduler() {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+
+      const todayStr = getLocalDateStr();
+      const validRows = saadPropertyDraftRows
+        .map((r) => ({
+          ownerName: String(r.ownerName || '').trim(),
+          ownerPhone: normalizePhoneExact(r.ownerPhone),
+          guidePhone: normalizePhoneExact(r.guidePhone),
+          locationOrLink: String(r.locationOrLink || '').trim(),
+          specs: String(r.specs || '').trim()
+        }))
+        .filter((r) => r.ownerName || r.ownerPhone || r.specs || r.locationOrLink);
+
+      if (!validRows.length) {
+        showToast('يرجى إدخال بيانات عميل أو عقار واحد على الأقل قبل الحفظ والإرسال');
+        return;
+      }
+
+      const newItems = validRows.map((r, idx) => ({
+        id: 'photo-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+        source: 'متابعة العملاء',
+        addedByStaffId: currentStaff.id,
+        addedByStaffName: currentStaff.fullName,
+        ownerName: r.ownerName || 'عميل / عارض عقار',
+        propertyTitle: r.ownerName || 'عرض عقاري جديد',
+        ownerPhone: r.ownerPhone,
+        guidePhone: r.guidePhone,
+        locationOrLink: r.locationOrLink,
+        specs: r.specs,
+        shootDay: '',
+        scheduledTime: '',
+        photoState: 'بانتظار التصوير',
+        status: 'بانتظار تحديد يوم ووقت التصوير',
+        createdDate: todayStr,
+        sentAt: new Date().toISOString()
+      }));
+
+      state.photoSchedule = [...newItems, ...(state.photoSchedule || [])];
+      saadPropertyDraftRows = [
+        { id: 'saad-draft-' + Date.now(), ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }
+      ];
+
+      saveState(state);
+      renderSaadPropertyIntakeView();
+      updateTaskSubViewBadges();
+      showToast(`تم حفظ وإرسال ${newItems.length} عقار إلى مصور ومجدول الجولات الميدانية`);
+    }
+
+    function deleteSaadSentScheduleItem(itemId) {
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      state.photoSchedule = (state.photoSchedule || []).filter((p) => p.id !== itemId);
+      saveState(state);
+      renderSaadPropertyIntakeView();
+      updateTaskSubViewBadges();
+      showToast('تم حذف العقار من القائمة المرسلة');
+    }
+
+    function renderSaadPropertyIntakeView() {
+      const box = document.getElementById('myScheduledPropsContainer');
+      if (!box || !currentStaff || currentStaff.status !== 'معتمد') return;
+
+      const sentList = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
+      updateTaskSubViewBadges();
+
+      box.innerHTML = `
+        <div class="sub-box" style="background:#fffdf4; border:2px solid var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <div class="card-title" style="font-size:16px;">إدخال العقارات المجدولة للعملاء والعارضين</div>
+              <div class="card-sub">أضف عميلاً أو أكثر مع تفاصيل العقار؛ تنتقل مباشرة إلى مصور ومجدول الجولات الميدانية لتحديد يوم ووقت التصوير</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="addSaadPropertyDraftRow()">+ إضافة عقار / عميل آخر</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveAndSendSaadPropertiesToScheduler()">حفظ وإرسال الكل للمجدول</button>
+            </div>
+          </div>
+
+          ${saadPropertyDraftRows.map((row, idx) => `
+            <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong>العقار / العميل #${idx + 1}</strong>
+                ${saadPropertyDraftRows.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeSaadPropertyDraftRow('${escapeAttr(row.id)}')">حذف السطر</button>` : ''}
+              </div>
+              <div class="grid-3">
+                <div class="field" style="margin-bottom:8px;">
+                  <label>اسم العميل / العارض *</label>
+                  <input type="text" value="${escapeAttr(row.ownerName || '')}" placeholder="مثال: أبو محمد — شقة المزة" oninput="updateSaadDraftRowField('${escapeAttr(row.id)}', 'ownerName', this.value)" />
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label>رقم المالك الأساسي *</label>
+                  <input type="tel" value="${escapeAttr(row.ownerPhone || '')}" placeholder="0940482628" oninput="updateSaadDraftRowField('${escapeAttr(row.id)}', 'ownerPhone', this.value)" />
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label>رقم الدليل (إن وجد)</label>
+                  <input type="tel" value="${escapeAttr(row.guidePhone || '')}" placeholder="09xxxxxxxx" oninput="updateSaadDraftRowField('${escapeAttr(row.id)}', 'guidePhone', this.value)" />
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label>رابط اللوكيشن أو العنوان</label>
+                <input type="text" value="${escapeAttr(row.locationOrLink || '')}" placeholder="ألصق رابط خرائط جوجل أو اكتب العنوان التفصيلي" oninput="updateSaadDraftRowField('${escapeAttr(row.id)}', 'locationOrLink', this.value)" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>وصف العقار كامل (النوع، المساحة، الطابق، السعر المطلوب، التفاصيل)</label>
+                <textarea placeholder="اكتب كافة تفاصيل العقار المعروض للبيع..." oninput="updateSaadDraftRowField('${escapeAttr(row.id)}', 'specs', this.value)">${escapeHtml(row.specs || '')}</textarea>
+              </div>
+            </div>
+          `).join('')}
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addSaadPropertyDraftRow()">+ إضافة عقار آخر</button>
+            <button type="button" class="btn btn-primary" onclick="saveAndSendSaadPropertiesToScheduler()">حفظ وإرسال العقارات للمصور والمجدول</button>
+          </div>
+        </div>
+
+        <div class="sub-box" style="margin-bottom:0;">
+          <div class="card-title" style="font-size:15px; margin-bottom:8px;">العقارات المرسلة حالياً بانتظار الجدولة والتصوير (${sentList.length})</div>
+          ${sentList.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>العميل / العارض</th><th>الأرقام</th><th>اللوكيشن</th><th>وصف العقار</th><th>حالة الجدولة</th><th>إجراء</th></tr></thead>
+                <tbody>
+                  ${sentList.map((item, idx) => `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td><strong>${escapeHtml(item.ownerName || item.propertyTitle || '—')}</strong><div class="card-sub">${escapeHtml(item.createdDate || '')}</div></td>
+                      <td><div>مالك: ${escapeHtml(normalizePhoneExact(item.ownerPhone) || '—')}</div><div class="card-sub">دليل: ${escapeHtml(normalizePhoneExact(item.guidePhone) || '—')}</div></td>
+                      <td>${escapeHtml(item.locationOrLink || '—')}</td>
+                      <td>${escapeHtml(item.specs || '—')}</td>
+                      <td>
+                        <span class="badge ${item.shootDay ? 'badge-ok' : 'badge-warn'}">${escapeHtml(item.shootDay ? 'يوم التصوير: ' + item.shootDay : 'بانتظار تحديد اليوم')}</span>
+                        ${item.scheduledTime ? `<div class="card-sub">الوقت: ${escapeHtml(item.scheduledTime)}</div>` : ''}
+                        <div class="card-sub">${escapeHtml(item.photoState || 'بانتظار التصوير')}</div>
+                      </td>
+                      <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteSaadSentScheduleItem('${escapeAttr(item.id)}')">حذف</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div class="card-sub">لم يتم إرسال عقارات مجدولة اليوم بعد.</div>'}
+        </div>
+      `;
+    }
+
+    function sendDayGroupScheduleToManager(dayKey) {
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
+      const targets = incomingFromSaad.filter((item) => {
+        const d = String(item.shootDay || '').trim() || 'غير محدد اليوم';
+        return d === dayKey;
+      });
+
+      if (!targets.length) {
+        showToast('لا توجد عقارات في جدول هذا اليوم');
+        return;
+      }
+
+      const todayStr = getLocalDateStr();
+      const archive = Array.isArray(state.scheduleArchive) ? [...state.scheduleArchive] : [];
+      const existingArchiveIds = new Set(archive.map((a) => a.archivedFromId || a.id));
+      const sentIds = new Set();
+
+      targets.forEach((item) => {
+        const ownerPhoneEl = document.getElementById(`yenalOwnerPhone_${item.id}`);
+        if (ownerPhoneEl) item.ownerPhone = normalizePhoneExact(ownerPhoneEl.value);
+        const guidePhoneEl = document.getElementById(`yenalGuidePhone_${item.id}`);
+        if (guidePhoneEl) item.guidePhone = normalizePhoneExact(guidePhoneEl.value);
+        const timeEl = document.getElementById(`yenalSchedTime_${item.id}`);
+        if (timeEl) item.scheduledTime = timeEl.value.trim();
+        const dayEl = document.getElementById(`yenalSchedDay_${item.id}`);
+        if (dayEl && dayEl.value.trim()) item.shootDay = dayEl.value.trim();
+
+        const finalDay = String(item.shootDay || dayKey || todayStr).trim();
+        item.shootDay = finalDay;
+        item.sentToOwner = true;
+        item.sentAt = new Date().toISOString();
+        item.sentBySchedulerName = currentStaff ? currentStaff.fullName : '';
+        item.status = `جدول نهائي مُرسل للمدير (${finalDay}${item.scheduledTime ? ' — ' + item.scheduledTime : ''})`;
+
+        if (!existingArchiveIds.has(item.id)) {
+          archive.unshift({
+            ...item,
+            archivedFromId: item.id,
+            archivedDate: todayStr,
+            archiveDay: finalDay,
+            archiveReason: 'تم إرسال الجدول النهائي إلى المدير'
+          });
+          existingArchiveIds.add(item.id);
+        }
+        sentIds.add(item.id);
+      });
+
+      state.scheduleArchive = archive;
+      state.photoSchedule = (state.photoSchedule || []).filter((p) => !sentIds.has(p.id));
+      yenalSelectedPhotoIds = yenalSelectedPhotoIds.filter((id) => !sentIds.has(id));
+
+      saveState(state);
+      renderScheduledPropertiesForYenal();
+      updateTaskSubViewBadges();
+      showToast(`تم إرسال الجدول النهائي ليوم (${dayKey}) إلى المدير وترحيله إلى الأرشيف مباشرة`);
     }
 
     function renderPreviousTasks() {
@@ -3332,7 +3581,11 @@
 
       if (!targets.length) { showToast('اختر عقاراً واحداً على الأقل أو اضغط على إرسال الكل'); return; }
 
+      const todayStr = getLocalDateStr();
+      const archive = Array.isArray(state.scheduleArchive) ? [...state.scheduleArchive] : [];
+      const existingArchiveIds = new Set(archive.map((a) => a.archivedFromId || a.id));
       const sentIds = new Set();
+
       targets.forEach((item) => {
         const ownerPhoneEl = document.getElementById(`yenalOwnerPhone_${item.id}`);
         if (ownerPhoneEl) item.ownerPhone = normalizePhoneExact(ownerPhoneEl.value);
@@ -3341,21 +3594,36 @@
         const timeEl = document.getElementById(`yenalSchedTime_${item.id}`);
         if (timeEl) item.scheduledTime = timeEl.value.trim();
         const dayEl = document.getElementById(`yenalSchedDay_${item.id}`);
-        if (dayEl) item.shootDay = dayEl.value;
-        if (!item.shootDay) item.shootDay = getAutoShootDayFromDate();
+        if (dayEl) item.shootDay = dayEl.value.trim();
+        const finalDay = String(item.shootDay || todayStr).trim();
+        item.shootDay = finalDay;
         item.sentToOwner = true;
         item.sentAt = new Date().toISOString();
+        item.sentBySchedulerName = currentStaff ? currentStaff.fullName : '';
         item.photoState = item.photoState || 'بانتظار التصوير';
-        item.status = `مُرسل للمالك (تصوير ${item.shootDay}${item.scheduledTime ? ' — ' + item.scheduledTime : ''})`;
+        item.status = `جدول نهائي مُرسل للمدير (${finalDay}${item.scheduledTime ? ' — ' + item.scheduledTime : ''})`;
+
+        if (!existingArchiveIds.has(item.id)) {
+          archive.unshift({
+            ...item,
+            archivedFromId: item.id,
+            archivedDate: todayStr,
+            archiveDay: finalDay,
+            archiveReason: 'تم إرسال الجدول النهائي إلى المدير'
+          });
+          existingArchiveIds.add(item.id);
+        }
         sentIds.add(item.id);
       });
 
+      state.scheduleArchive = archive;
       state.photoSchedule = (state.photoSchedule || []).filter((p) => !sentIds.has(p.id));
       yenalSelectedPhotoIds = yenalSelectedPhotoIds.filter((id) => !sentIds.has(id));
 
       saveState(state);
       renderScheduledPropertiesForYenal();
-      showToast('تم إرسال العقارات المجدولة للمالك وحذفها من القائمة لعدم الخلط مع الجديد');
+      updateTaskSubViewBadges();
+      showToast('تم إرسال الجدول النهائي للمدير وترحيله إلى الأرشيف مباشرة');
     }
 
     function parseTimeToMinutes(timeStr) {
@@ -3388,6 +3656,11 @@
         return;
       }
 
+      if (isSocialIntakeStaff(currentStaff)) {
+        renderSaadPropertyIntakeView();
+        return;
+      }
+
       const incomingFromSaad = (state.photoSchedule || []).filter((p) => p.source === 'متابعة العملاء');
       updateTaskSubViewBadges();
 
@@ -3396,62 +3669,90 @@
         return;
       }
 
-      const mondayCount = incomingFromSaad.filter((x) => String(x.shootDay || '').includes('الإثنين') || String(x.shootDay || '').includes('الاثنين')).length;
-      const wednesdayCount = incomingFromSaad.filter((x) => String(x.shootDay || '').includes('الأربعاء') || String(x.shootDay || '').includes('الاربعاء')).length;
+      const dayGroupsMap = new Map();
+      incomingFromSaad.forEach((item, globalIdx) => {
+        const dayKey = String(item.shootDay || '').trim() || 'غير محدد اليوم';
+        if (!dayGroupsMap.has(dayKey)) dayGroupsMap.set(dayKey, []);
+        dayGroupsMap.get(dayKey).push({ item, globalIdx });
+      });
+
+      const dayGroups = Array.from(dayGroupsMap.entries());
 
       box.innerHTML = `
         <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
-            <strong>العقارات المجدولة للتصوير (${incomingFromSaad.length})</strong>
-            <div class="card-sub">تصنيف الاثنين: ${mondayCount} | تصنيف الأربعاء: ${wednesdayCount}</div>
+            <strong>العقارات المجدولة للتصوير (${incomingFromSaad.length}) — موزعة على ${dayGroups.length} جدول يومي</strong>
+            <div class="card-sub">أدخل أي يوم خاص للتصوير لكل عقار (مثل: الثلاثاء 30/12 أو الخميس أو الإثنين) ليُجمع تلقائياً في جدول مستقل</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" onclick="sortScheduledByTimeAsc()">ترتيب حسب الوقت (الأقل → الأعلى)</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="yenalSendSelectedOrAllPhotos('selected')">إرسال المحددين للمالك</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="yenalSendSelectedOrAllPhotos('all')">إرسال الكل للمالك</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="yenalSendSelectedOrAllPhotos('selected')">إرسال المحددين للمدير</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="yenalSendSelectedOrAllPhotos('all')">إرسال الكل للمدير والأرشيف</button>
           </div>
         </div>
-        ${incomingFromSaad.map((item, idx) => `
-          <div class="sub-box yenal-large-property-box" style="background:#fff; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:16px;">
-                <input type="checkbox" id="yenalSelectPhoto_${idx}" ${yenalSelectedPhotoIds.includes(item.id) ? 'checked' : ''} onchange="toggleYenalPhotoSelection('${escapeAttr(item.id)}', this.checked)" style="width:18px; height:18px;" />
-                <span>#${idx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</span>
-              </label>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <span class="badge badge-ok">${escapeHtml(item.shootDay || getAutoShootDayFromDate())}</span>
-                <span class="badge badge-blue">${escapeHtml(item.photoState || 'بانتظار التصوير')}</span>
-                <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, -1)">▲ نقل لأعلى</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${idx}, 1)">▼ نقل لأسفل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteYenalIncomingProperty('${escapeAttr(item.id)}')">حذف</button>
+
+        ${dayGroups.map(([dayKey, entries]) => `
+          <div class="sub-box" style="background:#fffdf4; border:2px solid var(--gold); margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--cream-line);">
+              <div>
+                <span class="badge badge-royal">جدول يوم التصوير</span>
+                <strong style="font-size:16px; margin-right:6px;">${escapeHtml(dayKey)}</strong>
+                <span class="badge badge-ok" style="margin-right:6px;">${entries.length} عقار / شخص</span>
               </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="sendDayGroupScheduleToManager('${escapeAttr(dayKey)}')">إرسال الجدول النهائي إلى المدير (ويُنقل للأرشيف)</button>
             </div>
-            <div class="grid-3" style="margin-bottom:8px;">
-              <input type="text" value="${escapeAttr(item.ownerName || '')}" placeholder="اسم العارض" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerName', this.value)" />
-              <input type="tel" id="yenalOwnerPhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.ownerPhone))}" placeholder="رقم المالك الأساسي" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
-              <input type="tel" id="yenalGuidePhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.guidePhone))}" placeholder="رقم الدليل" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
-            </div>
-            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
-              <input type="text" value="${escapeAttr(item.locationOrLink || '')}" placeholder="رابط اللوكيشن أو العنوان" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'locationOrLink', this.value)" />
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink || '')}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>
-            </div>
-            <div class="field" style="margin-bottom:8px;">
-              <label>وصف العقار كامل</label>
-              <textarea oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'specs', this.value)">${escapeHtml(item.specs || '')}</textarea>
-            </div>
-            <div class="grid-3">
-              <select id="yenalSchedDay_${escapeAttr(item.id)}" onchange="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'shootDay', this.value)">
-                <option value="الإثنين" ${String(item.shootDay || '').includes('الإثنين') || String(item.shootDay || '').includes('الاثنين') ? 'selected' : ''}>يوم التصوير: الإثنين</option>
-                <option value="الأربعاء" ${String(item.shootDay || '').includes('الأربعاء') || String(item.shootDay || '').includes('الاربعاء') ? 'selected' : ''}>يوم التصوير: الأربعاء</option>
-              </select>
-              <input type="text" id="yenalSchedTime_${escapeAttr(item.id)}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="اكتب الساعة والوقت المحدد" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'scheduledTime', this.value)" />
-              <select onchange="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'photoState', this.value); renderScheduledPropertiesForYenal();">
-                <option value="بانتظار التصوير" ${(item.photoState || 'بانتظار التصوير') === 'بانتظار التصوير' ? 'selected' : ''}>حالة التصوير: بانتظار التصوير</option>
-                <option value="تم التصوير" ${item.photoState === 'تم التصوير' ? 'selected' : ''}>حالة التصوير: تم التصوير</option>
-              </select>
-            </div>
+
+            ${entries.map(({ item, globalIdx }) => `
+              <div class="sub-box yenal-large-property-box" style="background:#fff; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:16px;">
+                    <input type="checkbox" id="yenalSelectPhoto_${globalIdx}" ${yenalSelectedPhotoIds.includes(item.id) ? 'checked' : ''} onchange="toggleYenalPhotoSelection('${escapeAttr(item.id)}', this.checked)" style="width:18px; height:18px;" />
+                    <span>#${globalIdx + 1} — ${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</span>
+                  </label>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <span class="badge badge-ok">${escapeHtml(item.shootDay || 'حدد يوم التصوير')}</span>
+                    <span class="badge badge-blue">${escapeHtml(item.photoState || 'بانتظار التصوير')}</span>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${globalIdx}, -1)">▲ نقل لأعلى</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="moveYenalPhotoItem(${globalIdx}, 1)">▼ نقل لأسفل</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteYenalIncomingProperty('${escapeAttr(item.id)}')">حذف</button>
+                  </div>
+                </div>
+                <div class="grid-3" style="margin-bottom:8px;">
+                  <input type="text" value="${escapeAttr(item.ownerName || '')}" placeholder="اسم العارض" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerName', this.value)" />
+                  <input type="tel" id="yenalOwnerPhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.ownerPhone))}" placeholder="رقم المالك الأساسي" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'ownerPhone', this.value)" />
+                  <input type="tel" id="yenalGuidePhone_${escapeAttr(item.id)}" value="${escapeAttr(normalizePhoneExact(item.guidePhone))}" placeholder="رقم الدليل" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'guidePhone', this.value)" />
+                </div>
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                  <input type="text" value="${escapeAttr(item.locationOrLink || '')}" placeholder="رابط اللوكيشن أو العنوان" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'locationOrLink', this.value)" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(item.locationOrLink || '')}', 'تم نسخ الموقع للصقه في خرائط جوجل')">نسخ الموقع</button>
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label>وصف العقار كامل</label>
+                  <textarea oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'specs', this.value)">${escapeHtml(item.specs || '')}</textarea>
+                </div>
+                <div class="grid-3">
+                  <div>
+                    <input type="text" id="yenalSchedDay_${escapeAttr(item.id)}" list="customShootDaysList" value="${escapeAttr(item.shootDay || '')}" placeholder="اكتب أي يوم خاص للتصوير (مثال: الثلاثاء 30/12)" onchange="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'shootDay', this.value); renderScheduledPropertiesForYenal();" />
+                  </div>
+                  <input type="text" id="yenalSchedTime_${escapeAttr(item.id)}" value="${escapeAttr(item.scheduledTime || '')}" placeholder="اكتب الساعة والوقت المحدد" oninput="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'scheduledTime', this.value)" />
+                  <select onchange="updateYenalPhotoFieldSilent('${escapeAttr(item.id)}', 'photoState', this.value); renderScheduledPropertiesForYenal();">
+                    <option value="بانتظار التصوير" ${(item.photoState || 'بانتظار التصوير') === 'بانتظار التصوير' ? 'selected' : ''}>حالة التصوير: بانتظار التصوير</option>
+                    <option value="تم التصوير" ${item.photoState === 'تم التصوير' ? 'selected' : ''}>حالة التصوير: تم التصوير</option>
+                  </select>
+                </div>
+              </div>
+            `).join('')}
           </div>
         `).join('')}
+
+        <datalist id="customShootDaysList">
+          <option value="السبت"></option>
+          <option value="الأحد"></option>
+          <option value="الإثنين"></option>
+          <option value="الثلاثاء"></option>
+          <option value="الأربعاء"></option>
+          <option value="الخميس"></option>
+        </datalist>
       `;
     }
 
@@ -3524,7 +3825,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
               <div class="card-title" style="font-size:16px;">أرشيف العقارات المجدولة (${filtered.length} / ${archive.length})</div>
-              <div class="card-sub">يُرحّل تلقائياً العناصر غير المعالجة عند انتقال اليوم دون تكرار</div>
+              <div class="card-sub">يُرحّل تلقائياً العناصر غير المعالجة عند انتقال اليوم دون تكرار، كما تُنقل إليه الجداول النهائية المرسلة للمدير</div>
             </div>
           </div>
           <div class="grid-2" style="margin-bottom:0;">
@@ -3544,13 +3845,14 @@
         ${filtered.length ? `
           <div class="table-wrap">
             <table>
-              <thead><tr><th>اليوم</th><th>العارض / العقار</th><th>الأرقام</th><th>اللوكيشن</th><th>التفاصيل</th><th>إجراء</th></tr></thead>
+              <thead><tr><th>اليوم / الجدول</th><th>العارض / العقار</th><th>الأرقام</th><th>اللوكيشن</th><th>التفاصيل</th><th>إجراء</th></tr></thead>
               <tbody>
                 ${filtered.map((item) => `
                   <tr>
                     <td>
-                      <div><strong>${escapeHtml(item.archiveDay || item.createdDate || '—')}</strong></div>
+                      <div><strong>${escapeHtml(item.archiveDay || item.shootDay || item.createdDate || '—')}</strong></div>
                       <div class="card-sub">أُرشف: ${escapeHtml(item.archivedDate || '—')}</div>
+                      ${item.archiveReason ? `<div class="card-sub">${escapeHtml(item.archiveReason)}</div>` : ''}
                     </td>
                     <td><strong>${escapeHtml(item.ownerName || item.propertyTitle || 'عقار')}</strong></td>
                     <td>
