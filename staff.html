@@ -998,16 +998,16 @@
     const DB_PATH = STORAGE_KEY;
 
     const SYRIAN_EKSAA_STAGES = [
-      '1. المهندس (تقسيم الشقة) — حساب المساحة وتحويلها لمخطط ثم التسليم للمعمرجي',
-      '2. المعمرجي (لتقسيم الشقة) — تنفيذ المخطط على أرض الواقع ثم التسليم للصحية والكهرباء (السواد)',
-      '3. مهندس الصحية والكهرباء (تمديد السواد) — حفر الجدران وتمديد الخراطيم والبواري ثم التسليم للنجار',
-      '4. النجار (السواد) — تركيب الملابن / إطارات الأبواب ثم التسليم للبلاط',
-      '5. البلاط (مرحلة أولى) — تركيب رخام الشبابيك والبلكون ثم التسليم للطيان',
-      '6. الطيان — طينة الشقة كاملة (والسقف اختياري) + جبسمبورد سقف مستعار ثم التسليم العكسي للبلاط',
-      '7. البلاط (مرحلة ثانية) — تبليط الشقة وسيراميك الحمام والمطبخ وتركيب المجلى والبلاليع ثم التسليم للصحية والكهرباء',
-      '8. مهندس الصحية والكهرباء (تمديد البياض) — تمديد الأسلاك والصحية والتركيبات ثم التسليم للدهان ونجار الألمنيوم',
-      '9. الدهان ونجار الألمنيوم — تركيب الشبابيك وأبواب الحمام والمطبخ وبدء الدهان ثم التسليم للنجار والكهربجي',
-      '10. النجار والكهربجي — تركيب الأبواب والإضاءة والكبسات',
+      '1. المهندس (يقسم الشقة) — حساب المساحة الكلية وتقسيمها وتحويلها إلى مخطط قابل للتنفيذ ثم التسليم للمعمرجي',
+      '2. المعمرجي (لتقسيم الشقة) — تنفيذ مخطط المهندس على أرض الواقع وتقسيم الشقة ثم التسليم للصحية والكهرباء (السواد)',
+      '3. مهندس الصحية والكهرباء (تمديد السواد للشقة) — حفر الحيطان وتمديد الخراطيم للكهرباء والبواري للمطبخ والمنتفعات وصرف الماء ثم التسليم للنجار',
+      '4. النجار (السواد) — تركيب الملابن للأبواب (الإطار) ثم التسليم للبلاط',
+      '5. البلاط (مرحلة أولى) — تركيب رخام للشبابيك والبلكون ثم التسليم للطيان',
+      '6. الطيان — طينة الشقة كاملة (والسقف اختياري) + جبسمبورد سقف مستعار للشقة كاملة ثم التسليم العكسي للبلاط',
+      '7. البلاط — تبليط الشقة كاملة مع سيراميك للحمامات والمطبخ (اختياري للحيطان) وتركيب المجلى وأغطية البلاليع ثم التسليم للصحية والكهرباء',
+      '8. مهندس الصحية والكهرباء (تمديد البياض للشقة) — تمديد الشرطان والكهرباء والصحية وتركيب الخلاطات والحنفيات والدوش والفرنجي والمغسلة ثم التسليم للدهان ونجار الألمنيوم',
+      '9. الدهان ونجار الألمنيوم — تركيب الشبابيك وأبواب الحمامات والمطبخ وبدء الدهان ثم التسليم للنجار والكهربجي',
+      '10. النجار والكهربجي — تركيب النجار للأبواب وتركيب الكهربجي للإضاءة والكبسات',
       '11. تسليم المشروع — التسليم النهائي بعد اكتمال جميع المراحل'
     ];
 
@@ -1771,6 +1771,42 @@
     let selectedEksaaPropId = (state.properties[0] && state.properties[0].id) || '';
     let eksaaExpenseDraftRows = {};
     let eksaaPhotosDraft = {};
+    let eksaaUndoStack = [];
+
+    function pushEksaaUndoSnapshot(prop, label) {
+      if (!prop) return;
+      eksaaUndoStack.unshift({
+        id: 'undo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        propId: prop.id,
+        label: label || 'تعديل إكساء',
+        snapshot: JSON.parse(JSON.stringify(normalizePropertyItem(prop))),
+        staffId: currentStaff ? currentStaff.id : '',
+        timestamp: Date.now()
+      });
+      if (eksaaUndoStack.length > 20) eksaaUndoStack.length = 20;
+    }
+
+    function undoLastEksaaEdit(propId) {
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const stackIdx = propId
+        ? eksaaUndoStack.findIndex((u) => u.propId === propId)
+        : 0;
+      if (stackIdx === -1 || !eksaaUndoStack[stackIdx]) {
+        showToast('لا يوجد تعديل إكساء سابق للتراجع عنه');
+        return;
+      }
+      const entry = eksaaUndoStack.splice(stackIdx, 1)[0];
+      const propIdx = (state.properties || []).findIndex((p) => p.id === entry.propId);
+      if (propIdx === -1) return;
+
+      const restoredProp = normalizePropertyItem(entry.snapshot);
+      state.properties[propIdx] = restoredProp;
+      selectedEksaaPropId = restoredProp.id;
+      saveState(state);
+      renderEksaaDailySummary();
+      updateTaskSubViewBadges();
+      showToast(`تم التراجع عن آخر تعديل إكساء (${entry.label}) وإرجاع المراحل والنسبة والمصاريف فوراً`);
+    }
 
     function getOwnerImpersonateTargetId() {
       try {
@@ -1915,7 +1951,8 @@
     function renderOwnerFullDossierIfActive() {
       const panel = document.getElementById('ownerFullDossierPanel');
       if (!panel) return;
-      if (!isOwnerImpersonating || !currentStaff) {
+      const onProfileTab = Boolean(document.getElementById('sec-profile') && document.getElementById('sec-profile').classList.contains('active'));
+      if (!isOwnerImpersonating || !currentStaff || !onProfileTab) {
         panel.style.display = 'none';
         panel.innerHTML = '';
         return;
@@ -2204,11 +2241,32 @@
       renderEksaaDailySummary();
     }
 
+    function applyEksaaStageSelect(propId, stageIndexVal) {
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const propIdx = (state.properties || []).findIndex((p) => p.id === propId);
+      if (propIdx === -1) return;
+      const prop = normalizePropertyItem(state.properties[propIdx]);
+      pushEksaaUndoSnapshot(prop, 'اختيار مرحلة إكساء');
+      const stages = buildStagesList(prop.stages, prop.progress);
+      const idx = Math.max(0, Math.min(stages.length - 1, parseNumericAmount(stageIndexVal)));
+      stages.forEach((st, i) => {
+        st.done = i <= idx;
+      });
+      prop.stages = stages;
+      prop.stage = stages[idx].name;
+      prop.progress = Math.round(((idx + 1) / stages.length) * 100);
+      state.properties[propIdx] = prop;
+      saveState(state);
+      renderEksaaDailySummary();
+      showToast(`تم تحديد المرحلة (${idx + 1} من ${stages.length}) وتحديث نسبة الإنجاز إلى ${prop.progress}%`);
+    }
+
     function toggleEksaaStageAndProgress(propId, stageIndex) {
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
       const propIdx = (state.properties || []).findIndex((p) => p.id === propId);
       if (propIdx === -1) return;
       const prop = normalizePropertyItem(state.properties[propIdx]);
+      pushEksaaUndoSnapshot(prop, 'تبديل حالة مرحلة');
       const stages = buildStagesList(prop.stages, prop.progress);
       if (!stages[stageIndex]) return;
       stages[stageIndex].done = !stages[stageIndex].done;
@@ -2246,6 +2304,7 @@
       const propIdx = (state.properties || []).findIndex((p) => p.id === propId);
       if (propIdx === -1) return;
       const prop = normalizePropertyItem(state.properties[propIdx]);
+      pushEksaaUndoSnapshot(prop, 'إضافة مرحلة إكساء');
       const stages = buildStagesList(prop.stages, prop.progress);
       stages.push({ index: stages.length + 1, name, done: false, workersCount });
       prop.stages = stages;
@@ -2262,6 +2321,7 @@
       const propIndex = (state.properties || []).findIndex((p) => p.id === propId);
       if (propIndex === -1) return;
       const prop = normalizePropertyItem(state.properties[propIndex]);
+      pushEksaaUndoSnapshot(prop, 'إرسال ملخص يومي إكساء');
       ensureEksaaDraft(prop);
 
       const propTypeVal = (document.getElementById(`eksaaType_${propId}`)?.value || prop.propertyType || prop.title || '').trim();
@@ -2295,6 +2355,15 @@
 
       const newExpensesSum = validNewExpenses.reduce((sum, r) => sum + r.cost, 0);
       const nextExpenses = [...(prop.expenses || []), ...validNewExpenses];
+      const nextDraftClientExpenses = [...(prop.weeklyClientDraftExpenses || []), ...validNewExpenses.map((e) => ({
+        id: e.id,
+        item: e.item,
+        desc: e.desc,
+        cost: e.cost,
+        clientLabel: e.clientLabel || 'مصاريف إكساء ومواد',
+        date: e.date,
+        hiddenFromClient: true
+      }))];
       const nextImages = [...(prop.progressImages || []), ...(eksaaPhotosDraft[propId] || [])];
 
       prop.propertyType = propTypeVal || prop.title;
@@ -2309,6 +2378,7 @@
       prop.updateSummary = summaryVal;
       prop.internalNotes = secretNoteVal;
       prop.expenses = nextExpenses;
+      prop.weeklyClientDraftExpenses = nextDraftClientExpenses;
       prop.progressImages = nextImages;
       prop.photos = nextImages;
 
@@ -2318,9 +2388,17 @@
       const remainingBudget = Math.max(0, getPropertyAvailableBudget(prop) - spentTotal);
       const dateStr = getLocalDateStr();
       const timeStr = new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+      const submissionKey = `eksaa_${prop.id}_${currentStaff.id}_${dateStr}_${startStageIdx}_${newExpensesSum}`;
+      const stageScoreKey = `stage_${prop.id}_${currentStaff.id}_${startStageIdx}`;
+
+      state.eksaaDailyLogs = state.eksaaDailyLogs || [];
+      state.eksaaArchive = state.eksaaArchive || [];
+      const alreadySubmitted = state.eksaaDailyLogs.some((x) => x && x.submissionKey === submissionKey);
 
       const logEntry = {
         id: 'elog-' + Date.now(),
+        submissionKey,
+        stageScoreKey,
         propertyId: prop.id,
         propertyTitle: prop.propertyType || prop.title,
         durationDays: durationVal,
@@ -2329,6 +2407,7 @@
         date: dateStr,
         time: timeStr,
         stage: stageVal,
+        stageIndex: startStageIdx + 1,
         progress: progressVal,
         availableBudget: getPropertyAvailableBudget(prop),
         spentTotal,
@@ -2338,14 +2417,38 @@
         summary: summaryVal,
         ownerSecretNote: secretNoteVal,
         imagesCount: (eksaaPhotosDraft[propId] || []).length,
-        stagesSnapshot: stages
+        stagesSnapshot: stages,
+        reviewStatus: 'بانتظار مراجعة المالك'
       };
 
-      state.eksaaDailyLogs = state.eksaaDailyLogs || [];
-      state.eksaaDailyLogs.unshift(logEntry);
+      if (!alreadySubmitted) {
+        state.eksaaDailyLogs.unshift(logEntry);
+        state.eksaaArchive.unshift(logEntry);
+      }
 
-      state.eksaaArchive = state.eksaaArchive || [];
-      state.eksaaArchive.unshift(logEntry);
+      const alreadyScoredStage = state.eksaaArchive.some((x) => x && x.stageScoreKey === stageScoreKey && x.id !== logEntry.id);
+      if (!alreadyScoredStage) {
+        const evKey = state.evaluations[currentStaff.id] ? currentStaff.id : currentStaff.role;
+        const ev = Object.assign({
+          baseStars: 5.0,
+          goldStarsCycle: 0,
+          totalGoldStars: 0,
+          totalWeekPoints: 0,
+          deductionCount: 0,
+          deductionTotal: 0,
+          lastDeductionAmount: 0,
+          weekPointActive: false,
+          warning24h: null,
+          logs: []
+        }, state.evaluations[evKey] || {});
+        ev.logs = Array.isArray(ev.logs) ? ev.logs : [];
+        ev.logs.unshift({
+          type: 'تقدم مرحلة إكساء',
+          reason: `وصول المشروع (${prop.propertyType || prop.title}) إلى المرحلة ${startStageIdx + 1} (${progressVal}%) مع خصم $${newExpensesSum}.`,
+          date: dateStr
+        });
+        state.evaluations[evKey] = ev;
+      }
 
       eksaaExpenseDraftRows[propId] = [{ id: 'exp-' + Date.now(), item: '', cost: '' }];
       eksaaPhotosDraft[propId] = [];
@@ -2353,7 +2456,7 @@
       saveState(state);
       renderEksaaDailySummary();
       updateTaskSubViewBadges();
-      showToast('تم إرسال الملخص اليومي وخصم المصاريف فوراً وحفظ نسخة في أرشيف الإكساء');
+      showToast('تم إرسال الملخص اليومي وخصم المصاريف فوراً وتفريغ اليومي وحفظ نسخة في أرشيف الإكساء');
     }
 
     function addEksaaWorkshopFromStaff(e) {
@@ -2396,10 +2499,32 @@
 
       state.workshops = state.workshops || [];
       state.workshops.unshift(wsObj);
+
+      const evKey = state.evaluations[currentStaff.id] ? currentStaff.id : currentStaff.role;
+      const ev = Object.assign({
+        baseStars: 5.0,
+        goldStarsCycle: 0,
+        totalGoldStars: 0,
+        totalWeekPoints: 0,
+        deductionCount: 0,
+        deductionTotal: 0,
+        lastDeductionAmount: 0,
+        weekPointActive: false,
+        warning24h: null,
+        logs: []
+      }, state.evaluations[evKey] || {});
+      ev.logs = Array.isArray(ev.logs) ? ev.logs : [];
+      ev.logs.unshift({
+        type: 'إضافة ورشة إكساء',
+        reason: `إضافة ورشة (${trade}) بعدد ${workersCount} عمال${cost ? ` وتكلفة $${cost}` : ''}.`,
+        date: getLocalDateStr()
+      });
+      state.evaluations[evKey] = ev;
+
       saveState(state);
       e.target.reset();
       renderEksaaWorkshops();
-      showToast('تم حفظ الورشة وإرسالها مباشرة إلى الورشات المجدولة في لوحة المالك');
+      showToast('تم حفظ الورشة وخصم تكلفتها إن وجدت ورفع السكور وإرسالها للوحة المالك');
     }
 
     function renderEksaaDailySummary() {
@@ -2428,15 +2553,17 @@
       const savedExpenses = Array.isArray(prop.expenses) ? prop.expenses : [];
       const savedPhotos = Array.isArray(prop.progressImages) ? prop.progressImages : [];
       const stages = buildStagesList(prop.stages, prop.progress);
+      const hasUndoForProp = eksaaUndoStack.some((u) => u.propId === prop.id);
 
       box.innerHTML = `
         <div class="sub-box" style="background:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
               <div class="card-title" style="font-size:16px;">الملخص اليومي للإكساء (عدد الشقق/المشاريع: ${props.length})</div>
-              <div class="card-sub">تحديث يومي فوري يذهب للمالك ويُحفظ في أرشيف الإكساء مع بقاء بيانات العقار لليوم التالي</div>
+              <div class="card-sub">تحديث يومي فوري يذهب للمالك ويُحفظ في أرشيف الإكساء مع تفريغ المصاريف والصور اليومية بعد الإرسال</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${hasUndoForProp ? `<button type="button" class="btn btn-danger btn-sm" onclick="undoLastEksaaEdit('${escapeAttr(prop.id)}')">تراجع عن آخر تعديل إكساء</button>` : ''}
               <select onchange="selectedEksaaPropId = this.value; renderEksaaDailySummary();" style="min-width:220px;">
                 ${props.map((p) => `<option value="${escapeAttr(p.id)}" ${p.id === prop.id ? 'selected' : ''}>${escapeHtml(p.propertyType || p.title)} (${p.progress}%)</option>`).join('')}
               </select>
@@ -2476,8 +2603,8 @@
               <input id="eksaaProgress_${escapeAttr(prop.id)}" type="number" min="0" max="100" value="${escapeAttr(prop.progress || 0)}" />
             </div>
             <div class="field">
-              <label>5. المرحلة التي سنبدأ فيها / الحالية</label>
-              <select id="eksaaStartStage_${escapeAttr(prop.id)}">
+              <label>5. المرحلة التي سنبدأ فيها / الحالية (قائمة الـ 11 مرحلة)</label>
+              <select id="eksaaStartStage_${escapeAttr(prop.id)}" onchange="applyEksaaStageSelect('${escapeAttr(prop.id)}', this.value)">
                 ${stages.map((st, idx) => `<option value="${idx}" ${prop.stage === st.name ? 'selected' : ''}>${escapeHtml(st.name)}</option>`).join('')}
               </select>
             </div>
@@ -2932,8 +3059,6 @@
       if (isApprovedLoggedIn) {
         document.body.classList.remove('pre-login-mode');
         document.getElementById('authFormsGrid').style.display = 'none';
-        renderProfileCard();
-        renderOwnerFullDossierIfActive();
         const tabToOpen = forcedTab || loadSavedSessionTab(currentStaff.id) || 'sec-profile';
         persistStaffSession(currentStaff, tabToOpen);
         document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
@@ -2942,11 +3067,15 @@
         document.querySelectorAll('.nav-btn').forEach((b) => {
           b.classList.toggle('active', b.getAttribute('data-tab') === panel.id);
         });
+        renderProfileCard();
+        renderOwnerFullDossierIfActive();
       } else {
         currentStaff = null;
         document.body.classList.add('pre-login-mode');
         document.getElementById('authFormsGrid').style.display = 'grid';
         document.getElementById('myProfileCard').style.display = 'none';
+        const dossier = document.getElementById('ownerFullDossierPanel');
+        if (dossier) { dossier.style.display = 'none'; dossier.innerHTML = ''; }
         document.querySelectorAll('.section-panel').forEach((p) => p.classList.remove('active'));
         document.getElementById('sec-profile').classList.add('active');
         document.querySelectorAll('.nav-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
@@ -3505,6 +3634,12 @@
       document.getElementById(tabId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
+
+      const dossier = document.getElementById('ownerFullDossierPanel');
+      if (tabId !== 'sec-profile' && dossier) {
+        dossier.style.display = 'none';
+        dossier.innerHTML = '';
+      }
 
       if (tabId === 'sec-tasks') refreshTasksSectionVisibility();
       else if (tabId === 'sec-progress') renderSummaries();
@@ -4599,15 +4734,15 @@
               </div>
               ${t.requireImage ? `
                 <div class="field">
-                  <label>إسناد صورة للمهمة</label>
+                  <label>إسناد صورة</label>
                   <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(draftKey)}', event)" />
                   <img id="imgPrev_${escapeAttr(draftKey)}" src="${escapeAttr(prevImg)}" class="id-thumb" style="margin-top:6px; display:${prevImg ? 'inline-block' : 'none'};" alt="معاينة الصورة" />
                 </div>
               ` : ''}
               ${t.requireNote !== false ? `
                 <div class="field">
-                  <label>ملاحظة المهمة</label>
-                  <textarea id="note_${escapeAttr(draftKey)}" placeholder="اكتب ملاحظتك حول هذه المهمة...">${escapeHtml(prevNote)}</textarea>
+                  <label>ملاحظة الموظف</label>
+                  <textarea id="note_${escapeAttr(draftKey)}" placeholder="اكتب ملاحظتك أو تفاصيل الإنجاز...">${escapeHtml(prevNote)}</textarea>
                 </div>
               ` : ''}
             </div>
@@ -4615,82 +4750,128 @@
         }).join('');
 
         innerHtml += `
-          ${tasksHtml}
-          <div class="field">
-            <label for="dailyNoteInput">ملاحظة عامة نهاية اليوم</label>
-            <textarea id="dailyNoteInput" placeholder="اكتب أي ملاحظات إضافية...">${escapeHtml(existingReport ? existingReport.note || '' : '')}</textarea>
-          </div>
-          <button type="button" class="btn btn-primary" onclick="submitCustomDailyReport()">إرسال ملخص المهام اليومية للمالك</button>
+          <form onsubmit="submitDailyStaffReport(event)">
+            ${tasksHtml}
+            <button type="submit" class="btn btn-primary" style="width:100%;">إرسال التقرير اليومي للمالك</button>
+          </form>
         `;
       }
 
-      container.innerHTML = `<div class="card ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
+      container.innerHTML = `<div class="sub-box ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
     }
 
-    function submitCustomDailyReport() {
-      if (!currentStaff) return;
+    function submitDailyStaffReport(e) {
+      e.preventDefault();
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+
       const customTasks = getStaffCustomTasks(currentStaff.id);
-      if (!customTasks.length) { showToast('لا توجد مهام مضافة لإرسالها حالياً'); return; }
+      if (!customTasks.length) {
+        showToast('لا توجد مهام مسندة من المالك للإرسال');
+        return;
+      }
 
-      const today = getLocalDateStr();
-      const noteEl = document.getElementById('dailyNoteInput');
-      const note = noteEl ? noteEl.value.trim() : '';
-
+      const todayStr = getLocalDateStr();
       const items = customTasks.map((t) => {
         const draftKey = `daily_${t.id}`;
         const statusEl = document.getElementById(`status_${draftKey}`);
         const linkEl = document.getElementById(`link_${draftKey}`);
-        const noteItemEl = document.getElementById(`note_${draftKey}`);
+        const noteEl = document.getElementById(`note_${draftKey}`);
+        const val = statusEl ? statusEl.value : 'تمت';
+        const link = linkEl ? sanitizeExternalUrl(linkEl.value) : '';
+        const staffNote = noteEl ? noteEl.value.trim() : '';
+        const image = customTaskImagesDraft[draftKey] || '';
+        const pts = getTaskPriorityPoints(t.priority);
         return {
           taskId: t.id,
           label: t.title,
+          value: val,
           priority: t.priority || 'عادية',
-          scorePoints: getTaskPriorityPoints(t.priority),
-          requireLink: Boolean(t.requireLink),
-          requireImage: Boolean(t.requireImage),
-          requireNote: t.requireNote !== false,
-          value: statusEl ? statusEl.value : 'تمت',
-          link: linkEl ? sanitizeExternalUrl(linkEl.value) : '',
-          image: customTaskImagesDraft[draftKey] || '',
-          staffNote: noteItemEl ? noteItemEl.value.trim() : ''
+          scorePoints: pts,
+          link,
+          image,
+          staffNote,
+          taskReviewStatus: 'بانتظار المراجعة'
         };
       });
 
-      state.dailyReports = state.dailyReports || [];
-      const existingIdx = state.dailyReports.findIndex(
-        (r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) && r.date === today
+      const existingIdx = (state.dailyReports || []).findIndex(
+        (r) => (r.staffId === currentStaff.id || (!r.staffId && r.role === currentStaff.role)) && r.date === todayStr
       );
+
       const reportObj = {
         id: existingIdx !== -1 ? state.dailyReports[existingIdx].id : ('rep-' + Date.now()),
         staffId: currentStaff.id,
-        role: currentStaff.role,
         staffName: currentStaff.fullName,
-        date: today,
+        role: currentStaff.role,
+        date: todayStr,
+        submittedAt: new Date().toISOString(),
         status: 'blue',
-        items,
-        note,
-        submittedAt: new Date().toISOString()
+        items
       };
 
+      state.dailyReports = state.dailyReports || [];
       if (existingIdx !== -1) state.dailyReports[existingIdx] = reportObj;
       else state.dailyReports.unshift(reportObj);
 
       saveState(state);
       renderMyDailyTasks();
-      renderPreviousTasks();
-      showToast('تم إرسال الملخص اليومي للوحة المالك وأصبحت الحالة باللون الأزرق');
+      showToast('تم إرسال التقرير اليومي إلى لوحة المالك (أزرق — بانتظار الاعتماد)');
     }
 
-    function togglePinGroupMessage(msgId) {
-      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
-      const msg = (state.groupMessages || []).find((m) => m.id === msgId);
-      if (!msg) return;
-      msg.pinned = !msg.pinned;
-      msg.pinnedAt = msg.pinned ? Date.now() : null;
-      saveState(state);
-      renderGroupChatMessages();
-      showToast(msg.pinned ? 'تم تثبيت الرسالة لتظهر أولاً للجميع' : 'تم إلغاء تثبيت الرسالة');
+    function renderSummaries() {
+      const box = document.getElementById('staffSummariesList');
+      if (!box) return;
+
+      if (activePeriodView === 'top') {
+        box.innerHTML = renderTopPerformersList();
+        return;
+      }
+
+      const g = state.goals || { weekly: [], monthly: [], annual: [] };
+      const progress = computeGoalsProgress(g);
+      const offset = state.goalsScoreOffset || { weekly: 0, monthly: 0, annual: 0 };
+
+      const wStats = progress.weeklyStats;
+      const mStats = progress.monthlyOwnStats;
+      const aStats = progress.annualOwnStats;
+
+      const wScore = Number(Math.max(0, wStats.score - Number(offset.weekly || 0)).toFixed(1));
+      const mScore = Number(Math.max(0, mStats.score - Number(offset.monthly || 0)).toFixed(1));
+      const aScore = Number(Math.max(0, aStats.score - Number(offset.annual || 0)).toFixed(1));
+
+      const renderPeriodTasksBlock = (title, arr, pct, scoreVal, maxScoreVal, statsObj, periodKey) => {
+        const list = Array.isArray(arr) ? arr : [];
+        return `
+          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <strong>${escapeHtml(title)} (${list.length})</strong>
+              <span class="badge badge-ok">${pct}% | السكور: ${scoreVal} / ${maxScoreVal}</span>
+            </div>
+            <div class="card-sub" style="margin-bottom:6px;">تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            ${list.length ? `<ul style="padding-right:18px; margin-top:8px; font-size:13px;">${list.map((raw) => {
+              const t = normalizeGoalItem(raw);
+              const sBadge = t.status === 'تمت' ? 'badge-green' : (t.status === 'ما تمت' ? 'badge-red' : 'badge-yellow');
+              return `<li style="margin-bottom:4px;"><strong>${escapeHtml(t.title)}</strong> <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority)}</span> <span class="badge ${sBadge}">${escapeHtml(t.status)} (${t.completionPct}%)</span>${t.progressNote ? `<div class="card-sub">${escapeHtml(t.progressNote)}</div>` : ''}</li>`;
+            }).join('')}</ul>` : '<div class="card-sub" style="margin-top:6px;">لا توجد مهام مضافة في هذه الخطة بعد.</div>'}
+          </div>
+        `;
+      };
+
+      if (activePeriodView === 'weekly') {
+        box.innerHTML = renderPeriodTasksBlock('المهام الأسبوعية', g.weekly, progress.weeklyPercent, wScore, wStats.maxScore, wStats, 'weekly');
+      } else if (activePeriodView === 'monthly') {
+        box.innerHTML = renderPeriodTasksBlock('المهام الشهرية', g.monthly, progress.monthlyPercent, mScore, mStats.maxScore, mStats, 'monthly');
+      } else if (activePeriodView === 'annual') {
+        box.innerHTML = renderPeriodTasksBlock('المهام السنوية', g.annual, progress.annualPercent, aScore, aStats.maxScore, aStats, 'annual');
+      } else {
+        box.innerHTML = `
+          ${renderPeriodTasksBlock('المهام الأسبوعية', g.weekly, progress.weeklyPercent, wScore, wStats.maxScore, wStats, 'weekly')}
+          ${renderPeriodTasksBlock('المهام الشهرية', g.monthly, progress.monthlyPercent, mScore, mStats.maxScore, mStats, 'monthly')}
+          ${renderPeriodTasksBlock('المهام السنوية', g.annual, progress.annualPercent, aScore, aStats.maxScore, aStats, 'annual')}
+        `;
+      }
     }
 
     function submitGroupChatMessage(e) {
@@ -4698,13 +4879,12 @@
       if (!currentStaff || currentStaff.status !== 'معتمد') return;
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
       const inp = document.getElementById('groupChatInput');
-      const text = inp ? inp.value.trim() : '';
+      const text = inp.value.trim();
       if (!text) return;
 
       state.groupMessages = state.groupMessages || [];
-      state.groupMessages.unshift({
-        id: 'msg-' + Date.now(),
-        senderId: currentStaff.id,
+      state.groupMessages.push({
+        id: 'gmsg-' + Date.now(),
         senderName: currentStaff.fullName,
         role: currentStaff.role,
         isAdmin: false,
@@ -4719,39 +4899,36 @@
       saveState(state);
       renderGroupChatMessages();
       updateMessageCounterBadges();
-      showToast('تم إرسال الرسالة وحفظها في التواصل مع التيم');
+      showToast('تم إرسال الرسالة إلى تواصل التيم');
     }
 
     function renderGroupChatMessages() {
       const feed = document.getElementById('groupMessagesFeed');
       if (!feed) return;
-      const msgs = Array.isArray(state.groupMessages) ? [...state.groupMessages] : [];
-      updateMessageCounterBadges();
-
+      const msgs = state.groupMessages || [];
       if (!msgs.length) {
-        feed.innerHTML = '<div class="card-sub">لا توجد رسائل بعد — ابدأ التواصل مع الفريق.</div>';
+        feed.innerHTML = '<div class="card-sub">لا توجد رسائل في التواصل الجماعي بعد.</div>';
         return;
       }
-
-      msgs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
-      feed.innerHTML = msgs.map((m) => {
-        const royal = isAdminMessage(m);
-        const pinned = Boolean(m.pinned);
+      const sorted = [...msgs].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      feed.innerHTML = sorted.map((m) => {
+        const isAdmin = isAdminMessage(m);
+        const isPinned = Boolean(m.pinned);
+        const safeVideo = sanitizeExternalUrl(m.videoUrl);
+        const initial = String(m.senderName || 'م').trim().charAt(0) || 'م';
         return `
-          <div class="message-bubble-item ${pinned ? 'pinned-msg-card' : (royal ? 'admin-royal-msg' : '')}">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-              <div>
-                ${pinned ? '<span class="badge badge-gold">مثبّت 📌</span> ' : ''}
-                <span class="badge ${royal ? 'badge-royal admin-royal-avatar' : 'badge-ok'}">${escapeHtml(m.senderName || '')}</span>
-                <span class="card-sub">${escapeHtml(m.role || '')}</span>
+          <div class="message-bubble-item ${isAdmin ? 'admin-royal-msg' : ''} ${isPinned ? 'pinned-msg-card' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="${isAdmin ? 'admin-royal-avatar' : ''}" style="width:28px; height:28px; border-radius:50%; background:var(--forest); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">${escapeHtml(initial)}</span>
+                <strong>${escapeHtml(m.senderName)}</strong>
+                ${isAdmin ? '<span class="badge badge-royal">إدارة بلان هاوس</span>' : `<span class="card-sub">(${escapeHtml(m.role || 'موظف')})</span>`}
+                ${isPinned ? '<span class="badge badge-gold">مثبّت</span>' : ''}
               </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
-                <button type="button" class="btn btn-outline btn-sm" onclick="togglePinGroupMessage('${escapeAttr(m.id)}')">${pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
-              </div>
+              <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
             </div>
-            <div style="font-size:${royal ? '15px' : '14px'}; font-weight:${royal ? '700' : '400'}; color:${royal ? 'var(--olive-royal)' : 'var(--text-main)'};">${escapeHtml(m.text || '')}</div>
+            <div>${escapeHtml(m.text)}</div>
+            ${safeVideo ? `<div style="margin-top:6px;"><a href="${escapeAttr(safeVideo)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">مشاهدة الفيديو المرفق</a></div>` : ''}
           </div>
         `;
       }).join('');
@@ -4763,17 +4940,17 @@
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
+      if (!title || !desc) return;
 
       state.ideas = state.ideas || [];
       state.ideas.unshift({
         id: 'idea-' + Date.now(),
-        staffId: currentStaff.id,
-        author: `${currentStaff.fullName} (${currentStaff.role})`,
+        authorName: currentStaff.fullName,
+        role: currentStaff.role,
         title,
         desc,
-        date: getLocalDateStr(),
-        starAwarded: false,
-        weekPointAwarded: false
+        status: 'قيد المراجعة',
+        date: getLocalDateStr()
       });
 
       e.target.reset();
@@ -4781,180 +4958,70 @@
       saveState(state);
       renderStaffIdeas();
       updateMessageCounterBadges();
-      showToast('تم حفظ الفكرة في قسم طرح أفكار لتطوير بلان هاوس');
+      showToast('تم حفظ وإرسال فكرتك إلى لوحة المالك');
     }
 
     function renderStaffIdeas() {
-      const list = document.getElementById('staffIdeasList');
-      if (!list) return;
+      const box = document.getElementById('staffIdeasList');
+      if (!box) return;
       const ideas = state.ideas || [];
-      updateMessageCounterBadges();
-
       if (!ideas.length) {
-        list.innerHTML = '<div class="card-sub">لا توجد أفكار مسجلة بعد.</div>';
+        box.innerHTML = '<div class="card-sub">لا توجد أفكار مطروحة بعد.</div>';
         return;
       }
-
-      list.innerHTML = ideas.map((idea) => `
-        <div class="sub-box">
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-            <div>
-              <strong>${escapeHtml(idea.title)}</strong>
-              <span class="badge badge-ok">${escapeHtml(idea.author)}</span>
-              ${idea.starAwarded ? '<span class="badge badge-gold">نجمة ذهبية ⭐</span>' : ''}
-              ${idea.weekPointAwarded ? '<span class="badge badge-ok">نقطة الأسبوع</span>' : ''}
-            </div>
-            <span class="card-sub">${escapeHtml(idea.date)}</span>
+      box.innerHTML = ideas.map((idea) => `
+        <div class="sub-box" style="background:#fff; margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong>${escapeHtml(idea.title)}</strong>
+            <span class="badge badge-ok">${escapeHtml(idea.status || 'قيد المراجعة')}</span>
           </div>
-          <div class="wrapped-desc-box">${escapeHtml(idea.desc)}</div>
+          <div class="wrapped-desc-box" style="margin-bottom:6px;">${escapeHtml(idea.desc)}</div>
+          <div class="card-sub">بواسطة: ${escapeHtml(idea.authorName)} (${escapeHtml(idea.role)}) — ${escapeHtml(idea.date || '')}</div>
         </div>
       `).join('');
     }
 
-    function renderSummaries() {
-      const list = document.getElementById('staffSummariesList');
-      if (!list) return;
-
-      if (activePeriodView === 'top') {
-        list.innerHTML = renderTopPerformersList();
-        return;
-      }
-
-      const g = state.goals || { weekly: [], monthly: [], annual: [] };
-      const p = computeGoalsProgress(g);
-      const ws = p.weeklyStats;
-      const ms = p.monthlyOwnStats;
-      const as = p.annualOwnStats;
-
-      const renderGoalRows = (arr, emptyMsg) => {
-        if (!Array.isArray(arr) || !arr.length) {
-          return `<div class="card-sub">${escapeHtml(emptyMsg)}</div>`;
-        }
-        return arr.map((raw) => {
-          const item = normalizeGoalItem(raw);
-          const statusBadge = item.status === 'تمت'
-            ? 'badge-green'
-            : (item.status === 'جاري العمل عليها' ? 'badge-blue' : 'badge-red');
-          const pct = item.status === 'تمت' ? 100 : (item.status === 'ما تمت' ? 0 : item.completionPct);
-          return `
-            <div class="sub-box" style="background:#fff; margin-bottom:8px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <div>
-                  <strong>${escapeHtml(item.title || 'مهمة مخططة')}</strong>
-                  <span class="badge ${getTaskPriorityBadgeClass(item.priority)}">${escapeHtml(item.priority)}</span>
-                  <span class="badge ${statusBadge}">${escapeHtml(item.status)}</span>
-                </div>
-                <span class="badge badge-ok">الإنجاز: ${pct}%</span>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-              ${item.progressNote ? `<div class="card-sub" style="margin-top:6px;">${escapeHtml(item.progressNote)}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-      };
-
-      const weeklyCardHtml = `
-        <div class="sub-box">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <strong>المهام الأسبوعية (عدد المهام: ${ws.totalCount} | تمت: ${ws.doneCount} | جاري: ${ws.inProgressCount} | ما تمت: ${ws.missedCount})</strong>
-            <span class="badge badge-ok">${p.weeklyPercent}% (${ws.score} / ${ws.maxScore} نقطة)</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${p.weeklyPercent}%"></div></div>
-          <div style="margin-top:10px;">${renderGoalRows(g.weekly, 'لا توجد مهام أسبوعية مضافة من لوحة المالك بعد.')}</div>
-        </div>
-      `;
-
-      const monthlyCardHtml = `
-        <div class="sub-box">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <strong>المهام الشهرية (عدد المهام: ${ms.totalCount} | تمت: ${ms.doneCount} | جاري: ${ms.inProgressCount} | ما تمت: ${ms.missedCount})</strong>
-            <span class="badge badge-ok">${p.monthlyPercent}% (${ms.score} / ${ms.maxScore} نقطة)</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${p.monthlyPercent}%"></div></div>
-          <div style="margin-top:10px;">${renderGoalRows(g.monthly, 'لا توجد مهام شهرية مضافة من لوحة المالك بعد.')}</div>
-        </div>
-      `;
-
-      const annualCardHtml = `
-        <div class="sub-box">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <strong>المهام السنوية (عدد المهام: ${as.totalCount} | تمت: ${as.doneCount} | جاري: ${as.inProgressCount} | ما تمت: ${as.missedCount})</strong>
-            <span class="badge badge-ok">${p.annualPercent}% (${as.score} / ${as.maxScore} نقطة)</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${p.annualPercent}%"></div></div>
-          <div style="margin-top:10px;">${renderGoalRows(g.annual, 'لا توجد مهام سنوية مضافة من لوحة المالك بعد.')}</div>
-        </div>
-      `;
-
-      if (activePeriodView === 'weekly') list.innerHTML = weeklyCardHtml;
-      else if (activePeriodView === 'monthly') list.innerHTML = monthlyCardHtml;
-      else if (activePeriodView === 'annual') list.innerHTML = annualCardHtml;
-      else list.innerHTML = weeklyCardHtml + monthlyCardHtml + annualCardHtml;
-    }
-
     function checkIsolatedPropertyViewer() {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get('viewer');
-      const propId = params.get('prop');
-      if (!token && !propId) return false;
+      const viewerToken = (params.get('viewer') || '').trim();
+      const propId = (params.get('prop') || '').trim();
+      if (!viewerToken && !propId) return false;
 
-      const prop = (state.properties || []).find((p) => (token && p.viewerToken === token) || (propId && p.id === propId));
+      const prop = (state.properties || []).find((p) => (viewerToken && p.viewerToken === viewerToken) || (propId && p.id === propId));
       document.getElementById('mainAppShell').style.display = 'none';
       const view = document.getElementById('isolatedViewerView');
       view.style.display = 'block';
 
       if (!prop) {
-        view.innerHTML = '<div class="card"><div class="card-title">رابط المشاهد غير صالح أو غير موجود</div></div>';
+        view.innerHTML = `<div class="viewer-isolated-banner"><strong>رابط المشاهد غير صالح أو منتهي</strong></div>`;
         return true;
       }
 
-      const normProp = normalizePropertyItem(prop);
-      const availableBudget = getPropertyAvailableBudget(normProp);
-      const spentTotal = getPropertySpentTotal(normProp);
-      const remainingBudget = Math.max(0, availableBudget - spentTotal);
-
-      const publishedSummary = normProp.publishedWeeklySummary || normProp.updateSummary || 'لا يوجد ملخص أسبوعي منشور بعد.';
-      const publishedImages = (Array.isArray(normProp.publishedWeeklyImages) && normProp.publishedWeeklyImages.length)
-        ? normProp.publishedWeeklyImages
-        : (normProp.progressImages || []);
-
-      const stagesHtml = (normProp.stages || []).map((st) => `
-        <span class="stage-pill ${st.done ? 'done' : ''}">${st.done ? '✓' : '•'} ${escapeHtml(st.name)}</span>
-      `).join('');
-
-      const imagesHtml = publishedImages.length
-        ? `<div class="gallery-grid">${publishedImages.map((src) => `<img src="${src}" class="gallery-img" alt="صورة تقدم العقار" />`).join('')}</div>`
-        : '<div class="card-sub">لا توجد صور منشورة لهذا الأسبوع بعد.</div>';
+      const imgs = Array.isArray(prop.publishedWeeklyImages) && prop.publishedWeeklyImages.length
+        ? prop.publishedWeeklyImages
+        : (Array.isArray(prop.progressImages) ? prop.progressImages : []);
+      const stages = buildStagesList(prop.stages, prop.progress);
+      const summaryText = prop.publishedWeeklySummary || prop.updateSummary || 'سيتم نشر التقرير الأسبوعي المعتمد قريباً.';
 
       view.innerHTML = `
         <div class="viewer-isolated-banner">
-          <div style="font-size:18px; font-weight:800;">بوابة العميل — متابعة إكساء العقار (عرض معزول)</div>
-          <div style="font-size:13px; opacity:0.9;">هذا الرابط مخصص لعرض تقدم العقار المحدد للعميل فقط ولا يمنح أي صلاحية وصول للنظام أو بقية العقارات.</div>
+          <div style="font-size:18px; font-weight:800;">بلان هاوس — متابعة تقدم العقار للعميل</div>
+          <div style="font-size:13px; opacity:0.9;">عرض معزول للقراءة فقط — لا يتيح الوصول إلى لوحة المالك أو بقية العقارات</div>
         </div>
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${escapeHtml(normProp.propertyType || normProp.title)}</div>
-              <div class="card-sub">المساحة: ${escapeHtml(normProp.area || 0)} م² | مدة التسليم: ${escapeHtml(normProp.durationDays || 0)} يوم | المرحلة الحالية: ${escapeHtml(normProp.stage)}</div>
+              <div class="card-title">${escapeHtml(prop.propertyType || prop.title)}</div>
+              <div class="card-sub">المرحلة الحالية: ${escapeHtml(prop.stage || '')} | نسبة الإنجاز: ${escapeHtml(prop.progress || 0)}%</div>
             </div>
-            <span class="badge badge-ok">نسبة الإنجاز: ${escapeHtml(normProp.progress)}%</span>
+            <span class="badge badge-ok">${escapeHtml(prop.progress || 0)}% مكتمل</span>
           </div>
-          <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${escapeHtml(normProp.progress)}%"></div></div>
-          <div style="margin-bottom:14px;">${stagesHtml}</div>
-          <div class="grid-3" style="margin-bottom:14px;">
-            <div class="sub-box" style="margin-bottom:0;"><div class="card-sub">المبلغ المتوفر</div><div style="font-size:18px; font-weight:800; color:var(--forest);">$${availableBudget.toLocaleString()}</div></div>
-            <div class="sub-box" style="margin-bottom:0;"><div class="card-sub">المصروف حتى الآن</div><div style="font-size:18px; font-weight:800; color:var(--danger);">$${spentTotal.toLocaleString()}</div></div>
-            <div class="sub-box" style="margin-bottom:0;"><div class="card-sub">المتبقي</div><div style="font-size:18px; font-weight:800; color:var(--ok);">$${remainingBudget.toLocaleString()}</div></div>
+          <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${escapeHtml(prop.progress || 0)}%;"></div></div>
+          <div class="wrapped-desc-box" style="margin-bottom:14px;">${escapeHtml(summaryText)}</div>
+          <div style="margin-bottom:14px;">
+            ${stages.map((s) => `<span class="stage-pill ${s.done ? 'done' : ''}">${s.done ? '✓ ' : ''}${escapeHtml(s.name)}</span>`).join('')}
           </div>
-          <div class="sub-box">
-            <div class="card-title" style="font-size:15px; margin-bottom:6px;">الملخص الأسبوعي المعتمد للعميل</div>
-            <div class="wrapped-desc-box">${escapeHtml(publishedSummary)}</div>
-            ${normProp.publishedAt ? `<div class="card-sub" style="margin-top:6px;">تاريخ النشر: ${escapeHtml(normProp.publishedAt)}</div>` : ''}
-          </div>
-          <div class="sub-box" style="margin-bottom:0;">
-            <div class="card-title" style="font-size:15px; margin-bottom:6px;">صور التقدم المعتمدة</div>
-            ${imagesHtml}
-          </div>
+          ${imgs.length ? `<div class="gallery-grid">${imgs.map((src) => `<img src="${src}" class="gallery-img" alt="صورة تقدم العقار" />`).join('')}</div>` : ''}
         </div>
       `;
       return true;
@@ -4972,10 +5039,11 @@
     function escapeAttr(str) { return escapeHtml(str); }
 
     (function boot() {
-      if (checkIsolatedPropertyViewer()) return;
       runDailyScheduleArchiveRollover();
-      restoreStaffSessionOnLoad();
-      applySessionGateUI();
+      if (!checkIsolatedPropertyViewer()) {
+        restoreStaffSessionOnLoad();
+        refreshActiveViews();
+      }
       initRealtimeSync();
     })();
   </script>
