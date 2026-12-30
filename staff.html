@@ -1334,6 +1334,7 @@
             updateSummary: 'تم إنهاء أعمال التأسيس الأولية وبدء أعمال الطيان في الغرف الرئيسية والصالة.',
             internalNotes: 'مراجعة تكلفة المواد مع المورد قبل الدفعة الثانية.',
             expenses: [],
+            weeklyClientDraftExpenses: [],
             progressImages: [],
             publishedWeeklySummary: '',
             publishedWeeklyImages: [],
@@ -1353,7 +1354,8 @@
             speed: 'متوسط',
             cost: 14000,
             status: 'قيد التنفيذ',
-            notes: 'فريق من 4 عمال، الالتزام بموعد تسليم الطيان خلال 18 يوماً.'
+            notes: 'فريق من 4 عمال، الالتزام بموعد تسليم الطيان خلال 18 يوماً.',
+            projectLinksHistory: []
           }
         ],
         deals: [],
@@ -1364,6 +1366,8 @@
         },
         staffBalances: {},
         scoreResetBaselines: {},
+        goalsScoreOffset: { weekly: 0, monthly: 0, annual: 0 },
+        weekStartConfig: { startDays: ['السبت'], repeatWeekly: true, updatedAt: '' },
         companyRules: [...DEFAULT_COMPANY_RULES],
         dailyReports: [],
         eksaaDailyLogs: [],
@@ -1381,9 +1385,26 @@
       };
     }
 
+    function normalizeExpenseItem(exp) {
+      const e = exp && typeof exp === 'object' ? exp : {};
+      const adjustLog = Array.isArray(e.adjustLog) ? e.adjustLog : [];
+      return {
+        ...e,
+        id: e.id || ('exp-' + Math.random().toString(36).slice(2, 7)),
+        item: String(e.item || e.desc || ''),
+        desc: String(e.desc || e.item || ''),
+        cost: Math.max(0, parseNumericAmount(e.cost)),
+        clientLabel: String(e.clientLabel || 'مصاريف إكساء ومواد'),
+        adjustLog
+      };
+    }
+
     function normalizePropertyItem(p) {
       const item = p && typeof p === 'object' ? p : {};
-      const expenses = Array.isArray(item.expenses) ? item.expenses : [];
+      const expenses = Array.isArray(item.expenses) ? item.expenses.map(normalizeExpenseItem) : [];
+      const weeklyClientDraftExpenses = Array.isArray(item.weeklyClientDraftExpenses)
+        ? item.weeklyClientDraftExpenses.map(normalizeExpenseItem)
+        : [];
       const progressImages = (Array.isArray(item.progressImages) && item.progressImages.length)
         ? item.progressImages
         : (Array.isArray(item.photos) ? item.photos : []);
@@ -1413,12 +1434,23 @@
         updateSummary: String(item.updateSummary || ''),
         internalNotes: String(item.internalNotes || ''),
         expenses,
+        weeklyClientDraftExpenses,
         progressImages,
         photos: progressImages,
         publishedWeeklySummary: String(item.publishedWeeklySummary || ''),
         publishedWeeklyImages,
         publishedAt: String(item.publishedAt || ''),
         viewerToken: item.viewerToken || ('vh-' + Math.random().toString(36).slice(2, 8))
+      };
+    }
+
+    function normalizeWorkshopItem(w) {
+      const item = w && typeof w === 'object' ? w : {};
+      const history = Array.isArray(item.projectLinksHistory) ? item.projectLinksHistory : [];
+      return {
+        ...item,
+        propertyId: item.propertyId || '',
+        projectLinksHistory: history
       };
     }
 
@@ -1434,9 +1466,15 @@
             date: String(s.date || getLocalDateStr())
           }))
         : [];
+      const promotionHistory = Array.isArray(item.promotionHistory) ? item.promotionHistory : [];
+      const monthlyBonus = Number(item.monthlyBonus || 0);
+      const skillSeenCount = Number(item.skillSeenCount || 0);
       return {
         ...item,
-        skillsAndCourses
+        skillsAndCourses,
+        promotionHistory,
+        monthlyBonus,
+        skillSeenCount
       };
     }
 
@@ -1447,10 +1485,18 @@
         ? rawData.deletedIds
         : base.deletedIds;
 
+      const goalsScoreOffsetRaw = (rawData.goalsScoreOffset && typeof rawData.goalsScoreOffset === 'object' && !Array.isArray(rawData.goalsScoreOffset))
+        ? rawData.goalsScoreOffset
+        : base.goalsScoreOffset;
+
+      const weekStartConfigRaw = (rawData.weekStartConfig && typeof rawData.weekStartConfig === 'object' && !Array.isArray(rawData.weekStartConfig))
+        ? rawData.weekStartConfig
+        : base.weekStartConfig;
+
       const merged = {
         staffUsers: Array.isArray(rawData.staffUsers) ? rawData.staffUsers.map(normalizeStaffUserItem) : [],
         properties: Array.isArray(rawData.properties) ? rawData.properties.map(normalizePropertyItem) : base.properties,
-        workshops: Array.isArray(rawData.workshops) ? rawData.workshops : base.workshops,
+        workshops: Array.isArray(rawData.workshops) ? rawData.workshops.map(normalizeWorkshopItem) : base.workshops,
         deals: Array.isArray(rawData.deals) ? rawData.deals : base.deals,
         commissionShares: (rawData.commissionShares && typeof rawData.commissionShares === 'object' && !Array.isArray(rawData.commissionShares))
           ? rawData.commissionShares
@@ -1461,6 +1507,16 @@
         scoreResetBaselines: (rawData.scoreResetBaselines && typeof rawData.scoreResetBaselines === 'object' && !Array.isArray(rawData.scoreResetBaselines))
           ? rawData.scoreResetBaselines
           : {},
+        goalsScoreOffset: {
+          weekly: Number(goalsScoreOffsetRaw.weekly || 0),
+          monthly: Number(goalsScoreOffsetRaw.monthly || 0),
+          annual: Number(goalsScoreOffsetRaw.annual || 0)
+        },
+        weekStartConfig: {
+          startDays: Array.isArray(weekStartConfigRaw.startDays) && weekStartConfigRaw.startDays.length ? weekStartConfigRaw.startDays : ['السبت'],
+          repeatWeekly: weekStartConfigRaw.repeatWeekly !== false,
+          updatedAt: String(weekStartConfigRaw.updatedAt || '')
+        },
         companyRules: Array.isArray(rawData.companyRules) && rawData.companyRules.length
           ? rawData.companyRules
           : [...DEFAULT_COMPANY_RULES],
@@ -1835,7 +1891,8 @@
           cost: Math.max(0, parseNumericAmount(r.cost)),
           addedBy: currentStaff.fullName,
           date: getLocalDateStr(),
-          secretOnly: true
+          secretOnly: true,
+          adjustLog: []
         }))
         .filter((r) => r.item && r.cost > 0);
 
@@ -1927,7 +1984,8 @@
         status: commitment,
         notes: `عدد الأشخاص: ${workersCount} | الالتزام: ${commitment} | السرعة: ${speed}${notes ? ' | ' + notes : ''}`,
         addedBy: currentStaff.fullName,
-        createdAt: getLocalDateStr()
+        createdAt: getLocalDateStr(),
+        projectLinksHistory: propertyId ? [{ action: 'ربط', propertyId, date: getLocalDateStr(), by: currentStaff.fullName }] : []
       };
 
       state.workshops = state.workshops || [];
@@ -2231,7 +2289,8 @@
 
       const rawNet = earned - deducted;
       const baseline = Number((state.scoreResetBaselines && state.scoreResetBaselines[staffId]) || 0);
-      const net = rawNet - baseline;
+      const offset = Number((state.goalsScoreOffset && state.goalsScoreOffset.weekly) || 0);
+      const net = rawNet - baseline - offset;
       return { earned, deducted, net };
     }
 
@@ -2583,6 +2642,9 @@
         id: 'emp-' + Date.now(),
         fullName, age, gender, phone, role, specialtyCategory, details, password,
         skillsAndCourses: [],
+        promotionHistory: [],
+        monthlyBonus: 0,
+        skillSeenCount: 0,
         profilePhoto: attachedProfileBase64,
         idPhoto: attachedIdBase64,
         termsAccepted: true,
@@ -2655,16 +2717,20 @@
       if (!listEl || !currentStaff) return;
       const staffObj = normalizeStaffUserItem((state.staffUsers || []).find((u) => u.id === currentStaff.id) || currentStaff);
       const list = Array.isArray(staffObj.skillsAndCourses) ? staffObj.skillsAndCourses : [];
+      const seenCount = Number(staffObj.skillSeenCount || 0);
 
       if (!list.length) {
         listEl.innerHTML = '<div class="card-sub">لم تتم إضافة مهارات أو كورسات أو شهادات بعد.</div>';
         return;
       }
 
-      listEl.innerHTML = list.map((item) => `
+      listEl.innerHTML = list.map((item, idx) => {
+        const isNew = idx >= seenCount && seenCount > 0;
+        return `
         <div class="skill-row-item">
           <div>
             <span class="badge badge-royal">${escapeHtml(item.type || 'مهارة')}</span>
+            ${isNew ? '<span class="badge badge-warn">جديد</span>' : ''}
             <strong style="margin-right:6px;">${escapeHtml(item.title)}</strong>
             ${item.provider ? `<div class="card-sub" style="margin-top:3px;">الجهة / التاريخ: ${escapeHtml(item.provider)}</div>` : ''}
             ${item.notes ? `<div class="card-sub" style="margin-top:2px;">${escapeHtml(item.notes)}</div>` : ''}
@@ -2674,7 +2740,8 @@
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaffSkill('${escapeAttr(item.id)}')">حذف</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function startEditStaffSkill(skillId) {
@@ -2818,6 +2885,7 @@
 
       if (!currentStaff || currentStaff.status !== 'معتمد') { card.style.display = 'none'; return; }
 
+      const staffObj = normalizeStaffUserItem((state.staffUsers || []).find((u) => u.id === currentStaff.id) || currentStaff);
       const evRaw = getEvalForStaff(currentStaff);
       const ev = {
         baseStars: evRaw.baseStars ?? 5.0,
@@ -2871,11 +2939,13 @@
         ? ` | <span class="badge badge-red">خصم ${ev.deductionCount}</span>`
         : '';
 
+      const bonusHtml = staffObj.monthlyBonus ? ` | حافز شهري: <strong>$${Number(staffObj.monthlyBonus).toLocaleString()}</strong>` : '';
+
       detailsEl.innerHTML = `
         ${isRed ? `<div style="margin-bottom:6px;"><span class="badge badge-red">تنبيه وخصم ساري لمدة 24 ساعة (يبقى السجل والخصم دائماً)</span></div>` : ''}
         ${isGold ? `<div style="margin-bottom:6px;"><span class="badge badge-gold">ملف ذهبي — نقطة الأسبوع سارية حتى صباح السبت (${escapeHtml(ev.goldUntilDate || 'السبت')})</span></div>` : ''}
         <div class="rating-hero-box">
-          <div>الرصيد المجمّع: <strong>${escapeHtml(formatSignedUsd(balance))}</strong>${deductionBadgeHtml}</div>
+          <div>الرصيد المجمّع: <strong>${escapeHtml(formatSignedUsd(balance))}</strong>${deductionBadgeHtml}${bonusHtml}</div>
           <div>التقييم: ${Number(ev.baseStars ?? 5).toFixed(1)} ⭐</div>
           <div>النجوم الذهبية: ${ev.goldStarsCycle || 0}/5 🌟 | الإجمالي: ${ev.totalGoldStars || 0} نجمة ذهبية</div>
           <div>نقاط الأسبوع: ${ev.totalWeekPoints || 0} | صافي سكور المهام: ${taskScores.net} (مكتسب: +${taskScores.earned} | مرفوض: -${taskScores.deducted})</div>
@@ -4228,9 +4298,11 @@
 
       const goals = state.goals || { weekly: [], monthly: [], annual: [] };
       const calc = computeGoalsProgress(goals);
+      const offsets = state.goalsScoreOffset || { weekly: 0, monthly: 0, annual: 0 };
 
-      const renderPeriodTasksFullList = (title, list, statsObj, effectivePercent) => {
+      const renderPeriodTasksFullList = (title, list, statsObj, effectivePercent, offsetVal) => {
         const items = (list || []).map(normalizeGoalItem);
+        const adjustedScore = Number(Math.max(0, statsObj.score - Number(offsetVal || 0)).toFixed(1));
         const rowsHtml = items.length
           ? items.map((g, idx) => `
               <div class="sub-box ${getTaskStripClass(g.status)}" style="margin-bottom:8px;">
@@ -4251,7 +4323,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <div>
                 <div class="card-title" style="font-size:16px;">${escapeHtml(title)} (${items.length} مهمة)</div>
-                <div class="card-sub">الإنجاز: ${effectivePercent}% | السكور: ${statsObj.score} / ${statsObj.maxScore} | تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount}</div>
+                <div class="card-sub">الإنجاز: ${effectivePercent}% | السكور: ${adjustedScore} / ${statsObj.maxScore} | تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount}</div>
               </div>
               <button type="button" class="btn btn-outline btn-sm" onclick="openPeriodTasksView('overview')">خروج إلى المخططات</button>
             </div>
@@ -4261,26 +4333,30 @@
         `;
       };
 
-      if (activePeriodView === 'weekly') { container.innerHTML = renderPeriodTasksFullList('المهام الأسبوعية الكاملة', goals.weekly, calc.weeklyStats, calc.weeklyPercent); return; }
-      if (activePeriodView === 'monthly') { container.innerHTML = renderPeriodTasksFullList('المهام الشهرية الكاملة', goals.monthly, calc.monthlyOwnStats, calc.monthlyPercent); return; }
-      if (activePeriodView === 'annual') { container.innerHTML = renderPeriodTasksFullList('المهام السنوية الكاملة', goals.annual, calc.annualOwnStats, calc.annualPercent); return; }
+      if (activePeriodView === 'weekly') { container.innerHTML = renderPeriodTasksFullList('المهام الأسبوعية الكاملة', goals.weekly, calc.weeklyStats, calc.weeklyPercent, offsets.weekly); return; }
+      if (activePeriodView === 'monthly') { container.innerHTML = renderPeriodTasksFullList('المهام الشهرية الكاملة', goals.monthly, calc.monthlyOwnStats, calc.monthlyPercent, offsets.monthly); return; }
+      if (activePeriodView === 'annual') { container.innerHTML = renderPeriodTasksFullList('المهام السنوية الكاملة', goals.annual, calc.annualOwnStats, calc.annualPercent, offsets.annual); return; }
+
+      const wScore = Number(Math.max(0, calc.weeklyStats.score - Number(offsets.weekly || 0)).toFixed(1));
+      const mScore = Number(Math.max(0, calc.monthlyOwnStats.score - Number(offsets.monthly || 0)).toFixed(1));
+      const aScore = Number(Math.max(0, calc.annualOwnStats.score - Number(offsets.annual || 0)).toFixed(1));
 
       container.innerHTML = `
         <div class="grid-3">
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('weekly')">
             <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام الأسبوعية</strong><span class="badge badge-ok">${calc.weeklyPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.weeklyPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.weeklyStats.score} / ${calc.weeklyStats.maxScore} — اضغط للدخول</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${wScore} / ${calc.weeklyStats.maxScore} — اضغط للدخول</div>
           </div>
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('monthly')">
             <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام الشهرية</strong><span class="badge badge-gold">${calc.monthlyPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.monthlyPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.monthlyOwnStats.score} / ${calc.monthlyOwnStats.maxScore} — اضغط للدخول</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${mScore} / ${calc.monthlyOwnStats.maxScore} — اضغط للدخول</div>
           </div>
           <div class="sub-box" style="margin-bottom:0; cursor:pointer;" onclick="openPeriodTasksView('annual')">
             <div style="display:flex; justify-content:space-between; align-items:center;"><strong>المهام السنوية</strong><span class="badge badge-blue">${calc.annualPercent}%</span></div>
             <div class="progress-bar"><div class="progress-fill" style="width:${calc.annualPercent}%"></div></div>
-            <div class="card-sub" style="margin-top:6px;">السكور: ${calc.annualOwnStats.score} / ${calc.annualOwnStats.maxScore} — اضغط للدخول</div>
+            <div class="card-sub" style="margin-top:6px;">السكور: ${aScore} / ${calc.annualOwnStats.maxScore} — اضغط للدخول</div>
           </div>
         </div>
       `;
@@ -4325,6 +4401,13 @@
         : ((prop.publishedWeeklyImages && prop.publishedWeeklyImages.length) ? prop.publishedWeeklyImages : (prop.progressImages || []));
       const publishedAtLabel = (pub && pub.publishedAt) ? pub.publishedAt : prop.publishedAt;
       const publicWorkshops = state.workshops.filter((w) => w.propertyId === prop.id);
+
+      const clientDrafts = Array.isArray(prop.weeklyClientDraftExpenses) ? prop.weeklyClientDraftExpenses : [];
+      const clientDraftsHtml = clientDrafts.length
+        ? `<div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>البند العام</th><th>الإجمالي ($)</th></tr></thead><tbody>${
+            clientDrafts.map((d) => `<tr><td>${escapeHtml(d.clientLabel || d.item || 'مصاريف إكساء')}</td><td>$${Number(parseNumericAmount(d.cost)).toLocaleString()}</td></tr>`).join('')
+          }</tbody></table></div>`
+        : '';
 
       box.innerHTML = `
         <div class="viewer-isolated-banner">
@@ -4376,6 +4459,8 @@
             <strong>الملخص العام:</strong>
             <p class="wrapped-desc-box" style="margin-top:4px; font-size:14px;">${escapeHtml(weeklySummary)}</p>
           </div>
+
+          ${clientDraftsHtml}
 
           ${weeklyImages.length ? `
             <div style="margin-top:14px;">
