@@ -450,6 +450,34 @@
       margin-bottom: 16px;
     }
 
+    .viewer-spotlight-box {
+      background: #faf7f0;
+      border: 1px solid var(--cream-line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .viewer-spotlight-stage {
+      width: 100%;
+      max-height: 440px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #14221b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--cream-line);
+    }
+
+    .viewer-spotlight-stage img {
+      max-width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+    }
+
     .impersonate-banner {
       background: #1b241f;
       color: #f9df97;
@@ -502,6 +530,7 @@
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid var(--cream-line);
+      cursor: pointer;
     }
 
     .rules-list-ol { padding-right: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
@@ -1102,6 +1131,63 @@
       return `${y}-${m}-${day}`;
     }
 
+    function getDamascusDateParts(d = new Date()) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Damascus',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          weekday: 'short'
+        });
+        const parts = fmt.formatToParts(d);
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        const dateStr = `${map.year}-${map.month}-${map.day}`;
+        const hour = Number(map.hour || 0);
+        const minute = Number(map.minute || 0);
+        const isFriday = map.weekday === 'Fri';
+        return { dateStr, hour, minute, isFriday };
+      } catch (e) {
+        const now = new Date();
+        return {
+          dateStr: getLocalDateStr(now),
+          hour: now.getHours(),
+          minute: now.getMinutes(),
+          isFriday: now.getDay() === 5
+        };
+      }
+    }
+
+    function computeRemainingDaysForProperty(prop) {
+      const duration = Math.max(0, parseNumericAmount(prop && prop.durationDays));
+      if (!duration) return null;
+      const rawStart = (prop && (prop.createdAt || prop.startDate || prop.publishedAt)) || '';
+      let startMs = Date.now();
+      if (rawStart) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(rawStart).trim())) {
+          startMs = new Date(`${String(rawStart).trim()}T00:00:00`).getTime();
+        } else {
+          const parsed = Date.parse(String(rawStart));
+          if (!Number.isNaN(parsed)) startMs = parsed;
+        }
+      }
+      const elapsedDays = Math.max(0, Math.floor((Date.now() - startMs) / (1000 * 60 * 60 * 24)));
+      return duration - elapsedDays;
+    }
+
+    function computeRelativeStageProgress(stages, startIndex) {
+      const list = Array.isArray(stages) ? stages : [];
+      const startIdx = Math.max(0, Math.min(Math.max(0, list.length - 1), Number(startIndex || 0)));
+      const slice = list.slice(startIdx);
+      if (!slice.length) return 0;
+      const doneInSlice = slice.filter((s) => Boolean(s && s.done)).length;
+      return Math.round((doneInSlice / slice.length) * 100);
+    }
+
     function getAutoShootDayFromDate(d = new Date()) {
       const day = d.getDay();
       if (day === 1 || day === 2) return 'الأربعاء';
@@ -1381,6 +1467,8 @@
             propertyType: 'شقة',
             area: 150,
             durationDays: 120,
+            createdAt: getLocalDateStr(),
+            startIndex: 0,
             clientCost: 95000,
             clientPaid: 45000,
             progress: 0,
@@ -1388,12 +1476,17 @@
             stages: SYRIAN_EKSAA_STAGES.map((name, idx) => ({ index: idx + 1, name, done: false, workersCount: 0 })),
             updateSummary: 'تم إنهاء أعمال التأسيس الأولية وبدء أعمال الطيان في الغرف الرئيسية والصالة.',
             internalNotes: 'مراجعة تكلفة المواد مع المورد قبل الدفعة الثانية.',
+            ownerSecretNote: '',
             expenses: [],
             weeklyClientDraftExpenses: [],
+            weeklyCollectedPhotos: [],
             progressImages: [],
             publishedWeeklySummary: '',
             publishedWeeklyImages: [],
+            publishedWeeklyExpenses: [],
+            clientArchiveWeeks: [],
             publishedAt: '',
+            lastPublishedAt: '',
             viewerToken: 'vh-a12-9041'
           }
         ],
@@ -1425,6 +1518,7 @@
         weekStartConfig: { startDays: ['السبت'], repeatWeekly: true, updatedAt: '' },
         companyRules: [...DEFAULT_COMPANY_RULES],
         dailyReports: [],
+        dailyCutoffPenaltyMap: {},
         eksaaDailyLogs: [],
         eksaaArchive: [],
         customStaffTasks: {},
@@ -1476,29 +1570,42 @@
       const progressImages = (Array.isArray(item.progressImages) && item.progressImages.length)
         ? item.progressImages
         : (Array.isArray(item.photos) ? item.photos : []);
+      const weeklyCollectedPhotos = Array.isArray(item.weeklyCollectedPhotos)
+        ? item.weeklyCollectedPhotos
+        : progressImages;
       const publishedWeeklyImages = Array.isArray(item.publishedWeeklyImages) ? item.publishedWeeklyImages : [];
+      const publishedWeeklyExpenses = Array.isArray(item.publishedWeeklyExpenses) ? item.publishedWeeklyExpenses.map(normalizeExpenseItem) : [];
+      const clientArchiveWeeks = Array.isArray(item.clientArchiveWeeks) ? item.clientArchiveWeeks : [];
       const progressNum = Math.max(0, Math.min(100, Number(item.progress || 0)));
       const stages = buildStagesList(item.stages, progressNum);
+      const startIndex = Math.max(0, Math.min(Math.max(0, stages.length - 1), Number(item.startIndex || 0)));
 
       return {
         ...item,
         propertyType: item.propertyType || item.title || 'عقار',
         area: Number(item.area || 0),
         durationDays: Number(item.durationDays || 0),
+        createdAt: item.createdAt || item.startDate || getLocalDateStr(),
+        startIndex,
         clientCost: Number(item.clientCost || 0),
         clientPaid: Number(item.clientPaid ?? item.clientCost ?? 0),
         progress: progressNum,
-        stage: item.stage || stages[0].name,
+        stage: item.stage || stages[startIndex].name || stages[0].name,
         stages,
         updateSummary: String(item.updateSummary || ''),
         internalNotes: String(item.internalNotes || ''),
+        ownerSecretNote: String(item.ownerSecretNote || ''),
         expenses,
         weeklyClientDraftExpenses,
+        weeklyCollectedPhotos,
         progressImages,
         photos: progressImages,
         publishedWeeklySummary: String(item.publishedWeeklySummary || ''),
         publishedWeeklyImages,
+        publishedWeeklyExpenses,
+        clientArchiveWeeks,
         publishedAt: String(item.publishedAt || ''),
+        lastPublishedAt: String(item.lastPublishedAt || item.publishedAt || ''),
         viewerToken: item.viewerToken || ('vh-' + Math.random().toString(36).slice(2, 8))
       };
     }
@@ -1580,6 +1687,9 @@
           ? rawData.companyRules
           : [...DEFAULT_COMPANY_RULES],
         dailyReports: Array.isArray(rawData.dailyReports) ? rawData.dailyReports : [],
+        dailyCutoffPenaltyMap: (rawData.dailyCutoffPenaltyMap && typeof rawData.dailyCutoffPenaltyMap === 'object' && !Array.isArray(rawData.dailyCutoffPenaltyMap))
+          ? rawData.dailyCutoffPenaltyMap
+          : {},
         eksaaDailyLogs: Array.isArray(rawData.eksaaDailyLogs) ? rawData.eksaaDailyLogs : [],
         eksaaArchive: Array.isArray(rawData.eksaaArchive) ? rawData.eksaaArchive : [],
         customStaffTasks: (rawData.customStaffTasks && typeof rawData.customStaffTasks === 'object' && !Array.isArray(rawData.customStaffTasks))
@@ -1764,6 +1874,9 @@
     let customTaskImagesDraft = {};
     let archiveDayFilter = '';
     let archiveSearchQuery = '';
+    let eksaaArchiveProjectFilter = '';
+    let viewerPhotoIndex = 0;
+    let viewerZoomLevel = 1;
     let saadPropertyDraftRows = [
       { id: 'saad-draft-' + Date.now(), ownerName: '', ownerPhone: '', guidePhone: '', locationOrLink: '', specs: '' }
     ];
@@ -2241,7 +2354,7 @@
       renderEksaaDailySummary();
     }
 
-    function applyEksaaStageSelect(propId, stageIndexVal) {
+    function applyEksaaStageSelect(propId, stageIndexVal, resetRelativeZero) {
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
       const propIdx = (state.properties || []).findIndex((p) => p.id === propId);
       if (propIdx === -1) return;
@@ -2249,16 +2362,34 @@
       pushEksaaUndoSnapshot(prop, 'اختيار مرحلة إكساء');
       const stages = buildStagesList(prop.stages, prop.progress);
       const idx = Math.max(0, Math.min(stages.length - 1, parseNumericAmount(stageIndexVal)));
+      const shouldReset = Boolean(resetRelativeZero);
+
       stages.forEach((st, i) => {
-        st.done = i <= idx;
+        if (shouldReset) {
+          st.done = false;
+        } else {
+          st.done = i <= idx;
+        }
       });
+
+      prop.startIndex = idx;
       prop.stages = stages;
       prop.stage = stages[idx].name;
-      prop.progress = Math.round(((idx + 1) / stages.length) * 100);
+      prop.progress = shouldReset ? 0 : computeRelativeStageProgress(stages, idx);
       state.properties[propIdx] = prop;
       saveState(state);
       renderEksaaDailySummary();
-      showToast(`تم تحديد المرحلة (${idx + 1} من ${stages.length}) وتحديث نسبة الإنجاز إلى ${prop.progress}%`);
+      showToast(
+        shouldReset
+          ? `تم ضبط المرحلة الابتدائية (${idx + 1}) وتصفير الإنجاز النسبي إلى 0%`
+          : `تم تحديد المرحلة (${idx + 1} من ${stages.length}) وتحديث نسبة الإنجاز إلى ${prop.progress}%`
+      );
+    }
+
+    function resetEksaaRelativeProgressZero(propId) {
+      const sel = document.getElementById(`eksaaStartStage_${propId}`);
+      const idx = sel ? parseNumericAmount(sel.value) : 0;
+      applyEksaaStageSelect(propId, idx, true);
     }
 
     function toggleEksaaStageAndProgress(propId, stageIndex) {
@@ -2270,9 +2401,9 @@
       const stages = buildStagesList(prop.stages, prop.progress);
       if (!stages[stageIndex]) return;
       stages[stageIndex].done = !stages[stageIndex].done;
-      const doneCount = stages.filter((s) => s.done).length;
+      const startIdx = Math.max(0, Math.min(stages.length - 1, Number(prop.startIndex || 0)));
       prop.stages = stages;
-      prop.progress = Math.round((doneCount / stages.length) * 100);
+      prop.progress = computeRelativeStageProgress(stages, startIdx);
       prop.stage = stages[stageIndex].name;
       state.properties[propIdx] = prop;
       saveState(state);
@@ -2307,8 +2438,9 @@
       pushEksaaUndoSnapshot(prop, 'إضافة مرحلة إكساء');
       const stages = buildStagesList(prop.stages, prop.progress);
       stages.push({ index: stages.length + 1, name, done: false, workersCount });
+      const startIdx = Math.max(0, Math.min(stages.length - 1, Number(prop.startIndex || 0)));
       prop.stages = stages;
-      prop.progress = Math.round((stages.filter((s) => s.done).length / stages.length) * 100);
+      prop.progress = computeRelativeStageProgress(stages, startIdx);
       state.properties[propIdx] = prop;
       saveState(state);
       renderEksaaDailySummary();
@@ -2329,8 +2461,7 @@
       const durationVal = Math.max(0, parseNumericAmount(document.getElementById(`eksaaDuration_${propId}`)?.value));
       const stages = buildStagesList(prop.stages, prop.progress);
       const startStageIdx = Math.max(0, Math.min(stages.length - 1, parseNumericAmount(document.getElementById(`eksaaStartStage_${propId}`)?.value || 0)));
-      const doneCount = stages.filter((s) => s.done).length;
-      const computedProgress = Math.round((doneCount / stages.length) * 100);
+      const computedProgress = computeRelativeStageProgress(stages, startStageIdx);
       const progressInputVal = document.getElementById(`eksaaProgress_${propId}`)?.value;
       const progressVal = progressInputVal !== undefined && progressInputVal !== ''
         ? Math.max(0, Math.min(100, parseNumericAmount(progressInputVal)))
@@ -2364,12 +2495,16 @@
         date: e.date,
         hiddenFromClient: true
       }))];
-      const nextImages = [...(prop.progressImages || []), ...(eksaaPhotosDraft[propId] || [])];
+      const attachedPhotos = eksaaPhotosDraft[propId] || [];
+      const nextImages = [...(prop.progressImages || []), ...attachedPhotos];
+      const nextWeeklyCollectedPhotos = [...(prop.weeklyCollectedPhotos || []), ...attachedPhotos];
 
       prop.propertyType = propTypeVal || prop.title;
       prop.title = propTypeVal || prop.title;
       prop.area = areaVal;
       prop.durationDays = durationVal;
+      prop.createdAt = prop.createdAt || getLocalDateStr();
+      prop.startIndex = startStageIdx;
       prop.progress = progressVal;
       prop.stage = stageVal;
       prop.stages = stages;
@@ -2377,8 +2512,10 @@
       if (!prop.clientCost) prop.clientCost = clientPaidVal;
       prop.updateSummary = summaryVal;
       prop.internalNotes = secretNoteVal;
+      prop.ownerSecretNote = secretNoteVal;
       prop.expenses = nextExpenses;
       prop.weeklyClientDraftExpenses = nextDraftClientExpenses;
+      prop.weeklyCollectedPhotos = nextWeeklyCollectedPhotos;
       prop.progressImages = nextImages;
       prop.photos = nextImages;
 
@@ -2399,6 +2536,7 @@
         id: 'elog-' + Date.now(),
         submissionKey,
         stageScoreKey,
+        projectId: prop.id,
         propertyId: prop.id,
         propertyTitle: prop.propertyType || prop.title,
         durationDays: durationVal,
@@ -2408,6 +2546,7 @@
         time: timeStr,
         stage: stageVal,
         stageIndex: startStageIdx + 1,
+        startIndex: startStageIdx,
         progress: progressVal,
         availableBudget: getPropertyAvailableBudget(prop),
         spentTotal,
@@ -2416,7 +2555,7 @@
         newExpenses: validNewExpenses,
         summary: summaryVal,
         ownerSecretNote: secretNoteVal,
-        imagesCount: (eksaaPhotosDraft[propId] || []).length,
+        imagesCount: attachedPhotos.length,
         stagesSnapshot: stages,
         reviewStatus: 'بانتظار مراجعة المالك'
       };
@@ -2456,7 +2595,7 @@
       saveState(state);
       renderEksaaDailySummary();
       updateTaskSubViewBadges();
-      showToast('تم إرسال الملخص اليومي وخصم المصاريف فوراً وتفريغ اليومي وحفظ نسخة في أرشيف الإكساء');
+      showToast('تم إرسال الملخص اليومي للمالك وحفظ الصور في weeklyCollectedPhotos والأرشيف (النشر الأسبوعي للعميل من لوحة المالك فقط)');
     }
 
     function addEksaaWorkshopFromStaff(e) {
@@ -2548,22 +2687,27 @@
       const availableBudget = getPropertyAvailableBudget(prop);
       const spentTotal = getPropertySpentTotal(prop);
       const remainingBudget = Math.max(0, availableBudget - spentTotal);
+      const remDays = computeRemainingDaysForProperty(prop);
       const draftExpenses = eksaaExpenseDraftRows[prop.id] || [];
       const draftPhotos = eksaaPhotosDraft[prop.id] || [];
       const savedExpenses = Array.isArray(prop.expenses) ? prop.expenses : [];
       const savedPhotos = Array.isArray(prop.progressImages) ? prop.progressImages : [];
+      const weeklyCollectedCount = Array.isArray(prop.weeklyCollectedPhotos) ? prop.weeklyCollectedPhotos.length : 0;
       const stages = buildStagesList(prop.stages, prop.progress);
+      const startIdx = Math.max(0, Math.min(stages.length - 1, Number(prop.startIndex || 0)));
       const hasUndoForProp = eksaaUndoStack.some((u) => u.propId === prop.id);
+      const viewerUrl = buildClientViewerUrl(prop);
 
       box.innerHTML = `
         <div class="sub-box" style="background:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
               <div class="card-title" style="font-size:16px;">الملخص اليومي للإكساء (عدد الشقق/المشاريع: ${props.length})</div>
-              <div class="card-sub">تحديث يومي فوري يذهب للمالك ويُحفظ في أرشيف الإكساء مع تفريغ المصاريف والصور اليومية بعد الإرسال</div>
+              <div class="card-sub">تحديث يومي فوري يذهب للمالك ويُحفظ في أرشيف الإكساء — نشر الملخص الأسبوعي للعميل محصور في لوحة المالك فقط</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${hasUndoForProp ? `<button type="button" class="btn btn-danger btn-sm" onclick="undoLastEksaaEdit('${escapeAttr(prop.id)}')">تراجع عن آخر تعديل إكساء</button>` : ''}
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyTextToClipboard('${escapeAttr(viewerUrl)}', 'تم نسخ رابط المشاهد للعميل')">نسخ رابط المشاهد</button>
               <select onchange="selectedEksaaPropId = this.value; renderEksaaDailySummary();" style="min-width:220px;">
                 ${props.map((p) => `<option value="${escapeAttr(p.id)}" ${p.id === prop.id ? 'selected' : ''}>${escapeHtml(p.propertyType || p.title)} (${p.progress}%)</option>`).join('')}
               </select>
@@ -2580,8 +2724,9 @@
               <div style="font-size:18px; font-weight:800; color:var(--danger);">$${spentTotal.toLocaleString()}</div>
             </div>
             <div class="sub-box" style="margin-bottom:0; background:#faf7f0;">
-              <div class="card-sub">المتبقي</div>
+              <div class="card-sub">المتبقي / العدّاد التنازلي</div>
               <div style="font-size:18px; font-weight:800; color:var(--ok);">$${remainingBudget.toLocaleString()}</div>
+              <div class="card-sub">${remDays === null ? 'لم تُحدد مدة التسليم' : (remDays >= 0 ? `متبقي ${remDays} يوم من ${prop.durationDays}` : `متأخر ${Math.abs(remDays)} يوم`)}</div>
             </div>
           </div>
 
@@ -2599,14 +2744,17 @@
               <input id="eksaaDuration_${escapeAttr(prop.id)}" type="number" value="${escapeAttr(prop.durationDays || 0)}" />
             </div>
             <div class="field">
-              <label>4. نسبة الإنجاز (%)</label>
+              <label>4. نسبة الإنجاز النسبي (%)</label>
               <input id="eksaaProgress_${escapeAttr(prop.id)}" type="number" min="0" max="100" value="${escapeAttr(prop.progress || 0)}" />
             </div>
             <div class="field">
-              <label>5. المرحلة التي سنبدأ فيها / الحالية (قائمة الـ 11 مرحلة)</label>
-              <select id="eksaaStartStage_${escapeAttr(prop.id)}" onchange="applyEksaaStageSelect('${escapeAttr(prop.id)}', this.value)">
-                ${stages.map((st, idx) => `<option value="${idx}" ${prop.stage === st.name ? 'selected' : ''}>${escapeHtml(st.name)}</option>`).join('')}
-              </select>
+              <label>5. المرحلة الابتدائية / الحالية (قائمة الـ 11 مرحلة)</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <select id="eksaaStartStage_${escapeAttr(prop.id)}" style="flex:1;" onchange="applyEksaaStageSelect('${escapeAttr(prop.id)}', this.value, false)">
+                  ${stages.map((st, idx) => `<option value="${idx}" ${startIdx === idx ? 'selected' : ''}>${escapeHtml(st.name)}</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetEksaaRelativeProgressZero('${escapeAttr(prop.id)}')">تصفير الإنجاز النسبي 0%</button>
+              </div>
             </div>
             <div class="field">
               <label>6. تعديل المبلغ المتوفر / المتبقي ($)</label>
@@ -2617,8 +2765,8 @@
           <div class="sub-box" style="background:#faf7f0;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <div>
-                <strong>مراحل الإكساء والورشات (${stages.length} مرحلة) — اضغط لتبديل الحالة وتعديل عدد العمال</strong>
-                <div class="card-sub">تحديث المرحلة يُحدّث نسبة التقدم مباشرة ويمكنك إضافة مرحلة جديدة</div>
+                <strong>مراحل الإكساء والورشات (${stages.length} مرحلة) — نقطة البداية: المرحلة ${startIdx + 1}</strong>
+                <div class="card-sub">تحديث المرحلة يُحدّث نسبة الإنجاز النسبي مباشرة ويمكنك إضافة مرحلة جديدة</div>
               </div>
             </div>
             ${stages.map((st, idx) => `
@@ -2627,7 +2775,7 @@
                   <button type="button" class="btn ${st.done ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleEksaaStageAndProgress('${escapeAttr(prop.id)}', ${idx})">
                     ${st.done ? '✓ مكتملة' : 'تبديل الحالة'}
                   </button>
-                  <div style="flex:1; min-width:220px; font-weight:700; font-size:13px;">${escapeHtml(st.name)}</div>
+                  <div style="flex:1; min-width:220px; font-weight:700; font-size:13px;">${escapeHtml(st.name)} ${idx === startIdx ? '<span class="badge badge-royal">بداية</span>' : ''}</div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     <span class="card-sub">عدد العمال:</span>
                     <input type="number" min="0" value="${escapeAttr(st.workersCount || 0)}" style="width:82px; padding:5px 8px;" onchange="updateEksaaStageWorkers('${escapeAttr(prop.id)}', ${idx}, this.value)" />
@@ -2663,7 +2811,7 @@
           </div>
 
           <div class="sub-box" style="background:#fff;">
-            <label>صور متعددة للتقدم الأسبوعي / المرحلي للعقار</label>
+            <label>صور متعددة للتقدم اليومي / الأسبوعي للعقار (تُحفظ في weeklyCollectedPhotos وprogressImages)</label>
             <input type="file" accept="image/*" multiple onchange="handleEksaaMultiPhotosUpload('${escapeAttr(prop.id)}', event)" style="margin-top:6px;" />
             ${draftPhotos.length ? `
               <div class="gallery-grid">
@@ -2675,17 +2823,17 @@
                 `).join('')}
               </div>
             ` : ''}
-            ${savedPhotos.length ? `<div class="card-sub" style="margin-top:6px;">الصور المحفوظة مسبقاً في المشروع: <strong>${savedPhotos.length}</strong> صورة.</div>` : ''}
+            <div class="card-sub" style="margin-top:6px;">الصور المجمّعة للأسبوع (weeklyCollectedPhotos): <strong>${weeklyCollectedCount}</strong> صورة | إجمالي progressImages: <strong>${savedPhotos.length}</strong> صورة.</div>
           </div>
 
           <div class="field">
-            <label>7. الملخص العام (يُعتمد من المالك للنشر الأسبوعي للعميل)</label>
+            <label>7. الملخص العام (يُعتمد من المالك للنشر الأسبوعي للعميل — لا يوجد إرسال مباشر للعميل من بوابة الموظف)</label>
             <textarea id="eksaaSummary_${escapeAttr(prop.id)}" placeholder="اكتب ملخص التقدم العام للعقار...">${escapeHtml(prop.updateSummary || '')}</textarea>
           </div>
 
           <div class="field">
-            <label>8. ملاحظة داخلية سرية للمالك فقط (لا تصل للعميل أبداً)</label>
-            <textarea id="eksaaSecret_${escapeAttr(prop.id)}" placeholder="ملاحظات سرية أو تحذيرات للمالك...">${escapeHtml(prop.internalNotes || '')}</textarea>
+            <label>8. ملاحظة داخلية سرية للمالك فقط (ownerSecretNote / internalNotes — معزولة عن العميل)</label>
+            <textarea id="eksaaSecret_${escapeAttr(prop.id)}" placeholder="ملاحظات سرية أو تحذيرات للمالك...">${escapeHtml(prop.ownerSecretNote || prop.internalNotes || '')}</textarea>
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2788,8 +2936,13 @@
       const box = document.getElementById('myEksaaArchiveContainer');
       if (!box) return;
       const list = Array.isArray(state.eksaaArchive) ? state.eksaaArchive : [];
+      const props = (state.properties || []).map(normalizePropertyItem);
       const badge = document.getElementById('badgeEksaaArchiveCount');
       if (badge) badge.textContent = String(list.length);
+
+      const filtered = eksaaArchiveProjectFilter
+        ? list.filter((row) => String(row.propertyId || row.projectId || '') === eksaaArchiveProjectFilter)
+        : list;
 
       if (!list.length) {
         box.innerHTML = '<div class="sub-box"><div class="card-sub">لا توجد ملخصات مرسلة في أرشيف الإكساء بعد.</div></div>';
@@ -2798,7 +2951,16 @@
 
       box.innerHTML = `
         <div class="sub-box" style="margin-bottom:0;">
-          <div class="card-title" style="font-size:16px; margin-bottom:10px;">أرشيف الإكساء (${list.length} سجل يومي)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div class="card-title" style="font-size:16px; margin:0;">أرشيف الإكساء المقسّم حسب المشروع (${filtered.length} / ${list.length} سجل يومي)</div>
+            <select onchange="eksaaArchiveProjectFilter = this.value; renderEksaaArchive();" style="min-width:220px;">
+              <option value="">كل المشاريع (${list.length})</option>
+              ${props.map((p) => {
+                const cnt = list.filter((r) => String(r.propertyId || r.projectId || '') === p.id).length;
+                return `<option value="${escapeAttr(p.id)}" ${eksaaArchiveProjectFilter === p.id ? 'selected' : ''}>${escapeHtml(p.propertyType || p.title)} (${cnt})</option>`;
+              }).join('')}
+            </select>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -2812,7 +2974,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${list.map((row) => `
+                ${filtered.map((row) => `
                   <tr>
                     <td><strong>${escapeHtml(row.date || '—')}</strong><div class="card-sub">${escapeHtml(row.time || '')}</div></td>
                     <td><strong>${escapeHtml(row.propertyTitle || '—')}</strong><div class="card-sub">بواسطة: ${escapeHtml(row.staffName || '—')}</div></td>
@@ -4616,181 +4778,164 @@
       const itemB = incomingFromSaad[targetIndex];
       const idxA = state.photoSchedule.findIndex((x) => x.id === itemA.id);
       const idxB = state.photoSchedule.findIndex((x) => x.id === itemB.id);
-      if (idxA !== -1 && idxB !== -1) {
-        const temp = state.photoSchedule[idxA];
-        state.photoSchedule[idxA] = state.photoSchedule[idxB];
-        state.photoSchedule[idxB] = temp;
-        saveState(state);
-        renderScheduledPropertiesForYenal();
-        showToast('تم تحديث ترتيب العقارات');
-      }
+      if (idxA === -1 || idxB === -1) return;
+      const temp = state.photoSchedule[idxA];
+      state.photoSchedule[idxA] = state.photoSchedule[idxB];
+      state.photoSchedule[idxB] = temp;
+      saveState(state);
+      renderScheduledPropertiesForYenal();
     }
 
-    function updateYenalPhotoFieldSilent(id, field, value) {
-      const item = (state.photoSchedule || []).find((p) => p.id === id);
+    function updateYenalPhotoFieldSilent(photoId, field, value) {
+      const item = (state.photoSchedule || []).find((p) => p.id === photoId);
       if (!item) return;
       item[field] = (field === 'ownerPhone' || field === 'guidePhone') ? normalizePhoneExact(value) : value;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeSystemState(state))); } catch (e) {}
     }
 
     function renderMyDailyTasks() {
-      const container = document.getElementById('myDailyTasksContainer');
-      if (!container) return;
-
-      if (!currentStaff || currentStaff.status !== 'معتمد') { container.innerHTML = ''; return; }
-
-      const todayStr = getLocalDateStr();
-      const dayOfWeek = new Date().getDay();
-      const role = currentStaff.role;
-      const canScheduleArchive = canAccessScheduleAndArchive(currentStaff);
-      const schedBtn = document.getElementById('btnViewScheduledProps');
-      const archBtn = document.getElementById('btnViewScheduleArchive');
-      if (schedBtn) schedBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
-      if (archBtn) archBtn.style.display = canScheduleArchive ? 'inline-flex' : 'none';
-
-      const existingReport = getTodayStaffReport(currentStaff);
-      const ev = getEvalForStaff(currentStaff);
-      const isRed = isWarning24hActive(ev);
-      const isGold = !isRed && Boolean(ev.weekPointActive);
-
-      let colorClass = 'tasks-box-yellow';
-      let statusBadge = '<span class="badge badge-yellow">أصفر — قيد التنفيذ</span>';
-      if (existingReport) {
-        if (existingReport.status === 'green') {
-          colorClass = 'tasks-box-green';
-          statusBadge = '<span class="badge badge-green">أخضر — معتمد من المالك (يتكرر في اليوم التالي)</span>';
-        } else {
-          colorClass = 'tasks-box-blue';
-          statusBadge = '<span class="badge badge-blue">أزرق — تم الإرسال وبانتظار موافقة المالك</span>';
-        }
-      }
-
-      const ownerNotesBlock = existingReport && Array.isArray(existingReport.items)
-        ? existingReport.items
-            .map((it, i) => ({ it, i }))
-            .filter(({ it }) => it.ownerNote || it.taskReviewStatus)
-            .map(({ it, i }) => `
-              <div class="sub-box" style="background:#fffdf9; margin-bottom:6px;">
-                <div><strong>مهمة #${i + 1} (${escapeHtml(it.label)}):</strong> ${it.taskReviewStatus ? `<span class="badge badge-warn">${escapeHtml(it.taskReviewStatus)}</span>` : ''}</div>
-                ${it.ownerNote ? `<div style="font-size:13px; margin-top:4px; color:var(--forest);">ملاحظة المالك: ${escapeHtml(it.ownerNote)}</div>` : ''}
-              </div>
-            `).join('')
-        : '';
-
-      const fridayNoteBanner = dayOfWeek === 5
-        ? `<div class="sub-box" style="background:#fffdf4; border-color:var(--gold); margin-bottom:12px;"><span class="badge badge-gold">يوم الجمعة عطلة رسمية</span> <span class="card-sub">النظام يعمل والإرسال اختياري؛ عدم الإرسال يوم الجمعة لا يُسجَّل كتأخير أو غياب.</span></div>`
-        : '';
-
-      const customTasks = getStaffCustomTasks(currentStaff.id);
-
-      let innerHtml = `
-        ${fridayNoteBanner}
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div>
-            <strong>${escapeHtml(currentStaff.fullName)}</strong> — <span class="card-sub">${escapeHtml(role)}</span> — <span class="card-sub">${escapeHtml(todayStr)}</span>
-            ${isGold ? '<span class="badge badge-gold">نقطة الأسبوع (ذهبي)</span>' : ''}
-          </div>
-          ${statusBadge}
-        </div>
-        ${ownerNotesBlock}
-      `;
-
-      if (!customTasks.length) {
-        innerHtml += `
-          <div class="sub-box" style="background:#fff; text-align:center; padding:24px;">
-            <div class="card-title" style="font-size:16px; margin-bottom:6px;">بانتظار إضافة المهام من إدارة بلان هاوس</div>
-            <div class="card-sub">لا توجد مهام افتراضية حالياً؛ سيقوم مدير بلان هاوس بإضافة مهامك وتفاصيلها من لوحة المالك لتظهر هنا مباشرة.</div>
-          </div>
-        `;
-      } else {
-        const tasksHtml = customTasks.map((t, idx) => {
-          const pts = getTaskPriorityPoints(t.priority);
-          const draftKey = `daily_${t.id}`;
-          const prevItem = existingReport && Array.isArray(existingReport.items) ? existingReport.items.find((it) => it.taskId === t.id) : null;
-          const prevVal = prevItem ? prevItem.value : 'ما تمت';
-          const prevLink = prevItem ? (prevItem.link || '') : '';
-          const prevNote = prevItem ? (prevItem.staffNote || '') : '';
-          const prevImg = customTaskImagesDraft[draftKey] || (prevItem ? prevItem.image || '' : '');
-
-          return `
-            <div class="sub-box" style="background:#fff; margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <strong>#${idx + 1} — ${escapeHtml(t.title)}</strong>
-                <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${pts} نقطة)</span>
-              </div>
-              ${t.description ? `<div class="card-sub" style="margin-bottom:8px;">${escapeHtml(t.description)}</div>` : ''}
-              <div class="grid-2">
-                ${t.requireStatus !== false ? `
-                  <div class="field">
-                    <label>الحالة</label>
-                    <select id="status_${escapeAttr(draftKey)}">
-                      <option value="تمت" ${prevVal === 'تمت' ? 'selected' : ''}>تمت</option>
-                      <option value="جاري العمل عليها" ${prevVal === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
-                      <option value="ما تمت" ${prevVal === 'ما تمت' ? 'selected' : ''}>ما تمت</option>
-                    </select>
-                  </div>
-                ` : ''}
-                ${t.requireLink ? `<div class="field"><label>إضافة رابط</label><input id="link_${escapeAttr(draftKey)}" type="url" value="${escapeAttr(prevLink)}" placeholder="https://..." /></div>` : ''}
-              </div>
-              ${t.requireImage ? `
-                <div class="field">
-                  <label>إسناد صورة</label>
-                  <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(draftKey)}', event)" />
-                  <img id="imgPrev_${escapeAttr(draftKey)}" src="${escapeAttr(prevImg)}" class="id-thumb" style="margin-top:6px; display:${prevImg ? 'inline-block' : 'none'};" alt="معاينة الصورة" />
-                </div>
-              ` : ''}
-              ${t.requireNote !== false ? `
-                <div class="field">
-                  <label>ملاحظة الموظف</label>
-                  <textarea id="note_${escapeAttr(draftKey)}" placeholder="اكتب ملاحظتك أو تفاصيل الإنجاز...">${escapeHtml(prevNote)}</textarea>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-
-        innerHtml += `
-          <form onsubmit="submitDailyStaffReport(event)">
-            ${tasksHtml}
-            <button type="submit" class="btn btn-primary" style="width:100%;">إرسال التقرير اليومي للمالك</button>
-          </form>
-        `;
-      }
-
-      container.innerHTML = `<div class="sub-box ${colorClass}" style="margin-bottom:0;">${innerHtml}</div>`;
-    }
-
-    function submitDailyStaffReport(e) {
-      e.preventDefault();
-      if (!currentStaff || currentStaff.status !== 'معتمد') return;
-      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
-
-      const customTasks = getStaffCustomTasks(currentStaff.id);
-      if (!customTasks.length) {
-        showToast('لا توجد مهام مسندة من المالك للإرسال');
+      const box = document.getElementById('myDailyTasksContainer');
+      if (!box) return;
+      if (!currentStaff || currentStaff.status !== 'معتمد') {
+        box.innerHTML = '<div class="card-sub">سجّل الدخول بحساب معتمد لعرض مهامك اليومية.</div>';
         return;
       }
 
+      const damascus = getDamascusDateParts();
+      const todayStr = damascus.dateStr;
+      const isFridayOff = damascus.isFriday;
+      const cutoffMinutes = 21 * 60;
+      const nowMinutes = damascus.hour * 60 + damascus.minute;
+      const isPastCutoff = !isFridayOff && nowMinutes >= cutoffMinutes;
+      const minsLeft = Math.max(0, cutoffMinutes - nowMinutes);
+      const hrsLeft = Math.floor(minsLeft / 60);
+      const remMins = minsLeft % 60;
+
+      const penaltyMap = state.dailyCutoffPenaltyMap || {};
+      const todayCutoffState = penaltyMap[currentStaff.id] || penaltyMap[todayStr] || null;
+      const cutoffStatusText = isFridayOff
+        ? 'الجمعة — إجازة معفاة من الخصم'
+        : (todayCutoffState
+            ? (typeof todayCutoffState === 'string' ? todayCutoffState : (todayCutoffState.status || 'محدّث من المالك'))
+            : (isPastCutoff ? 'تجاوز 9:00 مساءً (بانتظار مراجعة المالك)' : `متبقي ${hrsLeft} س و ${remMins} د على 9:00 مساءً بتوقيت دمشق`));
+
+      const customTasks = getStaffCustomTasks(currentStaff.id);
+      const todayReport = getTodayStaffReport(currentStaff);
+      const prevItemsMap = {};
+      if (todayReport && Array.isArray(todayReport.items)) {
+        todayReport.items.forEach((it) => { if (it.taskId) prevItemsMap[it.taskId] = it; });
+      }
+
+      let boxClass = 'tasks-box-yellow';
+      let statusBadge = '<span class="badge badge-yellow">بانتظار إرسال التقرير اليومي</span>';
+      if (todayReport) {
+        if (todayReport.status === 'green') { boxClass = 'tasks-box-green'; statusBadge = '<span class="badge badge-green">معتمد من المالك (تم الإرسال)</span>'; }
+        else if (todayReport.status === 'red') { boxClass = 'tasks-box-red'; statusBadge = '<span class="badge badge-red">يوجد ملاحظات / مرفوض</span>'; }
+        else { boxClass = 'tasks-box-blue'; statusBadge = '<span class="badge badge-blue">تم الإرسال — بانتظار مراجعة المالك</span>'; }
+      }
+
+      const deadlineBanner = `
+        <div class="sub-box ${isFridayOff ? 'task-strip-green' : (isPastCutoff ? 'task-strip-red' : 'task-strip-yellow')}" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>قاعدة الموعد النهائي للتقرير اليومي (9:00 مساءً — Asia/Damascus)</strong>
+              <div class="card-sub">التوقيت الحالي في دمشق: ${String(damascus.hour).padStart(2, '0')}:${String(damascus.minute).padStart(2, '0')} (${todayStr})</div>
+            </div>
+            <span class="badge ${isFridayOff ? 'badge-green' : (isPastCutoff ? 'badge-red' : 'badge-yellow')}">${escapeHtml(cutoffStatusText)}</span>
+          </div>
+        </div>
+      `;
+
+      const tasksHtml = customTasks.length
+        ? customTasks.map((t, idx) => {
+            const prev = prevItemsMap[t.id] || {};
+            const curVal = prev.value || 'تم';
+            const curLink = prev.link || '';
+            const curNote = prev.staffNote || '';
+            const curImg = customTaskImagesDraft[t.id] || prev.image || '';
+            const pts = Number(t.scorePoints || getTaskPriorityPoints(t.priority));
+            const stripClass = prev.taskReviewStatus === 'موافق عليها' ? 'task-strip-green' : (prev.taskReviewStatus === 'مرفوضة' ? 'task-strip-red' : 'task-strip-yellow');
+
+            return `
+              <div class="sub-box ${stripClass}" style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <div>
+                    <strong>${idx + 1}. ${escapeHtml(t.label)}</strong>
+                    <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority || 'عادية')} (${pts} نقطة)</span>
+                  </div>
+                  ${prev.taskReviewStatus ? `<span class="badge ${prev.taskReviewStatus === 'موافق عليها' ? 'badge-green' : 'badge-red'}">${escapeHtml(prev.taskReviewStatus)}</span>` : ''}
+                </div>
+                ${t.description ? `<div class="wrapped-desc-box" style="margin-bottom:8px; background:#fff;">${escapeHtml(t.description)}</div>` : ''}
+                <div class="grid-2">
+                  <div class="field" style="margin-bottom:6px;">
+                    <label>حالة الإنجاز</label>
+                    <select id="taskStatus_${escapeAttr(t.id)}">
+                      <option value="تم" ${curVal === 'تم' ? 'selected' : ''}>تم</option>
+                      <option value="جاري العمل عليها" ${curVal === 'جاري العمل عليها' ? 'selected' : ''}>جاري العمل عليها</option>
+                      <option value="لم يتم" ${curVal === 'لم يتم' ? 'selected' : ''}>لم يتم</option>
+                    </select>
+                  </div>
+                  ${t.requireLink ? `<div class="field" style="margin-bottom:6px;"><label>الرابط المطلوب</label><input id="taskLink_${escapeAttr(t.id)}" type="url" value="${escapeAttr(curLink)}" placeholder="https://..." /></div>` : ''}
+                </div>
+                ${t.requireImage ? `
+                  <div class="field" style="margin-bottom:6px;">
+                    <label>إرفاق صورة الإثبات</label>
+                    <input type="file" accept="image/*" onchange="handleCustomTaskImageAttach('${escapeAttr(t.id)}', event)" />
+                    <img id="imgPrev_${escapeAttr(t.id)}" src="${escapeAttr(curImg)}" class="id-thumb" style="margin-top:6px; display:${curImg ? 'inline-block' : 'none'};" alt="مرفق" />
+                  </div>
+                ` : ''}
+                <div class="field" style="margin-bottom:0;">
+                  <label>ملاحظة الموظف</label>
+                  <input id="taskNote_${escapeAttr(t.id)}" type="text" value="${escapeAttr(curNote)}" placeholder="اختياري..." />
+                </div>
+                ${prev.ownerNote ? `<div class="card-sub" style="margin-top:6px; color:var(--forest); font-weight:700;">ملاحظة المالك: ${escapeHtml(prev.ownerNote)}</div>` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<div class="sub-box"><div class="card-sub">لا توجد مهام يومية موكّلة لك من لوحة المالك حتى الآن.</div></div>';
+
+      box.innerHTML = `
+        ${deadlineBanner}
+        <div class="sub-box ${boxClass}" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <div>
+              <div class="card-title" style="font-size:16px;">تقرير المهام اليومي — ${escapeHtml(currentStaff.fullName)}</div>
+              <div class="card-sub">التاريخ: ${todayStr} | عدد المهام: ${customTasks.length}</div>
+            </div>
+            ${statusBadge}
+          </div>
+          ${tasksHtml}
+          <div class="field">
+            <label for="dailyReportNotes">ملاحظات عامة للتقرير اليومي</label>
+            <textarea id="dailyReportNotes" placeholder="أضف أي ملاحظات أو معوقات...">${escapeHtml(todayReport ? (todayReport.notes || '') : '')}</textarea>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="submitDailyTaskReport()">إرسال التقرير اليومي للمالك</button>
+        </div>
+      `;
+    }
+
+    function submitDailyTaskReport() {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const customTasks = getStaffCustomTasks(currentStaff.id);
       const todayStr = getLocalDateStr();
+      const notes = (document.getElementById('dailyReportNotes')?.value || '').trim();
+
       const items = customTasks.map((t) => {
-        const draftKey = `daily_${t.id}`;
-        const statusEl = document.getElementById(`status_${draftKey}`);
-        const linkEl = document.getElementById(`link_${draftKey}`);
-        const noteEl = document.getElementById(`note_${draftKey}`);
-        const val = statusEl ? statusEl.value : 'تمت';
-        const link = linkEl ? sanitizeExternalUrl(linkEl.value) : '';
-        const staffNote = noteEl ? noteEl.value.trim() : '';
-        const image = customTaskImagesDraft[draftKey] || '';
-        const pts = getTaskPriorityPoints(t.priority);
+        const statusEl = document.getElementById(`taskStatus_${t.id}`);
+        const linkEl = document.getElementById(`taskLink_${t.id}`);
+        const noteEl = document.getElementById(`taskNote_${t.id}`);
         return {
           taskId: t.id,
-          label: t.title,
-          value: val,
+          label: t.label,
           priority: t.priority || 'عادية',
-          scorePoints: pts,
-          link,
-          image,
-          staffNote,
+          scorePoints: Number(t.scorePoints || getTaskPriorityPoints(t.priority)),
+          value: statusEl ? statusEl.value : 'تم',
+          link: linkEl ? sanitizeExternalUrl(linkEl.value) : '',
+          image: customTaskImagesDraft[t.id] || '',
+          staffNote: noteEl ? noteEl.value.trim() : '',
+          requireLink: Boolean(t.requireLink),
+          requireImage: Boolean(t.requireImage),
           taskReviewStatus: 'بانتظار المراجعة'
         };
       });
@@ -4805,8 +4950,9 @@
         staffName: currentStaff.fullName,
         role: currentStaff.role,
         date: todayStr,
-        submittedAt: new Date().toISOString(),
+        time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }),
         status: 'blue',
+        notes,
         items
       };
 
@@ -4816,7 +4962,7 @@
 
       saveState(state);
       renderMyDailyTasks();
-      showToast('تم إرسال التقرير اليومي إلى لوحة المالك (أزرق — بانتظار الاعتماد)');
+      showToast('تم إرسال التقرير اليومي للمالك بنجاح');
     }
 
     function renderSummaries() {
@@ -4829,48 +4975,62 @@
       }
 
       const g = state.goals || { weekly: [], monthly: [], annual: [] };
-      const progress = computeGoalsProgress(g);
-      const offset = state.goalsScoreOffset || { weekly: 0, monthly: 0, annual: 0 };
+      const calc = computeGoalsProgress(g);
+      const offsets = state.goalsScoreOffset || { weekly: 0, monthly: 0, annual: 0 };
 
-      const wStats = progress.weeklyStats;
-      const mStats = progress.monthlyOwnStats;
-      const aStats = progress.annualOwnStats;
-
-      const wScore = Number(Math.max(0, wStats.score - Number(offset.weekly || 0)).toFixed(1));
-      const mScore = Number(Math.max(0, mStats.score - Number(offset.monthly || 0)).toFixed(1));
-      const aScore = Number(Math.max(0, aStats.score - Number(offset.annual || 0)).toFixed(1));
-
-      const renderPeriodTasksBlock = (title, arr, pct, scoreVal, maxScoreVal, statsObj, periodKey) => {
-        const list = Array.isArray(arr) ? arr : [];
-        return `
-          <div class="sub-box" style="background:#fff; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-              <strong>${escapeHtml(title)} (${list.length})</strong>
-              <span class="badge badge-ok">${pct}% | السكور: ${scoreVal} / ${maxScoreVal}</span>
+      const renderGoalRows = (list, periodKey) => {
+        const items = Array.isArray(list) ? list : [];
+        if (!items.length) return '<div class="card-sub">لا توجد مهام مضافة في هذا المخطط بعد.</div>';
+        return items.map((raw) => {
+          const item = normalizeGoalItem(raw);
+          const badgeClass = item.status === 'تمت' ? 'badge-ok' : (item.status === 'جاري العمل عليها' ? 'badge-warn' : 'badge-red');
+          const prioClass = getTaskPriorityBadgeClass(item.priority);
+          return `
+            <div class="sub-box" style="background:#fff; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <strong>${escapeHtml(item.title)}</strong>
+                  <span class="badge ${prioClass}">${escapeHtml(item.priority)}</span>
+                  <span class="badge ${badgeClass}">${escapeHtml(item.status)} (${item.completionPct}%)</span>
+                </div>
+                <span class="card-sub">${escapeHtml(item.updatedAt || '')}</span>
+              </div>
+              ${item.progressNote ? `<div class="card-sub" style="margin-top:4px;">${escapeHtml(item.progressNote)}</div>` : ''}
             </div>
-            <div class="card-sub" style="margin-bottom:6px;">تمت: ${statsObj.doneCount} | جاري العمل عليها: ${statsObj.inProgressCount} | ما تمت: ${statsObj.missedCount}</div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
-            ${list.length ? `<ul style="padding-right:18px; margin-top:8px; font-size:13px;">${list.map((raw) => {
-              const t = normalizeGoalItem(raw);
-              const sBadge = t.status === 'تمت' ? 'badge-green' : (t.status === 'ما تمت' ? 'badge-red' : 'badge-yellow');
-              return `<li style="margin-bottom:4px;"><strong>${escapeHtml(t.title)}</strong> <span class="badge ${getTaskPriorityBadgeClass(t.priority)}">${escapeHtml(t.priority)}</span> <span class="badge ${sBadge}">${escapeHtml(t.status)} (${t.completionPct}%)</span>${t.progressNote ? `<div class="card-sub">${escapeHtml(t.progressNote)}</div>` : ''}</li>`;
-            }).join('')}</ul>` : '<div class="card-sub" style="margin-top:6px;">لا توجد مهام مضافة في هذه الخطة بعد.</div>'}
+          `;
+        }).join('');
+      };
+
+      const renderPeriodCard = (key, title, pct, stats, list) => {
+        const offset = Number(offsets[key] || 0);
+        const adjustedScore = Number((stats.score - offset).toFixed(1));
+        return `
+          <div class="sub-box" style="background:#fff; margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <div class="card-title" style="font-size:16px;">${title}</div>
+                <div class="card-sub">مكتملة: ${stats.doneCount} | جاري العمل: ${stats.inProgressCount} | لم تتم: ${stats.missedCount} | السكور الموزون: <strong>${adjustedScore}</strong> / ${stats.maxScore}</div>
+              </div>
+              <span class="badge badge-royal">${pct}%</span>
+            </div>
+            <div class="progress-bar" style="margin-bottom:12px;"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, pct))}%;"></div></div>
+            ${renderGoalRows(list, key)}
           </div>
         `;
       };
 
       if (activePeriodView === 'weekly') {
-        box.innerHTML = renderPeriodTasksBlock('المهام الأسبوعية', g.weekly, progress.weeklyPercent, wScore, wStats.maxScore, wStats, 'weekly');
+        box.innerHTML = renderPeriodCard('weekly', 'المهام الأسبوعية', calc.weeklyPercent, calc.weeklyStats, g.weekly);
       } else if (activePeriodView === 'monthly') {
-        box.innerHTML = renderPeriodTasksBlock('المهام الشهرية', g.monthly, progress.monthlyPercent, mScore, mStats.maxScore, mStats, 'monthly');
+        box.innerHTML = renderPeriodCard('monthly', 'المهام الشهرية', calc.monthlyPercent, calc.monthlyOwnStats, g.monthly);
       } else if (activePeriodView === 'annual') {
-        box.innerHTML = renderPeriodTasksBlock('المهام السنوية', g.annual, progress.annualPercent, aScore, aStats.maxScore, aStats, 'annual');
+        box.innerHTML = renderPeriodCard('annual', 'المهام السنوية', calc.annualPercent, calc.annualOwnStats, g.annual);
       } else {
-        box.innerHTML = `
-          ${renderPeriodTasksBlock('المهام الأسبوعية', g.weekly, progress.weeklyPercent, wScore, wStats.maxScore, wStats, 'weekly')}
-          ${renderPeriodTasksBlock('المهام الشهرية', g.monthly, progress.monthlyPercent, mScore, mStats.maxScore, mStats, 'monthly')}
-          ${renderPeriodTasksBlock('المهام السنوية', g.annual, progress.annualPercent, aScore, aStats.maxScore, aStats, 'annual')}
-        `;
+        box.innerHTML = [
+          renderPeriodCard('weekly', 'المهام الأسبوعية', calc.weeklyPercent, calc.weeklyStats, g.weekly),
+          renderPeriodCard('monthly', 'المهام الشهرية', calc.monthlyPercent, calc.monthlyOwnStats, g.monthly),
+          renderPeriodCard('annual', 'المهام السنوية', calc.annualPercent, calc.annualOwnStats, g.annual)
+        ].join('');
       }
     }
 
@@ -4881,57 +5041,71 @@
       const inp = document.getElementById('groupChatInput');
       const text = inp.value.trim();
       if (!text) return;
-
-      state.groupMessages = state.groupMessages || [];
       state.groupMessages.push({
         id: 'gmsg-' + Date.now(),
         senderName: currentStaff.fullName,
         role: currentStaff.role,
         isAdmin: false,
-        pinned: false,
         text,
-        date: getLocalDateStr(),
+        date: new Date().toLocaleDateString('ar'),
         time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })
       });
-
       inp.value = '';
       markStaffTeamSeen();
       saveState(state);
       renderGroupChatMessages();
       updateMessageCounterBadges();
-      showToast('تم إرسال الرسالة إلى تواصل التيم');
     }
 
     function renderGroupChatMessages() {
       const feed = document.getElementById('groupMessagesFeed');
       if (!feed) return;
       const msgs = state.groupMessages || [];
-      if (!msgs.length) {
-        feed.innerHTML = '<div class="card-sub">لا توجد رسائل في التواصل الجماعي بعد.</div>';
-        return;
-      }
-      const sorted = [...msgs].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-      feed.innerHTML = sorted.map((m) => {
+      if (!msgs.length) { feed.innerHTML = '<div class="card-sub">لا توجد رسائل في الدردشة الجماعية بعد.</div>'; return; }
+
+      feed.innerHTML = msgs.map((m) => {
         const isAdmin = isAdminMessage(m);
         const isPinned = Boolean(m.pinned);
-        const safeVideo = sanitizeExternalUrl(m.videoUrl);
-        const initial = String(m.senderName || 'م').trim().charAt(0) || 'م';
+        const displayName = isAdmin ? OWNER_NAME : (m.senderName || 'موظف');
+        const avatarText = isAdmin ? 'إح' : escapeHtml(displayName.slice(0, 2));
+        const repliesHtml = (m.replies || []).map((r) => `<div style="background:#fff; border:1px solid var(--cream-line); border-radius:8px; padding:6px 10px; margin-top:6px; font-size:12.5px;"><strong>${isAdminMessage(r) ? OWNER_NAME : escapeHtml(r.senderName)}:</strong> ${escapeHtml(r.text)} <span class="card-sub">(${escapeHtml(r.time || '')})</span></div>`).join('');
+
         return `
           <div class="message-bubble-item ${isAdmin ? 'admin-royal-msg' : ''} ${isPinned ? 'pinned-msg-card' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
               <div style="display:flex; align-items:center; gap:8px;">
-                <span class="${isAdmin ? 'admin-royal-avatar' : ''}" style="width:28px; height:28px; border-radius:50%; background:var(--forest); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">${escapeHtml(initial)}</span>
-                <strong>${escapeHtml(m.senderName)}</strong>
-                ${isAdmin ? '<span class="badge badge-royal">إدارة بلان هاوس</span>' : `<span class="card-sub">(${escapeHtml(m.role || 'موظف')})</span>`}
-                ${isPinned ? '<span class="badge badge-gold">مثبّت</span>' : ''}
+                <span class="badge ${isAdmin ? 'admin-royal-avatar' : 'badge-ok'}">${avatarText}</span>
+                <strong>${escapeHtml(displayName)}</strong>
+                <span class="badge ${isAdmin ? 'badge-royal' : 'badge-ok'}">${isAdmin ? 'المالك' : escapeHtml(m.role || 'موظف')}</span>
+                ${isPinned ? '<span class="badge badge-gold">مثبتة</span>' : ''}
               </div>
               <span class="card-sub">${escapeHtml(m.date || '')} — ${escapeHtml(m.time || '')}</span>
             </div>
             <div>${escapeHtml(m.text)}</div>
-            ${safeVideo ? `<div style="margin-top:6px;"><a href="${escapeAttr(safeVideo)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">مشاهدة الفيديو المرفق</a></div>` : ''}
+            ${repliesHtml}
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <input id="replyInput_${escapeAttr(m.id)}" type="text" placeholder="اكتب رداً..." style="flex:1; min-width:160px; padding:6px 10px; font-size:12px;" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="replyGroupMessage('${escapeAttr(m.id)}')">رد</button>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function replyGroupMessage(msgId) {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const inp = document.getElementById('replyInput_' + msgId);
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      const msg = (state.groupMessages || []).find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.replies = msg.replies || [];
+      msg.replies.push({ senderName: currentStaff.fullName, role: currentStaff.role, isAdmin: false, text, time: new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) });
+      markStaffTeamSeen();
+      saveState(state);
+      renderGroupChatMessages();
+      updateMessageCounterBadges();
     }
 
     function submitStaffIdea(e) {
@@ -4940,112 +5114,223 @@
       if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
       const title = document.getElementById('staffIdeaTitle').value.trim();
       const desc = document.getElementById('staffIdeaDesc').value.trim();
-      if (!title || !desc) return;
-
-      state.ideas = state.ideas || [];
       state.ideas.unshift({
         id: 'idea-' + Date.now(),
         authorName: currentStaff.fullName,
         role: currentStaff.role,
-        title,
-        desc,
+        title, desc,
         status: 'قيد المراجعة',
-        date: getLocalDateStr()
+        date: new Date().toLocaleDateString('ar'),
+        comments: []
       });
-
       e.target.reset();
       markStaffIdeasSeen();
       saveState(state);
       renderStaffIdeas();
       updateMessageCounterBadges();
-      showToast('تم حفظ وإرسال فكرتك إلى لوحة المالك');
+      showToast('تم حفظ وإرسال الفكرة لتطوير بلان هاوس');
     }
 
     function renderStaffIdeas() {
       const box = document.getElementById('staffIdeasList');
       if (!box) return;
       const ideas = state.ideas || [];
-      if (!ideas.length) {
-        box.innerHTML = '<div class="card-sub">لا توجد أفكار مطروحة بعد.</div>';
-        return;
-      }
-      box.innerHTML = ideas.map((idea) => `
-        <div class="sub-box" style="background:#fff; margin-bottom:0;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-            <strong>${escapeHtml(idea.title)}</strong>
-            <span class="badge badge-ok">${escapeHtml(idea.status || 'قيد المراجعة')}</span>
+      if (!ideas.length) { box.innerHTML = '<div class="card-sub">لا توجد أفكار مطروحة بعد.</div>'; return; }
+
+      box.innerHTML = ideas.map((idea) => {
+        const commentsHtml = (idea.comments || []).map((c) => `<div style="background:#faf7f0; border:1px solid var(--cream-line); border-radius:8px; padding:7px 10px; margin-top:6px; font-size:12.5px;"><strong>${isAdminMessage(c) ? OWNER_NAME : escapeHtml(c.authorName)}</strong> <span class="badge ${isAdminMessage(c) ? 'badge-royal' : 'badge-ok'}">${isAdminMessage(c) ? 'المالك' : escapeHtml(c.role || 'موظف')}</span>: ${escapeHtml(c.text)}</div>`).join('');
+        return `
+          <div class="sub-box" style="background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtml(idea.title)}</strong>
+              <span class="badge badge-ok">${escapeHtml(idea.status || 'قيد المراجعة')}</span>
+            </div>
+            <div class="card-sub" style="margin:4px 0 6px;">بواسطة: ${escapeHtml(idea.authorName)} (${escapeHtml(idea.role)}) — ${escapeHtml(idea.date)}</div>
+            <div class="wrapped-desc-box">${escapeHtml(idea.desc)}</div>
+            ${commentsHtml}
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <input id="ideaComment_${escapeAttr(idea.id)}" type="text" placeholder="أضف تعليقاً أو رأياً..." style="flex:1; min-width:170px; padding:6px 10px; font-size:12px;" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="addIdeaComment('${escapeAttr(idea.id)}')">تعليق</button>
+            </div>
           </div>
-          <div class="wrapped-desc-box" style="margin-bottom:6px;">${escapeHtml(idea.desc)}</div>
-          <div class="card-sub">بواسطة: ${escapeHtml(idea.authorName)} (${escapeHtml(idea.role)}) — ${escapeHtml(idea.date || '')}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function addIdeaComment(ideaId) {
+      if (!currentStaff || currentStaff.status !== 'معتمد') return;
+      if (isOwnerImpersonating) { showToast('المعاينة الصامتة للقراءة فقط'); return; }
+      const inp = document.getElementById('ideaComment_' + ideaId);
+      const text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      const idea = (state.ideas || []).find((i) => i.id === ideaId);
+      if (!idea) return;
+      idea.comments = idea.comments || [];
+      idea.comments.push({ authorName: currentStaff.fullName, role: currentStaff.role, isAdmin: false, text, date: new Date().toLocaleDateString('ar') });
+      markStaffIdeasSeen();
+      saveState(state);
+      renderStaffIdeas();
+      updateMessageCounterBadges();
+    }
+
+    function setViewerPhotoIndex(idx, total) {
+      if (!total) return;
+      viewerPhotoIndex = ((idx % total) + total) % total;
+      viewerZoomLevel = 1;
+      checkIsolatedPropertyViewer();
+    }
+
+    function adjustViewerZoom(delta) {
+      if (delta === 0) viewerZoomLevel = 1;
+      else viewerZoomLevel = Math.max(1, Math.min(3, Number((viewerZoomLevel + delta).toFixed(2))));
+      const img = document.getElementById('viewerSpotlightImg');
+      const lbl = document.getElementById('viewerZoomLabel');
+      if (img) img.style.transform = `scale(${viewerZoomLevel})`;
+      if (lbl) lbl.textContent = `${Math.round(viewerZoomLevel * 100)}%`;
     }
 
     function checkIsolatedPropertyViewer() {
       const params = new URLSearchParams(window.location.search);
-      const viewerToken = (params.get('viewer') || '').trim();
-      const propId = (params.get('prop') || '').trim();
-      if (!viewerToken && !propId) return false;
+      const viewerToken = params.get('viewer');
+      const propId = params.get('prop');
+      if (!viewerToken && !propId) {
+        document.getElementById('isolatedViewerView').style.display = 'none';
+        document.getElementById('mainAppShell').style.display = 'block';
+        return false;
+      }
 
-      const prop = (state.properties || []).find((p) => (viewerToken && p.viewerToken === viewerToken) || (propId && p.id === propId));
+      const propRaw = state.properties.find((p) => (propId && p.id === propId) || (viewerToken && p.viewerToken === viewerToken));
       document.getElementById('mainAppShell').style.display = 'none';
-      const view = document.getElementById('isolatedViewerView');
-      view.style.display = 'block';
+      const box = document.getElementById('isolatedViewerView');
+      box.style.display = 'block';
 
-      if (!prop) {
-        view.innerHTML = `<div class="viewer-isolated-banner"><strong>رابط المشاهد غير صالح أو منتهي</strong></div>`;
+      if (!propRaw) {
+        box.innerHTML = '<div class="card"><div class="card-title">رابط المشاهد غير صالح أو تم إيقافه</div><div class="card-sub">هذا الرابط مخصص لعرض عقار محدد فقط ولا يمنح أي صلاحية وصول للنظام.</div></div>';
         return true;
       }
 
-      const imgs = Array.isArray(prop.publishedWeeklyImages) && prop.publishedWeeklyImages.length
-        ? prop.publishedWeeklyImages
-        : (Array.isArray(prop.progressImages) ? prop.progressImages : []);
-      const stages = buildStagesList(prop.stages, prop.progress);
-      const summaryText = prop.publishedWeeklySummary || prop.updateSummary || 'سيتم نشر التقرير الأسبوعي المعتمد قريباً.';
+      const prop = normalizePropertyItem(propRaw);
+      const hasPublished = Boolean(
+        prop.publishedAt ||
+        prop.lastPublishedAt ||
+        prop.publishedWeeklySummary ||
+        (Array.isArray(prop.publishedWeeklyImages) && prop.publishedWeeklyImages.length) ||
+        (Array.isArray(prop.publishedWeeklyExpenses) && prop.publishedWeeklyExpenses.length)
+      );
 
-      view.innerHTML = `
+      const clientSummary = hasPublished ? (prop.publishedWeeklySummary || 'تم اعتماد التحديث الأسبوعي للعقار.') : 'بانتظار اعتماد الملخص الأسبوعي من إدارة بلان هاوس.';
+      const clientImages = hasPublished ? (prop.publishedWeeklyImages || []) : [];
+      const clientExpenses = hasPublished ? (prop.publishedWeeklyExpenses || []) : [];
+      const clientExpensesSum = clientExpenses.reduce((sum, e) => sum + Math.max(0, parseNumericAmount(e.cost)), 0);
+      const availableBudget = getPropertyAvailableBudget(prop);
+      const remDays = computeRemainingDaysForProperty(prop);
+      const stages = buildStagesList(prop.stages, prop.progress);
+      const archiveWeeks = Array.isArray(prop.clientArchiveWeeks) ? prop.clientArchiveWeeks : [];
+
+      if (viewerPhotoIndex >= clientImages.length) viewerPhotoIndex = 0;
+      const currentImgSrc = clientImages[viewerPhotoIndex] || '';
+
+      box.innerHTML = `
         <div class="viewer-isolated-banner">
-          <div style="font-size:18px; font-weight:800;">بلان هاوس — متابعة تقدم العقار للعميل</div>
-          <div style="font-size:13px; opacity:0.9;">عرض معزول للقراءة فقط — لا يتيح الوصول إلى لوحة المالك أو بقية العقارات</div>
+          <div style="font-size:18px; font-weight:700;">متابعة إكساء العقار — بلان هاوس</div>
+          <div style="font-size:12px; opacity:0.9;">عرض معزول للقراءة فقط — ${escapeHtml(prop.lastPublishedAt || prop.publishedAt || 'بانتظار النشر الأسبوعي')}</div>
         </div>
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">${escapeHtml(prop.propertyType || prop.title)}</div>
-              <div class="card-sub">المرحلة الحالية: ${escapeHtml(prop.stage || '')} | نسبة الإنجاز: ${escapeHtml(prop.progress || 0)}%</div>
+              <div class="card-sub">المساحة: ${escapeHtml(prop.area || 0)} م² | المدة: ${escapeHtml(prop.durationDays || 0)} يوم</div>
             </div>
             <span class="badge badge-ok">${escapeHtml(prop.progress || 0)}% مكتمل</span>
           </div>
-          <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${escapeHtml(prop.progress || 0)}%;"></div></div>
-          <div class="wrapped-desc-box" style="margin-bottom:14px;">${escapeHtml(summaryText)}</div>
-          <div style="margin-bottom:14px;">
-            ${stages.map((s) => `<span class="stage-pill ${s.done ? 'done' : ''}">${s.done ? '✓ ' : ''}${escapeHtml(s.name)}</span>`).join('')}
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="sub-box" style="margin-bottom:0; background:#faf7f0;">
+              <div class="card-sub">نسبة التقدم / السكور</div>
+              <div style="font-size:20px; font-weight:800; color:var(--forest);">${escapeHtml(prop.progress || 0)}%</div>
+              <div class="card-sub">${escapeHtml(prop.stage || '')}</div>
+            </div>
+            <div class="sub-box" style="margin-bottom:0; background:#faf7f0;">
+              <div class="card-sub">المصاريف المعتمدة المنشورة</div>
+              <div style="font-size:20px; font-weight:800; color:var(--ok);">$${clientExpensesSum.toLocaleString()}</div>
+              <div class="card-sub">الميزانية المعتمدة: $${availableBudget.toLocaleString()}</div>
+            </div>
+            <div class="sub-box" style="margin-bottom:0; background:#faf7f0;">
+              <div class="card-sub">العدّاد التنازلي للتسليم</div>
+              <div style="font-size:20px; font-weight:800; color:var(--forest);">${remDays === null ? '—' : (remDays >= 0 ? remDays + ' يوم' : 'متأخر ' + Math.abs(remDays) + ' يوم')}</div>
+              <div class="card-sub">${clientImages.length} صورة منشورة</div>
+            </div>
           </div>
-          ${imgs.length ? `<div class="gallery-grid">${imgs.map((src) => `<img src="${src}" class="gallery-img" alt="صورة تقدم العقار" />`).join('')}</div>` : ''}
+
+          <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(prop.progress || 0)))}%;"></div></div>
+          <div style="margin-bottom:14px;">${stages.map((st) => `<span class="stage-pill ${st.done ? 'done' : ''}">${escapeHtml(st.name)}</span>`).join('')}</div>
+
+          <div class="field"><label>الملخص الأسبوعي المعتمد للعميل</label><div class="wrapped-desc-box">${escapeHtml(clientSummary)}</div></div>
+
+          ${clientImages.length ? `
+            <div class="viewer-spotlight-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <strong>عارض الصور التفاعلي (صورة ${viewerPhotoIndex + 1} من ${clientImages.length})</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setViewerPhotoIndex(${viewerPhotoIndex - 1}, ${clientImages.length})">السابقة</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setViewerPhotoIndex(${viewerPhotoIndex + 1}, ${clientImages.length})">التالية</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adjustViewerZoom(0.25)">تكبير +</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adjustViewerZoom(-0.25)">تصغير -</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="adjustViewerZoom(0)">Reset (<span id="viewerZoomLabel">${Math.round(viewerZoomLevel * 100)}%</span>)</button>
+                </div>
+              </div>
+              <div class="viewer-spotlight-stage">
+                <img id="viewerSpotlightImg" src="${currentImgSrc}" alt="صورة العقار" style="transform:scale(${viewerZoomLevel});" />
+              </div>
+              <div class="gallery-grid">
+                ${clientImages.map((src, i) => `<img src="${src}" class="gallery-img" style="border:${i === viewerPhotoIndex ? '3px solid var(--gold)' : '1px solid var(--cream-line)'};" onclick="setViewerPhotoIndex(${i}, ${clientImages.length})" alt="صورة مصغرة" />`).join('')}
+              </div>
+            </div>
+          ` : '<div class="card-sub" style="margin-bottom:12px;">لا توجد صور أسبوعية منشورة للعميل بعد.</div>'}
+
+          ${clientExpenses.length ? `
+            <div class="sub-box">
+              <div class="card-title" style="font-size:15px; margin-bottom:8px;">المصاريف المعتمدة المنشورة للعميل</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>البند</th><th>التاريخ</th><th>القيمة ($)</th></tr></thead>
+                  <tbody>
+                    ${clientExpenses.map((e) => `<tr><td>${escapeHtml(e.clientLabel || e.item || 'مصاريف إكساء')}</td><td>${escapeHtml(e.date || '—')}</td><td>$${Number(parseNumericAmount(e.cost)).toLocaleString()}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          ${archiveWeeks.length ? `
+            <div class="sub-box" style="margin-bottom:0;">
+              <div class="card-title" style="font-size:15px; margin-bottom:8px;">أرشيف الأسابيع السابقة المنشورة (${archiveWeeks.length})</div>
+              ${archiveWeeks.map((wk, idx) => `
+                <div class="message-bubble-item">
+                  <strong>أسبوع #${archiveWeeks.length - idx}</strong> — <span class="card-sub">${escapeHtml(wk.publishedAt || wk.date || '')}</span>
+                  <div>${escapeHtml(wk.summary || '')}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
       `;
       return true;
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function escapeAttr(str) { return escapeHtml(str).replace(/`/g, '&#96;'); }
 
-    function escapeAttr(str) { return escapeHtml(str); }
-
-    (function boot() {
+    document.addEventListener('DOMContentLoaded', () => {
+      onSpecialtySelectionChange();
+      if (checkIsolatedPropertyViewer()) return;
       runDailyScheduleArchiveRollover();
-      if (!checkIsolatedPropertyViewer()) {
-        restoreStaffSessionOnLoad();
-        refreshActiveViews();
-      }
+      restoreStaffSessionOnLoad();
+      refreshActiveViews();
       initRealtimeSync();
-    })();
+    });
   </script>
 </body>
 </html>
